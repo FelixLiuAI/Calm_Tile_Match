@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-26（v4:本地目录改名为 `Calm_Tile_Match`,Cowork 已重新挂载到新路径)
+**最后更新**：2026-05-26（v5:加入 `.gitignore` + AI 协作开发指南新增 §13《Git 工作流与提交规范》)
 **更新人**：Heart
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,11 @@ Web Demo 路径:`Calm_Tile_Match_Demo.html`(浏览器打开即可玩,14 关 + 4 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-26(晚 v5 更新)
+* ✅ **加入项目级 `.gitignore`**:覆盖 Unity 6 缓存 / 构建产物 / IDE 自动生成 / 密钥与签名 / Office 锁文件 / macOS;Unity 装机前的必要前置
+* ✅ **AI 协作开发指南新增 §13《Git 工作流与提交规范》**:身份分离机制、分支策略、提交粒度、信息格式、永不入库清单、commit 前 5 问、push 红线、AI 工具 git 操作边界、阶段性规范升级路线(9 个子节)
+* ✅ **确认 SSH 身份分离已正确配置**:`github-personal` 别名 + 本仓库本地 `user.email` 覆盖全局;历史 commit 均为个人身份;全局 email 留空作为新仓库的安全网
 
 ### 2026-05-26(晚 v4 更新)
 * ✅ **本地目录改名**:从 `Calm Tile Match`(带空格)改为 `Calm_Tile_Match`(下划线),Cowork 已重新挂载到新路径 `/Users/liudefu/workspace_plaud/Calm_Tile_Match/`

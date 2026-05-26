@@ -157,6 +157,7 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 
 ```
 calm-tile-match/
+├── .gitignore                                 ← Unity / Rider / macOS / 密钥 忽略规则
 ├── README.md                                  ← 您正在看
 ├── PROJECT_STATUS.md                          ← 实时进度
 ├── HANDOFF.md                                 ← AI 工具切换指南

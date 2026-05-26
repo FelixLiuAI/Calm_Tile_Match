@@ -796,6 +796,195 @@ Review 标准：
 
 ---
 
+## 十三、Git 工作流与提交规范
+
+> 这个项目是单人 + AI 协作开发。规范不是为了套流程,而是为了:
+> 1. 让历史半年后还看得懂
+> 2. 让多机器协作时身份不出错
+> 3. 让 AI 工具能照规矩自动产出 commit,不靠人工反复纠正
+
+### 13.1 身份分离(已配置,不要随便动)
+
+本机有两个 SSH key:
+
+* `~/.ssh/id_ed25519` —— 默认 key(公司用)
+* `~/.ssh/id_ed25519_github_personal` —— 个人 key(本项目用)
+
+通过 `~/.ssh/config` 中的 `Host github-personal` 别名,强制本项目走个人 key(`IdentitiesOnly yes`)。
+
+**远端 URL 必须保持**:
+
+```
+git@github-personal:FelixLiuAI/Calm_Tile_Match.git
+```
+
+**绝对禁止**改成 `git@github.com:...` —— 否则 SSH 会回退到默认 key(公司 key),提交身份会错位且不会有任何报错。
+
+**本仓库本地 git 身份**(覆盖全局):
+
+```
+user.name  = FelixLiuAI
+user.email = liudefu1993@gmail.com
+```
+
+**全局 `user.email` 故意留空**——这是安全网:新克隆任何仓库时若忘了设本地身份,git 会直接报错而不是悄悄用错身份提交。**不要"顺手"把全局 email 补上**。
+
+### 13.2 分支策略
+
+| 阶段 | 策略 |
+| :--- | :--- |
+| 阶段 0-1(当前) | 只用 `main`;直接在 main 上 commit;push 前先 `git pull --rebase` |
+| 阶段 2+ | `main` + `feature/*`;feature 分支合并前 squash |
+| 阶段 3+(若有协作者) | 加 `dev` 分支 + PR review |
+
+**分支命名**(阶段 2+ 起):
+
+* `feature/ai-adaptive-difficulty` —— 新功能
+* `fix/tile-overflow-bamboo-forest` —— 修 bug
+* `chore/upgrade-firebase-sdk` —— 杂活
+* `docs/update-arch-section-7` —— 仅文档
+
+### 13.3 提交粒度
+
+**一个 commit = 一件可以独立描述的事**。
+
+✅ 好的提交:
+
+* `Add tile collision detection in Core`
+* `Fix Weekly Garden 0-day bug in demo`
+* `Update architecture outline §7.10 for AI roadmap`
+
+❌ 不好的提交:
+
+* `Update files`(无信息量)
+* `WIP`(除非是个人 stash,绝不要 push)
+* 一个 commit 改 20 个文件覆盖 3 件无关的事
+
+**何时 commit**:
+
+* 完成一个完整的、可工作的小步(即使功能没全做完)
+* 重构前后各 commit 一次(让回滚有锚点)
+* AI 写了一段代码且你 review 通过后,立刻 commit(不要积压)
+* 配置变更(`.gitignore`、`Packages/manifest.json`)单独 commit
+
+### 13.4 提交信息格式
+
+简化版(不强制 Conventional Commits):
+
+```
+<动词> + <对象简述>(≤ 70 字符)
+
+<可选 body:解释为什么这样改,而不是描述改了什么——diff 已经描述了改什么>
+```
+
+示例:
+
+```
+Add .gitignore for Unity, Rider, macOS, and secrets
+
+Prepares the repo for Unity 6 project skeleton in Stage 1.
+google-services.json kept tracked for now; guard rule is in place
+(commented) and should be enabled if the repo ever goes public.
+```
+
+**类型前缀**(阶段 2+ 起统一):
+
+| 前缀 | 含义 |
+| :--- | :--- |
+| `feat:` | 新功能 |
+| `fix:` | bug 修复 |
+| `docs:` | 仅文档 |
+| `chore:` | 杂活(改配置、依赖) |
+| `refactor:` | 重构,不改行为 |
+| `test:` | 加/改测试 |
+| `build:` | 构建 / 打包 |
+| `style:` | 仅格式化,不改逻辑 |
+
+示例:`feat: add adaptive difficulty selector in AI module`
+
+**语言**:统一英文 commit message。Unity / Firebase / GPGS 工具链全是英文,PR / issue / 搜索都更顺。
+
+**Co-Authored-By 行**:本项目历史不带 `Co-Authored-By: AI` 一类标签。如果你希望 AI 工具自动加,**显式告诉它**;否则一律不加,保持历史风格一致。
+
+### 13.5 永远不能进仓库的东西
+
+以下东西已被 `.gitignore` 防住,但每次 `git add` 前还是要扫一眼:
+
+| 类别 | 例子 |
+| :--- | :--- |
+| 密钥 / 签名 | `*.keystore`, `*.jks`, `*.pem`, `*.key`, `.env`, `.env.*` |
+| 服务凭据 | AdMob secret, Firebase server key, 任何 token |
+| 构建产物 | `*.apk`, `*.aab`, `*.ipa`, `Build/`, `Builds/` |
+| Unity 缓存 | `Library/`, `Temp/`, `Obj/`, `Logs/`, `UserSettings/` |
+| IDE 自动生成 | `*.csproj`, `*.sln`, `.idea/`, `.vs/` |
+| 大二进制 | 超过 50 MB 的资源——用 Git LFS 或外部存储 |
+| 个人记录 | `notes.md`, `todo私.md`(放本机其他地方) |
+| Office 锁文件 | `~$*.docx`(Word 打开时生成) |
+
+**特别提醒 `google-services.json`**:Android 的这个文件 Google 官方认为可以公开,但 `.gitignore` 已留好注释开关。**如果未来仓库设为 public,立刻反注释忽略它**。
+
+### 13.6 commit 前的 5 个自检问题
+
+每次 `git commit` 前快速过一遍:
+
+1. 我改的所有文件都跟这个 commit 主题相关吗?(否 → 拆分)
+2. 有没有不小心 stage 了密钥 / API token / 私人路径?(看 `git diff --staged`)
+3. commit message 半年后我还能看懂吗?
+4. 这个 commit 单独 rollback 会不会让代码进入"半坏"状态?
+5. 我用的是个人身份吗?(`git config user.email` 应该是 `liudefu1993@gmail.com`)
+
+### 13.7 push 与 force push
+
+**push 前**:
+
+* `git status` 工作区干净
+* `git log --oneline -5` 确认最近几个 commit 真的想 push 出去
+* 不要 push WIP commit(要么 stash,要么 amend)
+
+**禁止**:
+
+* 永远不要 `git push --force` 到 `main`
+* 任何会改写已 push 历史的操作(`git rebase -i` 后 `--force-with-lease`)前,先确认本机分支没人 fetch 过
+
+### 13.8 AI 工具帮你做 git 操作的边界
+
+当你让 AI 工具(Claude Code / Cursor / Windsurf)代为操作 git:
+
+**AI 可以自主做**:
+
+* 起草 commit message
+* `git add <specific files>`(指定文件,不要 `git add -A` / `git add .`)
+* `git commit -m "..."`
+* 显示 `git diff` 让你 review
+* `git status`、`git log` 等只读查询
+
+**AI 必须先问你**:
+
+* 任何 `git push`(尤其是首次 push 到新分支)
+* 任何 `git rebase` / `git reset --hard` / `git checkout -- .`
+* 任何分支删除
+* 涉及 `Packages/manifest.json`、依赖文件的 commit
+
+**AI 永远不能自主做**:
+
+* 改 git 全局配置(`git config --global`)
+* 改 SSH key 配置
+* 给 commit 加 `Co-Authored-By: AI` 一类标签(除非你显式说要)
+* `gh pr merge` / `gh release create`
+* 任何 `--no-verify` / `--no-gpg-sign` 跳过 hook 的标志
+
+### 13.9 阶段性规范升级路线
+
+| 阶段 | 新增规范 |
+| :--- | :--- |
+| 阶段 0-1(当前) | 上面 13.1-13.8 全部生效 |
+| 阶段 2 | 启用 `feat:`/`fix:` 前缀;加 `feature/*` 分支策略 |
+| 阶段 2 末 | 加 `.github/PULL_REQUEST_TEMPLATE.md`、Conventional Commits 校验 hook |
+| 阶段 3 | 加 GitHub Actions:每个 push 跑 EditMode 测试;release 自动生成 changelog |
+| 阶段 3 末 | 加 tag 规范 `v0.1.0-mvp` / SemVer / `CHANGELOG.md` 自动生成 |
+
+---
+
 ## 附录 A：开始阶段 1 前的"AI 协作就绪"清单
 
 * [ ] 选定主力 AI 工具（Cursor / Claude Code / Windsurf 二选一）
@@ -862,6 +1051,7 @@ Review 标准：
 | 版本 | 日期 | 主要内容 |
 | :--- | :--- | :--- |
 | v1.0 | 2026-05-26 | 初版：五大原则 + 上下文喂养策略 + 9 个提示词模板 + Review 清单 + 防止 AI 自由发挥的红线 + 10 类常见出错模式 + 阶段 1 实战开发顺序 + 跨次对话上下文管理（CONTEXT / snapshots / ADR） + 模型选型建议 + 5 类协作迷思 + 阶段性 Review 节点 + 就绪清单 + 示例对话片段 |
+| v1.1 | 2026-05-26 | 新增 §13《Git 工作流与提交规范》：身份分离（个人/公司 SSH key）+ 分支策略 + 提交粒度与信息格式 + 永不入库清单 + commit 前 5 问 + push 红线 + AI 工具 git 操作边界 + 阶段性规范升级路线 |
 
 ---
 

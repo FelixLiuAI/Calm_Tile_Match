@@ -1,7 +1,7 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-26（v5:加入 `.gitignore` + AI 协作开发指南新增 §13《Git 工作流与提交规范》)
-**更新人**：Heart
+**最后更新**：2026-05-26（v6:清理前公司模板残留,`Heart` → `FelixLiu` 占位命名,工作室名待阶段 2 末定稿)
+**更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
 **GitHub 仓库建议名**：`calm-tile-match`（用连字符,符合 Git 仓库命名惯例）
@@ -36,7 +36,7 @@ Web Demo 路径:`Calm_Tile_Match_Demo.html`(浏览器打开即可玩,14 关 + 4 
 
 ### 阶段 0 完成判定
 * [ ] Google Play 开发者账号已注册（$25，审核 1-2 周）
-* [ ] Firebase 项目已创建（包名 `com.heart.calmtilematch`）
+* [ ] Firebase 项目已创建（包名 `com.felixliu.calmtilematch`）
 * [ ] AdMob 账号已开通
 * [ ] GitHub 仓库 `calm-tile-match` 已创建，含 README / .gitignore / LICENSE
 * [ ] Unity Hub + Unity 6 LTS 已安装
@@ -54,6 +54,12 @@ Web Demo 路径:`Calm_Tile_Match_Demo.html`(浏览器打开即可玩,14 关 + 4 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-26(晚 v6 更新)
+* ✅ **清理前公司模板残留(Heart → FelixLiu)**:批量替换 C# 命名空间 `Heart.CalmTileMatch.*` → `FelixLiu.CalmTileMatch.*`(7+12+2 处),Android 包名 `com.heart.calmtilematch` → `com.felixliu.calmtilematch`(3 处),更新人 `Heart` → `Felix`(1 处);涉及 4 份文档共 ~25 处
+* ⚠️ **`FelixLiu` 是个人占位命名**:最终工作室/品牌名待定,**阶段 2 末 / 阶段 3 初 Closed Testing 上传 Play Store 前必须替换**(包名一旦发布永久锁死)。架构纲要 §18 新增待定项 #11 追踪;§2 在命名空间声明处加显眼 ⚠️ callout
+* ℹ️ **保留未替换**:Demo `L0005` 关卡名 "Tender Heart"(温柔之心)、架构纲要 LayoutType 枚举中的 `Heart`——这两处 Heart 是麻将经典关卡形状词,与公司名无关
+* ✅ **架构纲要 v2.2** + **AI 协作开发指南 v1.2** 版本历史同步
 
 ### 2026-05-26(晚 v5 更新)
 * ✅ **加入项目级 `.gitignore`**:覆盖 Unity 6 缓存 / 构建产物 / IDE 自动生成 / 密钥与签名 / Office 锁文件 / macOS;Unity 装机前的必要前置
@@ -106,7 +112,7 @@ Web Demo 路径:`Calm_Tile_Match_Demo.html`(浏览器打开即可玩,14 关 + 4 
 
 * [ ] **注册 Google Play 开发者账号**（$25 一次性，审核 1-2 周，**越早越好**）
 * [ ] **创建 GitHub 仓库 `calm-tile-match`**（私有），初始化 README / .gitignore（Unity 模板）/ LICENSE
-* [ ] **创建 Firebase 项目**，添加 Android 应用，包名 `com.heart.calmtilematch`，下载 `google-services.json` 备用
+* [ ] **创建 Firebase 项目**，添加 Android 应用，包名 `com.felixliu.calmtilematch`，下载 `google-services.json` 备用
 * [ ] **开通 AdMob 账号**，与 Google 账号关联
 * [ ] **安装 Unity Hub + Unity 6 LTS**（具体小版本号选当下 LTS 最新补丁）
 * [ ] **安装 JetBrains Rider**（个人非商用免费）
@@ -131,6 +137,7 @@ Web Demo 路径:`Calm_Tile_Match_Demo.html`(浏览器打开即可玩,14 关 + 4 
 
 ### P3 阶段 2+ 才需要
 
+* [ ] **🔴 阶段 2 末必须解决:最终工作室/品牌名定稿**——当前 `FelixLiu` / `com.felixliu.*` / `FelixLiu.CalmTileMatch.*` 全是占位。在首次上传 Play Store(Closed Testing)**之前**必须替换为最终名:同步改 C# namespace、Android `applicationId`、Firebase 应用记录、Unity Player Settings。一旦发布,包名永久锁死。详见架构纲要 §18 #11
 * [ ] 分享卡片图片生成方案（Unity Camera 渲染推荐）
 * [ ] 字体打包策略（仅打包当前 locale 字形）
 * [ ] 端侧 LLM 调用 API（Gemini Nano / Apple Intelligence）

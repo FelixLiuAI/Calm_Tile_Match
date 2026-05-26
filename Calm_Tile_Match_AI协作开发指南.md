@@ -136,7 +136,7 @@ AI 写代码的能力越来越强，但它有一个根本性的局限：**AI 没
 
 背景：
 - 项目：Calm Tile Match（Unity 6 + C#）
-- 命名空间：Heart.CalmTileMatch.Core
+- 命名空间：FelixLiu.CalmTileMatch.Core
 - 本类职责：{一句话描述}
 
 强制约束（违反任一项视为失败）：
@@ -168,7 +168,7 @@ AI 写代码的能力越来越强，但它有一个根本性的局限：**AI 没
 
 背景：
 - 项目：Calm Tile Match（Unity 6 + C#）
-- 命名空间：Heart.CalmTileMatch.Services
+- 命名空间：FelixLiu.CalmTileMatch.Services
 - 本服务封装的 SDK：{SDK 名称与版本}
 
 接口契约（必须严格遵守）：
@@ -227,7 +227,7 @@ AI 写代码的能力越来越强，但它有一个根本性的局限：**AI 没
 
 背景：
 - 项目：Calm Tile Match
-- 命名空间：Heart.CalmTileMatch.UI
+- 命名空间：FelixLiu.CalmTileMatch.UI
 - 对应 Scene：{Scene 名}
 - 对应 Prefab：{Prefab 名}
 
@@ -346,7 +346,7 @@ Review 标准：
 
 项目约束：
 - Unity 6 + C#
-- 命名空间：Heart.CalmTileMatch.Services
+- 命名空间：FelixLiu.CalmTileMatch.Services
 - 必须封装在 IXxxService 接口之后，不直接暴露 SDK 给上层
 
 请：
@@ -367,10 +367,10 @@ Review 标准：
 ### 4.1 通用清单（所有代码）
 
 * [ ] 命名规范符合 14.1 节（类 PascalCase / 字段 _camelCase / 常量 UPPER_SNAKE_CASE）
-* [ ] 命名空间符合规范（`Heart.CalmTileMatch.{Layer}`）
+* [ ] 命名空间符合规范（`FelixLiu.CalmTileMatch.{Layer}`）
 * [ ] 文件名与类名一致
 * [ ] 缩进 4 空格，行宽 ≤ 120
-* [ ] using 语句分组（System / UnityEngine / Heart.CalmTileMatch）
+* [ ] using 语句分组（System / UnityEngine / FelixLiu.CalmTileMatch）
 * [ ] 没有 `print` / `Debug.Log` 直接调用（必须用 Logger 类）
 * [ ] 没有 magic number（必须用常量、ScriptableObject 或 Remote Config）
 * [ ] 没有 `// TODO` 不带日期或 issue 号
@@ -1011,7 +1011,7 @@ google-services.json kept tracked for now; guard rule is in place
 > 当一张牌的左边和右边同时被其他牌覆盖时，视为被阻塞。
 >
 > 约束：
-> - 命名空间 `Heart.CalmTileMatch.Core`
+> - 命名空间 `FelixLiu.CalmTileMatch.Core`
 > - 不引用 UnityEngine.UI
 > - private 字段用 _camelCase
 > - 必须可单元测试
@@ -1052,6 +1052,7 @@ google-services.json kept tracked for now; guard rule is in place
 | :--- | :--- | :--- |
 | v1.0 | 2026-05-26 | 初版：五大原则 + 上下文喂养策略 + 9 个提示词模板 + Review 清单 + 防止 AI 自由发挥的红线 + 10 类常见出错模式 + 阶段 1 实战开发顺序 + 跨次对话上下文管理（CONTEXT / snapshots / ADR） + 模型选型建议 + 5 类协作迷思 + 阶段性 Review 节点 + 就绪清单 + 示例对话片段 |
 | v1.1 | 2026-05-26 | 新增 §13《Git 工作流与提交规范》：身份分离（个人/公司 SSH key）+ 分支策略 + 提交粒度与信息格式 + 永不入库清单 + commit 前 5 问 + push 红线 + AI 工具 git 操作边界 + 阶段性规范升级路线 |
+| v1.2 | 2026-05-26 | 清理命名空间：`Heart.CalmTileMatch.*` → `FelixLiu.CalmTileMatch.*`（Heart 是前公司项目模板残留，现统一为个人占位命名 `FelixLiu`，最终工作室名待定，见架构纲要 §18 #11） |
 
 ---
 

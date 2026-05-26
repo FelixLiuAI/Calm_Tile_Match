@@ -32,7 +32,7 @@ Unity MVP 开发)。
 - 严守医学声明红线(不写 "improve cognitive"、"prevent dementia" 等)
 - 文档颗粒度:写到"规格+契约+伪代码"为止,不写逐行 C# 代码
 - 所有 AI 玩法本地实现,零服务器、零 API key
-- 命名空间用 Heart.CalmTileMatch.*(C# 代码)
+- 命名空间用 FelixLiu.CalmTileMatch.*(C# 代码)
 
 我现在要做的具体任务:[在这里填写]
 ```
@@ -138,7 +138,7 @@ Unity MVP 开发)。
    永不做清单:AI 语音陪伴 / 对话陪伴 / 图像主题生成 / 云端 LLM 对全员开放
 4. App 内绝对不出现 "AI" 字样,改用隐形体验式呈现
 5. 医学声明红线:禁用 "improve/prevent/treat + cognitive/dementia/disease"
-6. 命名空间用 Heart.CalmTileMatch.*,private 字段用 _camelCase,
+6. 命名空间用 FelixLiu.CalmTileMatch.*,private 字段用 _camelCase,
    async 方法接 CancellationToken
 7. 不允许在 Update 中做对象查找 / 字符串拼接 / new 对象
 8. 单方法 ≤ 50 行,单类 ≤ 400 行

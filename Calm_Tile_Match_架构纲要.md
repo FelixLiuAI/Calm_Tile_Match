@@ -170,15 +170,17 @@ Packages/manifest.json          # UPM 依赖清单
 **命名空间映射**：
 
 ```
-Assets/_Project/Scripts/Core/        → Heart.CalmTileMatch.Core
-Assets/_Project/Scripts/Data/        → Heart.CalmTileMatch.Data
-Assets/_Project/Scripts/Services/    → Heart.CalmTileMatch.Services
-Assets/_Project/Scripts/UI/          → Heart.CalmTileMatch.UI
-Assets/_Project/Scripts/Stats/       → Heart.CalmTileMatch.Stats
-Assets/_Project/Scripts/Ai/          → Heart.CalmTileMatch.Ai
-Assets/_Project/Scripts/Localization/→ Heart.CalmTileMatch.Localization
-Assets/_Project/Scripts/Utils/       → Heart.CalmTileMatch.Utils
+Assets/_Project/Scripts/Core/        → FelixLiu.CalmTileMatch.Core
+Assets/_Project/Scripts/Data/        → FelixLiu.CalmTileMatch.Data
+Assets/_Project/Scripts/Services/    → FelixLiu.CalmTileMatch.Services
+Assets/_Project/Scripts/UI/          → FelixLiu.CalmTileMatch.UI
+Assets/_Project/Scripts/Stats/       → FelixLiu.CalmTileMatch.Stats
+Assets/_Project/Scripts/Ai/          → FelixLiu.CalmTileMatch.Ai
+Assets/_Project/Scripts/Localization/→ FelixLiu.CalmTileMatch.Localization
+Assets/_Project/Scripts/Utils/       → FelixLiu.CalmTileMatch.Utils
 ```
+
+> ⚠️ **占位命名说明**:`FelixLiu` 是当前的占位品牌名(原模板沿用前公司项目 `Heart`,已清理)。在阶段 2 末 / 阶段 3 初首次上传 Play Store **之前**,必须最终决定工作室/品牌名,并同步替换所有 C# namespace、Android `applicationId`(当前 `com.felixliu.calmtilematch`)、Firebase 应用记录、Unity Player Settings → Package Name。详见 §18 待定事项 #11。
 
 每个目录添加一个 Assembly Definition 文件（`.asmdef`），强制控制跨模块依赖。Assembly 间依赖关系：
 
@@ -1230,7 +1232,7 @@ DeviceCapability.HasOnDeviceLlm =
 | 存档版本号严格管理 | `SaveData.Version` 必填，迁移代码必有 |
 | 匿名设备 ID | `SystemInfo.deviceUniqueIdentifier` 哈希，仅本地不上传 |
 | 事件参数含 cohort 字段 | `install_week`、`days_since_install` |
-| 命名空间预留 | `Heart.CalmTileMatch.*` |
+| 命名空间预留 | `FelixLiu.CalmTileMatch.*` |
 
 ### 8.3 病毒机制架构位置（阶段 2-3 实现，接口预留）
 
@@ -1595,7 +1597,7 @@ IEventBus {
 | Analytics 事件 | `lower_snake_case`，动词在后（`level_start`） |
 | Remote Config 键 | `lower_snake_case` |
 | 本地化键 | `module.context.purpose`（`menu.button.start`） |
-| C# namespace | `Heart.CalmTileMatch.*` |
+| C# namespace | `FelixLiu.CalmTileMatch.*` |
 
 ### 14.2 C# 编码规范
 
@@ -1603,7 +1605,7 @@ IEventBus {
 * 大括号：开括号在同一行（K&R 风格）
 * 字符串：单引号无意义，统一双引号
 * var：仅在右侧类型显而易见时用
-* using：放文件顶部，按 System → UnityEngine → Heart.CalmTileMatch 分组
+* using：放文件顶部，按 System → UnityEngine → FelixLiu.CalmTileMatch 分组
 * 每行最长 120 字符
 
 ### 14.3 注释规范
@@ -1853,6 +1855,7 @@ IEventBus {
 | 8 | 字体打包策略 | 仅打包当前 locale 字形 | 阶段 2 初 |
 | 9 | 关卡 ScriptableObject 是否预留 JSON 后门 | 预留（便于未来远程下发） | 阶段 1 中 |
 | 10 | 设备能力检测的 Gemini Nano 调用 API | 等阶段 3 评估时查最新文档 | 阶段 3 初 |
+| 11 | **品牌/工作室名最终定稿**(当前 `FelixLiu` / `com.felixliu.*` 是占位,来源是前公司模板 Heart 残留已清理) | 待决定;同步更新 C# namespace + Android applicationId + Firebase 应用记录 + Unity Player Settings | **阶段 2 末 / 阶段 3 初**——Closed Testing 首次上传 Play Store **之前**(发布后包名永久锁死) |
 
 ---
 
@@ -1862,7 +1865,7 @@ IEventBus {
 2. 安装 JetBrains Rider（个人非商用免费）
 3. 创建 GitHub 仓库 `calm-tile-match`，初始化 `.gitignore`（用 Unity 模板）
 4. 在 Unity 中创建空项目，按本文档第二节建好目录骨架并提交
-5. 在 Firebase Console 创建项目，添加 Android 应用（包名建议 `com.heart.calmtilematch`），下载 `google-services.json` 备用
+5. 在 Firebase Console 创建项目，添加 Android 应用（包名建议 `com.felixliu.calmtilematch`），下载 `google-services.json` 备用
 
 ---
 
@@ -1875,6 +1878,7 @@ IEventBus {
 | v1.2 | 2026-05-26 | 增加百万日活规模化考量章节：扩展能力清单、阶段 1 扩展点、病毒机制架构位置、客服与反馈通道、Addressables 远程更新策略、反作弊基线、成本上限警戒线 |
 | v2.0 | 2026-05-26 | **详细版重写**：文档颗粒度边界声明（避免变成代码副本）；技术栈加依赖管理与开发环境章节；目录结构加命名空间与 Assembly 边界；状态机加启动序列详细时序；数据结构加校验规则 / 迁移策略 / 序列化规则；模块划分加 7 个 Service 完整接口契约 + 应用层职责；SDK 接入加初始化时序图与失败处理；AI 玩法三个算法全部展开为完整伪代码；新增四个章节：事件总线与消息契约 / C# 模式与反模式 / 错误处理与恢复策略 / 可访问性实施规范 / 本地化实施规范；命名规范扩展含 C# 编码规范、注释规范、Unity 资产命名；测试策略加测试金字塔 + 用例清单；构建发布加配置矩阵；性能预算加测量方法与降级策略 |
 | v2.1 | 2026-05-26 | **AI 玩法路线图整合**(7.10 节):基于 demo 用户测试反馈,决策去掉 App 内"AI"字样改为隐形体验式呈现;新增 4 阶段 AI 玩法路线图(阶段 1 已实装 3 个 + 阶段 2 加 Weekly Garden / Adaptive Ambient + 阶段 3 加 Monthly Compass / Personal Daily Challenge / Style Insights + 阶段 4 加 Yearly Story / 端侧 LLM / Gift Mode);Weekly Garden 从阶段 3 提前到阶段 2;砍掉 AI 语音陪伴 / 对话陪伴 / 自定义图像主题(永远不做清单);加入营销叙事文案模板 |
+| v2.2 | 2026-05-26 | 清理命名空间:`Heart.CalmTileMatch.*` → `FelixLiu.CalmTileMatch.*`(Heart 系前公司项目模板残留);Android 包名 `com.heart.calmtilematch` → `com.felixliu.calmtilematch`;§2 在命名空间声明处增加占位命名 ⚠️ callout;§18 待定事项新增 #11"品牌/工作室名最终定稿"(`FelixLiu` 是占位,阶段 2 末 / 阶段 3 初 Closed Testing 上 Play Store 前必须定稿);LayoutType 注释中的 `Heart`(心形关卡布局)和 Demo 中 L0005 关卡名 "Tender Heart" 保留未动 |
 
 ---
 

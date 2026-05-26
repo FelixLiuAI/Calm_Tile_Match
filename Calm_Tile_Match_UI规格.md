@@ -1,0 +1,941 @@
+# Calm Tile Match · UI 规格文档
+
+**版本**：v1.0
+**编写日期**：2026-05-26
+**适用阶段**：阶段 1 MVP（8 屏覆盖）
+**关联文档**：《架构纲要》第十二章（可访问性）、第十三章（本地化）
+**配套文件**：`Calm_Tile_Match_UI原型.html`（可交互原型）
+**主要受众**：AI 代码生成工具 + 开发者本人
+
+---
+
+## 一、设计原则
+
+### 1.1 视觉语言
+
+* **禅意（Zen）**：低饱和、自然色调、留白充分、动效柔和
+* **治愈（Calm）**：避免红色 / 闪烁 / 急促动画，颜色趋向米白、淡绿、暖橙、雾蓝
+* **老年友好**：大字号、大触控、高对比度、不依赖颜色传达信息
+* **极简**：每屏一个核心任务，避免多层菜单嵌套（> 3 层为禁忌）
+
+### 1.2 色彩系统
+
+**主色板（Default 主题：自然山水）**：
+
+| Token | Hex | 用途 |
+| :--- | :--- | :--- |
+| `--bg-primary` | `#F7F4ED` | 全局背景（米白） |
+| `--bg-card` | `#FFFFFF` | 卡片背景 |
+| `--bg-surface` | `#EDE8DC` | 次级表面 |
+| `--text-primary` | `#2E3A2C` | 主文本（深绿黑） |
+| `--text-secondary` | `#6B7567` | 次级文本 |
+| `--text-disabled` | `#A9AFA7` | 禁用文本 |
+| `--accent-primary` | `#7A9E7E` | 主强调（柔和绿） |
+| `--accent-secondary` | `#D9B98E` | 次强调（暖沙） |
+| `--success` | `#7A9E7E` | 成功（同 accent） |
+| `--warning` | `#D9B98E` | 警告（同次强调） |
+| `--error` | `#C77B5B` | 错误（柔和赭红，不刺眼） |
+| `--divider` | `#E0DDD4` | 分割线 |
+| `--shadow` | `rgba(46,58,44,0.08)` | 阴影 |
+
+**深色模式色板（Dark Theme）**：
+
+| Token | Hex | 用途 |
+| :--- | :--- | :--- |
+| `--bg-primary` | `#1F2820` | 全局背景（深森林） |
+| `--bg-card` | `#2A3329` | 卡片背景 |
+| `--bg-surface` | `#243025` | 次级表面 |
+| `--text-primary` | `#E5E2D6` | 主文本（米色） |
+| `--text-secondary` | `#9DA89B` | 次级文本 |
+| `--accent-primary` | `#9CC4A0` | 主强调（更亮的绿） |
+
+**对比度自检**：所有正文 ≥ 4.5:1（WCAG AA），大字 ≥ 3:1。
+
+### 1.3 字体系统
+
+| 用途 | 字体 | 默认字号（Normal 档） | Large 档 | XLarge 档 |
+| :--- | :--- | :--- | :--- | :--- |
+| 主标题（Display） | Inter Bold / Noto Sans CJK Bold | 32sp | 40sp | 48sp |
+| 屏幕标题（H1） | 同上 | 24sp | 30sp | 36sp |
+| 段落标题（H2） | 同上 Semibold | 20sp | 25sp | 30sp |
+| 正文（Body） | Inter Regular / Noto Sans CJK Regular | 18sp | 24sp | 30sp |
+| 次级正文 | 同上 | 16sp | 20sp | 24sp |
+| 标签（Caption） | 同上 | 14sp | 18sp | 22sp |
+| 按钮文字 | Inter Semibold | 20sp | 25sp | 30sp |
+
+**最小字号绝对底线**：16sp（即使 Caption 在 Normal 档也不能更小，避免老年用户看不清）。
+
+**字重选择**：避免 Light（重量 < 400）字体，老年用户会觉得"虚"。
+
+### 1.4 间距系统
+
+8dp 网格：
+
+| Token | 像素 | 用途 |
+| :--- | :--- | :--- |
+| `--space-1` | 4dp | 元素内紧贴 |
+| `--space-2` | 8dp | 元素间小间距 |
+| `--space-3` | 16dp | 段落间 / 卡片内 padding |
+| `--space-4` | 24dp | 卡片间 / 页面 padding |
+| `--space-5` | 32dp | 大段间隔 |
+| `--space-6` | 48dp | 屏幕级分区 |
+
+### 1.5 圆角系统
+
+| Token | 像素 | 用途 |
+| :--- | :--- | :--- |
+| `--radius-sm` | 8dp | 小按钮 / 标签 |
+| `--radius-md` | 12dp | 卡片 / 输入框 |
+| `--radius-lg` | 20dp | 大按钮 / 弹窗 |
+| `--radius-full` | 999dp | 圆形按钮 |
+
+**禁止 0 圆角**——直角对老年用户视觉过于"硬"。
+
+### 1.6 触控区域
+
+* 所有可点击元素：最小 48dp × 48dp
+* 牌块的物理视觉可以小于 48dp，但**点击区域用透明 BoxCollider 扩展到 48dp**
+* 相邻可点击元素间距 ≥ 8dp
+* 重要破坏性操作（如"重玩本关"）需要二次确认
+
+### 1.7 动效
+
+| 动效类型 | 时长 | 缓动 | 用途 |
+| :--- | :--- | :--- | :--- |
+| 页面切换 | 300ms | ease-in-out | Scene 间过渡 |
+| 卡片浮现 | 250ms | ease-out | Mind Stats 卡片入场 |
+| 按钮按下 | 100ms | ease-out | 按下反馈 |
+| 牌选中高亮 | 150ms | ease-out | 用户点击牌 |
+| 牌消除 | 400ms | ease-in | 消除时缩放淡出 |
+| 弹窗弹出 | 250ms | spring（轻弹） | 暂停 / 通关面板 |
+
+**禁止瞬时弹出**（< 100ms）——老年用户视觉处理偏慢，会觉得"突然"。
+**禁止超长动画**（> 500ms）——会显得拖沓。
+**提供 "减少动效" 开关**——开启后所有 transition 直接跳到末态。
+
+### 1.8 图标系统
+
+* 用线性图标（line icons），不用填充图标
+* 线宽 2dp（在小尺寸下保持清晰）
+* 推荐图标库：Phosphor Icons（开源 / CC-BY）或 Tabler Icons（MIT）
+* 图标颜色跟随文本颜色 token
+
+---
+
+## 二、组件库
+
+### 2.1 PrimaryButton
+
+**用途**：每屏最多 1 个主按钮，引导用户进行核心动作。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 高度 | 56dp |
+| 宽度 | 屏宽 - 48dp（左右各 24dp 边距）；或固定 280dp |
+| 背景 | `--accent-primary` |
+| 文字颜色 | `--bg-primary`（米白） |
+| 文字字号 | 按钮文字字号（Normal: 20sp） |
+| 圆角 | `--radius-lg` 20dp |
+| 阴影 | `0 2dp 8dp --shadow` |
+| 按下态 | 背景色变深 10%、阴影消失、缩放 0.98 |
+| 禁用态 | 背景 `--text-disabled`、文字 `--bg-card`、无阴影 |
+
+### 2.2 SecondaryButton
+
+**用途**：辅助操作。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 高度 | 56dp |
+| 背景 | 透明 |
+| 边框 | 2dp `--accent-primary` |
+| 文字颜色 | `--accent-primary` |
+| 其他 | 同 PrimaryButton |
+
+### 2.3 TextButton
+
+**用途**：弱级操作（"跳过"、"取消"、"返回"）。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 高度 | 48dp |
+| 背景 | 透明 |
+| 文字颜色 | `--accent-primary` |
+| 字号 | 18sp |
+| 内边距 | 12dp 16dp |
+
+### 2.4 IconButton
+
+**用途**：纯图标按钮（暂停 / 设置入口 / 返回）。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 尺寸 | 48dp × 48dp |
+| 图标尺寸 | 24dp × 24dp |
+| 背景 | 透明（hover 时 `--bg-surface`） |
+| 触控区 | 整个 48×48 |
+
+### 2.5 StatCard
+
+**用途**：Mind Stats 页面的数据卡片。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 背景 | `--bg-card` |
+| 圆角 | `--radius-md` 12dp |
+| 内边距 | 20dp |
+| 阴影 | `0 1dp 4dp --shadow` |
+| 内部结构 | 标题（14sp 次级文本）+ 主数据（32sp 主文本）+ 副标（14sp 次级文本，可选） |
+
+### 2.6 LevelCard
+
+**用途**：选关页的关卡卡片。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 尺寸 | 88dp × 88dp |
+| 背景（已通关） | `--bg-card` + 边框 2dp `--accent-primary` |
+| 背景（未通关） | `--bg-surface` |
+| 背景（未解锁） | `--bg-surface` 透明度 60% |
+| 圆角 | `--radius-md` 12dp |
+| 内容 | 关卡编号（24sp 加粗） + 难度图标 + 通关状态图标（✓ 或 🔒） |
+
+### 2.7 Tile（牌块）
+
+**用途**：游戏中的麻将牌。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 尺寸 | 60dp × 80dp（标准）/ 50dp × 70dp（密集布局） |
+| 背景 | `--bg-card` + 边框 1dp `--divider` |
+| 圆角 | `--radius-sm` 8dp |
+| 阴影 | `0 1dp 3dp --shadow`（可点击）/ 无（被遮挡） |
+| 图案 | 居中渲染，占 60% 高度 |
+| 选中态 | 边框 2dp `--accent-primary` + 上浮 4dp + 阴影加强 |
+| 被遮挡态 | 透明度 50% |
+| 触控区 | 比视觉区域大 4dp 各方向 |
+
+### 2.8 Toggle（开关）
+
+**用途**：设置页的二元开关。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 尺寸 | 52dp × 32dp |
+| 开 | 背景 `--accent-primary`，圆点靠右 |
+| 关 | 背景 `--text-disabled`，圆点靠左 |
+| 动画 | 200ms ease-in-out 切换 |
+
+### 2.9 Slider（滑块）
+
+**用途**：音量、字号档位选择。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 轨道高度 | 4dp |
+| 滑块尺寸 | 24dp 圆 |
+| 触控扩展 | 48dp |
+| 已选段 | `--accent-primary` |
+| 未选段 | `--divider` |
+
+### 2.10 Modal（弹窗）
+
+**用途**：暂停面板、通关面板、确认对话框。
+
+| 属性 | 值 |
+| :--- | :--- |
+| 背景遮罩 | `rgba(46,58,44,0.5)` |
+| 容器宽度 | 屏宽 - 48dp |
+| 容器背景 | `--bg-card` |
+| 圆角 | `--radius-lg` 20dp |
+| 内边距 | 32dp |
+| 阴影 | `0 8dp 32dp --shadow` |
+| 入场 | 250ms spring，从 scale 0.9 + opacity 0 |
+
+---
+
+## 三、屏幕详细规格
+
+### 3.1 启动页（Boot）
+
+**Scene 文件**：`00_Boot.unity`
+**显示时长**：1-3 秒（取决于 Firebase 初始化速度）
+**核心目标**：让用户感受到禅意第一印象 + 等待初始化
+
+**布局**（从上到下）：
+
+```
+┌──────────────────────────────┐
+│                              │
+│                              │
+│         [Logo 居中]           │   ← 顶部 40% 留白
+│                              │
+│    "Calm Tile Match"         │   ← 主标题 32sp
+│                              │
+│    "Play at your own pace"   │   ← 副标 16sp 次级文本
+│                              │
+│                              │
+│         [加载圈]              │   ← 中部稍下
+│                              │
+│                              │
+└──────────────────────────────┘
+```
+
+**元素清单**：
+
+| 元素 | 类型 | 位置 | 状态 |
+| :--- | :--- | :--- | :--- |
+| Logo | Image | 屏中靠上 | 渐入 600ms |
+| 主标题 | TMP Text | Logo 下方 24dp | 字号 32sp 主文本 |
+| 副标 | TMP Text | 主标下方 8dp | 字号 16sp 次级文本 |
+| 加载圈 | Image（旋转动画） | 屏中央偏下 | 持续旋转 |
+
+**行为**：
+1. 进入时：背景 fade in 300ms，元素依次浮现（Logo → 主标 → 副标 → 加载圈）
+2. 初始化完成：fade out 300ms 切换到主菜单
+3. 初始化超时（> 10 秒）：弹错并允许重试
+
+**无障碍**：屏幕阅读器读出"Calm Tile Match, loading"。
+
+---
+
+### 3.2 主菜单（Main Menu）
+
+**Scene 文件**：`01_Menu.unity`
+**核心目标**：让用户快速选择"开始游戏"，同时展示 AI 鼓励文案与 Mind Stats 入口
+
+**布局**：
+
+```
+┌──────────────────────────────┐
+│  [图标=设置]    Calm Tile     │   ← 顶部栏：设置入口 + Logo
+│              Match            │
+├──────────────────────────────┤
+│                              │
+│   "Good morning, friend.     │   ← AI 鼓励文案（卡片）
+│    Day 5, still showing      │
+│    up. Today's sweet spot    │
+│    is ready."                │
+│                              │
+├──────────────────────────────┤
+│                              │
+│   ┌────────────────────┐     │
+│   │   ▶  开始游戏       │     │   ← 主按钮
+│   └────────────────────┘     │
+│                              │
+│   ┌────────────────────┐     │
+│   │   ⊞  关卡选择       │     │   ← 次级按钮
+│   └────────────────────┘     │
+│                              │
+│   ┌────────────────────┐     │
+│   │   ✦  Mind Stats     │     │   ← 次级按钮
+│   └────────────────────┘     │
+│                              │
+├──────────────────────────────┤
+│                              │
+│  关于   ·   隐私政策   ·  反馈  │   ← 底部文字链接
+│                              │
+└──────────────────────────────┘
+```
+
+**元素清单**：
+
+| 元素 | 类型 | 内容 | 行为 |
+| :--- | :--- | :--- | :--- |
+| 设置图标 | IconButton | 齿轮图标 | 点击 → 设置页 |
+| 标题 | TMP Text | "Calm Tile Match" | 静态 |
+| AI 鼓励卡片 | StatCard 变体 | AI 生成的文案 | 每日首次打开变化；进入 1500ms fade in |
+| 开始游戏按钮 | PrimaryButton | "▶ Start Playing" | 点击 → 进入推荐关卡（AI 推荐） |
+| 关卡选择按钮 | SecondaryButton | "⊞ Levels" | 点击 → 关卡选择页 |
+| Mind Stats 按钮 | SecondaryButton | "✦ My Progress" | 点击 → Mind Stats 页 |
+| 底部链接 | TextButton（小） | 关于 / 隐私 / 反馈 | 各自跳转 |
+
+**行为**：
+* AI 鼓励文案在首次进入今天时（IsFirstAppOpenToday）展示；当天再次进入显示上次的
+* "开始游戏"按钮 = 进入 AI 推荐的下一关；如果用户没玩过关，则进 L0001
+* 顶部空间 1/4，给 AI 鼓励 1/4，按钮 1/2，底部链接固定
+
+**状态变体**：
+* 第一次打开 APP：AI 鼓励显示"Welcome. Take your time."；"开始游戏"按钮文案为"Start Your First Level"
+* 没有网络：所有功能正常（纯单机），不显示任何"网络异常"提示
+
+**无障碍**：
+* 每个按钮的 ContentDescription / accessibilityLabel：完整描述（如"Start Playing button"）
+* AI 鼓励卡片读出完整文案
+
+---
+
+### 3.3 关卡选择（Level Select）
+
+**Scene 文件**：在 `01_Menu.unity` 内作为 Panel，或单独 `04_LevelSelect.unity`
+**核心目标**：让用户浏览已通关 / 未通关 / 锁定的关卡
+
+**布局**：
+
+```
+┌──────────────────────────────┐
+│  [←]    Levels   30 / 30 ✓    │   ← 顶部栏：返回 + 标题 + 进度
+├──────────────────────────────┤
+│                              │
+│  Easy  Standard  Mindful     │   ← 难度筛选 Tab（可滑动）
+│  ────                        │
+├──────────────────────────────┤
+│                              │
+│  ┌──┐ ┌──┐ ┌──┐ ┌──┐         │
+│  │ 1│ │ 2│ │ 3│ │ 4│         │   ← LevelCard 网格（4 列）
+│  │ ✓│ │ ✓│ │ ✓│ │ ✓│         │
+│  └──┘ └──┘ └──┘ └──┘         │
+│                              │
+│  ┌──┐ ┌──┐ ┌──┐ ┌──┐         │
+│  │ 5│ │ 6│ │ 7│ │ 8│         │
+│  │ ✓│ │ ✓│ │  │ │🔒│         │
+│  └──┘ └──┘ └──┘ └──┘         │
+│                              │
+│  ...                         │
+│                              │
+└──────────────────────────────┘
+```
+
+**元素清单**：
+
+| 元素 | 类型 | 内容 | 行为 |
+| :--- | :--- | :--- | :--- |
+| 返回按钮 | IconButton | 左箭头 | 返回主菜单 |
+| 标题 | TMP Text | "Levels" | 静态 |
+| 进度显示 | TMP Text | "5 / 30 ✓" | 显示已通关 / 总数 |
+| 难度 Tab | 横向 ScrollView | All / Easy / Standard / Mindful | 切换 Tab 过滤关卡 |
+| 关卡网格 | GridLayout | 4 列 × N 行 | 滚动；点击 LevelCard 进入对应关卡 |
+
+**LevelCard 三种状态**：
+* **已通关**：背景白 + 边框绿 + 编号 + ✓ 图标
+* **未通关已解锁**：背景米白 + 编号
+* **未解锁**：背景米白透明 60% + 🔒 图标，不可点击
+
+**行为**：
+* 默认显示 All Tab；切换后只显示对应难度
+* 点击未解锁卡片：轻微震动 + 提示"先完成前面关卡解锁"
+* 点击已解锁卡片：进入游戏页，加载该关
+
+**无障碍**：
+* 每个 LevelCard 的 ContentDescription："Level 5, Easy, completed in 3 minutes"
+
+---
+
+### 3.4 游戏页（Game）
+
+**Scene 文件**：`02_Game.unity`
+**核心目标**：核心玩法体验，保持极简，最大化棋盘空间
+
+**布局**：
+
+```
+┌──────────────────────────────┐
+│  L0042 · Easy         [⏸]    │   ← 顶部栏：关卡名 + 难度 + 暂停按钮
+├──────────────────────────────┤
+│                              │
+│                              │
+│                              │
+│      [棋盘区域]               │   ← 棋盘居中，留白足够
+│      (Mahjong layout)        │
+│                              │
+│                              │
+│                              │
+├──────────────────────────────┤
+│                              │
+│   [💡 3]  [↶ 3]  [⇄ 1]      │   ← 底部三个辅助按钮
+│   Hint    Undo   Shuffle     │
+│                              │
+└──────────────────────────────┘
+```
+
+**元素清单**：
+
+| 元素 | 类型 | 内容 | 行为 |
+| :--- | :--- | :--- | :--- |
+| 关卡名 | TMP Text | "L0042 · Easy" | 静态 |
+| 暂停按钮 | IconButton | ⏸ 图标 | 点击 → 弹出暂停面板 |
+| 棋盘 | 自定义渲染 | N 张 Tile | 见 Tile 组件规格 |
+| 提示按钮 | IconButton + Badge | 💡 + 剩余次数 | 用完置灰；点击使用 |
+| 撤销按钮 | IconButton + Badge | ↶ + 剩余次数 | 同上 |
+| 重排按钮 | IconButton + Badge | ⇄ + 剩余次数 | 同上 |
+
+**棋盘交互**：
+* 点击 Tile：选中态（边框 + 上浮）
+* 再点击另一张可消除的：消除动画 400ms（缩放 + fade out）+ 音效
+* 再点击同一张：取消选中
+* 点击不可消除的：被选中 Tile 抖动提示 + 取消选中状态
+* 双指 pinch：缩放棋盘（暂段 1 不实现，预留）
+
+**辅助按钮**：
+* 提示：自动选中智能推荐的两张 Tile，**带气泡文案显示推理**（来自 AI 智能提示推理）
+* 撤销：回退到上一步状态（最多撤销 N 步，N = 用户购买的撤销次数）
+* 重排：重新洗牌剩余 Tile（保证可解）
+
+**状态变体**：
+* 卡死（无可消除对）：自动提示"棋盘卡死了，要不要重排？"
+* 即将通关（剩 < 10 张）：右上角小动画提示
+
+**无障碍**：
+* 所有 Tile 有 ContentDescription："Bamboo 5, top row, position 3, selected"
+* 提示按钮按下后读出推理文案
+
+---
+
+### 3.5 暂停面板（Pause）
+
+**显示方式**：Modal 覆盖在游戏页上方
+**核心目标**：让用户随时暂停 / 离开
+
+**布局**：
+
+```
+            ┌────────────────────┐
+            │                    │
+            │   Take a Breath    │   ← 标题
+            │                    │
+            │   ────────────     │
+            │                    │
+            │   ┌──────────────┐ │
+            │   │   ▶  Resume   │ │   ← 主按钮
+            │   └──────────────┘ │
+            │                    │
+            │   ┌──────────────┐ │
+            │   │   ↺  Restart  │ │   ← 次级按钮
+            │   └──────────────┘ │
+            │                    │
+            │   ┌──────────────┐ │
+            │   │   ⌂  Menu     │ │   ← 次级按钮
+            │   └──────────────┘ │
+            │                    │
+            └────────────────────┘
+```
+
+**元素清单**：
+
+| 元素 | 类型 | 内容 |
+| :--- | :--- | :--- |
+| 标题 | TMP Text | "Take a Breath" |
+| 继续按钮 | PrimaryButton | "▶ Resume" |
+| 重玩按钮 | SecondaryButton | "↺ Restart" |
+| 主菜单按钮 | SecondaryButton | "⌂ Menu" |
+
+**行为**：
+* 继续：关闭面板，回到游戏（动画 250ms）
+* 重玩：弹二次确认 "Restart this level? Your progress will be lost"
+* 主菜单：弹二次确认 "Go back to menu? Your progress is saved" → 然后回主菜单
+
+**音效**：弹出时白噪音渐弱（如开了）；关闭时恢复
+
+---
+
+### 3.6 通关页（Level Complete）
+
+**显示方式**：Modal 覆盖在游戏页上方
+**核心目标**：庆祝完成 + 鼓励继续
+
+**布局**：
+
+```
+            ┌────────────────────┐
+            │                    │
+            │      ✓             │   ← 大成功图标
+            │                    │
+            │   Level Complete   │   ← 标题
+            │                    │
+            │   ────────────     │
+            │                    │
+            │   "Steady focus,   │   ← AI 生成的庆祝文案
+            │    steady you."    │
+            │                    │
+            │   Time: 2m 34s     │   ← 用时
+            │   Matches: 30      │   ← 消除数
+            │                    │
+            │   ┌──────────────┐ │
+            │   │  ▶  Next      │ │   ← 主按钮
+            │   └──────────────┘ │
+            │                    │
+            │   ┌──────────────┐ │
+            │   │  ⌂  Menu      │ │   ← 次级按钮
+            │   └──────────────┘ │
+            │                    │
+            └────────────────────┘
+```
+
+**元素清单**：
+
+| 元素 | 类型 | 内容 |
+| :--- | :--- | :--- |
+| 成功图标 | Image | ✓（大尺寸 80dp，--accent-primary） |
+| 标题 | TMP Text | "Level Complete" |
+| AI 文案 | TMP Text | 来自 LocalAiProvider |
+| 数据 | TMP Text | 用时 + 消除数 |
+| 下一关 | PrimaryButton | "▶ Next" |
+| 主菜单 | SecondaryButton | "⌂ Menu" |
+
+**行为**：
+* 弹出动画：成功图标先弹出（scale 0 → 1 spring 400ms），然后文字依次浮现
+* 点击下一关：加载 AI 推荐的下一关（fade transition 300ms）
+* 点击主菜单：回到 01_Menu
+
+**特殊状态**：
+* 每完成 5 关：通关后展示插屏广告（如开了广告且阶段 ≥ 2）
+* 完成每日挑战：标题改为 "Daily Challenge Done!"
+
+---
+
+### 3.7 Mind Stats 页
+
+**Scene 文件**：`03_Stats.unity`
+**核心目标**：让用户看到自己的进步，激发持续游玩
+
+**布局**：
+
+```
+┌──────────────────────────────┐
+│  [←]    My Progress           │   ← 顶部栏
+├──────────────────────────────┤
+│                              │
+│  ─── Today ───               │   ← 分组标题
+│                              │
+│  ┌────────────────────────┐  │
+│  │ Mindful Minutes        │  │   ← StatCard
+│  │   10                   │  │
+│  └────────────────────────┘  │
+│                              │
+│  ┌────────────────────────┐  │
+│  │ Levels Completed       │  │
+│  │   3                    │  │
+│  └────────────────────────┘  │
+│                              │
+│  ─── This Week ───           │
+│                              │
+│  ┌────────────────────────┐  │
+│  │ 5 days in a row 🔥     │  │
+│  │   Keep going           │  │
+│  └────────────────────────┘  │
+│                              │
+│  ┌────────────────────────┐  │
+│  │ Total Minutes          │  │
+│  │   70                   │  │
+│  └────────────────────────┘  │
+│                              │
+│  ─── 7-Day Trend ───         │
+│                              │
+│  [折线图 - 每日游戏分钟]      │   ← 趋势图
+│                              │
+│  ─── Lifetime ───            │
+│                              │
+│  ┌────────────────────────┐  │
+│  │ 120 levels completed   │  │
+│  │ 3,400 matches made     │  │
+│  └────────────────────────┘  │
+│                              │
+└──────────────────────────────┘
+```
+
+**元素清单**：
+
+| 元素 | 类型 | 数据来源 |
+| :--- | :--- | :--- |
+| 今日游戏分钟 | StatCard | MindStats.DailyAggregates[today] |
+| 今日通关数 | StatCard | 同上 |
+| 连续登录天数 | StatCard 变体 | PlayerProfile.ConsecutiveLoginDays |
+| 本周总分钟 | StatCard | 本周 DailyAggregates 汇总 |
+| 7 日趋势图 | LineChart | 最近 7 天 DailyAggregates |
+| 累计通关 | StatCard 变体 | LifetimeCounts.totalLevels |
+| 累计消除 | StatCard 变体 | LifetimeCounts.totalMatches |
+
+**关键约束（合规）**：
+* 不显示"反应时间"等可能被解读为认知指标的数据（即使我们记录了）
+* 不显示"高于平均水平"等比较性陈述
+* 所有趋势图使用自然色（草绿 / 暖橙），避免红绿警示色
+
+**周报弹窗**（周一首次打开时弹出）：
+
+```
+            ┌────────────────────┐
+            │                    │
+            │  Your Week with    │
+            │  Calm Tile Match   │
+            │                    │
+            │  ────────────      │
+            │                    │
+            │  70 minutes        │
+            │  18 levels         │
+            │  5 days active     │
+            │                    │
+            │  ↑ +10 min from    │
+            │    last week       │
+            │                    │
+            │  ┌──────────────┐  │
+            │  │ Share my week│  │   ← 分享按钮
+            │  └──────────────┘  │
+            │                    │
+            │  ┌──────────────┐  │
+            │  │  Close        │  │
+            │  └──────────────┘  │
+            │                    │
+            └────────────────────┘
+```
+
+---
+
+### 3.8 设置页（Settings）
+
+**Scene 文件**：在 `01_Menu.unity` 内作为 Panel，或单独 `05_Settings.unity`
+**核心目标**：满足无障碍需求 + 让用户调整 AI / 主题
+
+**布局**（分组显示）：
+
+```
+┌──────────────────────────────┐
+│  [←]    Settings              │   ← 顶部栏
+├──────────────────────────────┤
+│                              │
+│  ─── Audio ───               │
+│                              │
+│  Music             [━━○━━] 60│   ← Slider
+│  Sound Effects     [━━━○━] 80│
+│  Ambience          [━━○━━] 50│
+│                              │
+│  ─── Display ───             │
+│                              │
+│  Font Size                   │
+│  ( ) Normal  (●) Large       │   ← Radio 三档
+│  ( ) X-Large                 │
+│                              │
+│  Theme                       │
+│  ( ) Auto  (●) Light  ( )Dark│
+│                              │
+│  High Contrast      [○====] OFF
+│  Reduce Motion      [○====] OFF
+│                              │
+│  ─── Game ───                │
+│                              │
+│  Show Timer         [====○] ON
+│                              │
+│  ─── AI Features ───         │
+│                              │
+│  Adaptive Difficulty[====○] ON
+│  Daily Encouragement[====○] ON
+│  Smart Hints        [====○] ON
+│                              │
+│  ─── Language ───            │
+│                              │
+│  English          >          │   ← 跳转列表
+│                              │
+│  ─── About ───               │
+│                              │
+│  Privacy Policy   >          │
+│  Contact Us       >          │
+│  Version: 1.0.0              │
+│                              │
+└──────────────────────────────┘
+```
+
+**元素清单**（每个分组）：
+
+| 分组 | 字段 | 控件 |
+| :--- | :--- | :--- |
+| Audio | Music / SFX / Ambience | Slider × 3 |
+| Display | Font Size | Radio 三选一 |
+| Display | Theme | Radio 三选一 |
+| Display | High Contrast | Toggle |
+| Display | Reduce Motion | Toggle |
+| Game | Show Timer | Toggle |
+| AI | Adaptive Difficulty / Encouragement / Smart Hints | Toggle × 3 |
+| Language | 当前语言 | 列表项 → 进入语言选择页 |
+| About | Privacy / Contact | 列表项 → 跳转 |
+| About | Version | 文本（只读） |
+
+**行为**：
+* 任何设置变更立即保存到 SaveData.Settings
+* Font Size 切换：立即应用到所有 UI（看到字号实时变化）
+* Theme 切换：立即应用到当前页面
+* AI 三个开关任一关闭：在主菜单不再显示对应 AI 输出（退化到默认）
+
+**无障碍**：
+* 所有控件有完整的 ContentDescription
+* Toggle 状态变化时屏幕阅读器读出"Adaptive Difficulty turned on"
+
+---
+
+## 四、动画与转场规范
+
+### 4.1 场景间转场
+
+| 起始场景 | 目标场景 | 动画 |
+| :--- | :--- | :--- |
+| 00_Boot → 01_Menu | fade out + fade in，总 600ms |
+| 01_Menu → 02_Game | 滑动（右 → 左），300ms ease-in-out |
+| 02_Game → 01_Menu | 滑动（左 → 右），300ms ease-in-out |
+| 任意 → 03_Stats | 上滑覆盖，300ms ease-out |
+
+### 4.2 Modal 动画
+
+| 类型 | 进入 | 退出 |
+| :--- | :--- | :--- |
+| 暂停 / 通关 / 确认 | 250ms spring，scale 0.9 → 1.0 + opacity 0 → 1 | 200ms ease-in，反向 |
+| 全屏覆盖（如设置） | 上滑覆盖 300ms | 下滑离开 300ms |
+
+### 4.3 牌交互动画
+
+| 动作 | 动画 | 时长 |
+| :--- | :--- | :--- |
+| 选中 | 边框出现 + Y 上移 4dp | 150ms ease-out |
+| 取消选中 | 反向 | 100ms ease-in |
+| 消除 | scale 1 → 0 + opacity 1 → 0 + 闪光（accent 色） | 400ms ease-in |
+| 重排 | 全部 Tile 随机位移 + 重组 | 500ms ease-in-out |
+| 提示推荐 | 推荐的两张 Tile 脉冲呼吸（scale 1 → 1.05 → 1） | 持续到用户点击 |
+
+### 4.4 状态变化动画
+
+| 场景 | 动画 |
+| :--- | :--- |
+| StatCard 入场 | 错开 100ms 依次浮现（fade in + Y +20dp → 0） |
+| 设置切换 Font Size | 所有文本 200ms transition |
+| 主题切换 | 所有颜色 300ms transition |
+| 加载圈 | 持续 360° 旋转 1.2 秒/圈 |
+
+---
+
+## 五、资源需求清单（阶段 1 必备）
+
+### 5.1 图标（线性图标，2dp 线宽）
+
+| 名称 | 用途 |
+| :--- | :--- |
+| `icon_settings` | 设置入口 |
+| `icon_back` | 返回 |
+| `icon_pause` | 暂停按钮 |
+| `icon_play` | 开始 / 继续 |
+| `icon_restart` | 重玩 |
+| `icon_home` | 回主菜单 |
+| `icon_hint` | 提示（💡 灯泡） |
+| `icon_undo` | 撤销（↶） |
+| `icon_shuffle` | 重排（⇄） |
+| `icon_check` | 通关 ✓ |
+| `icon_lock` | 锁定 🔒 |
+| `icon_levels` | 关卡选择 ⊞ |
+| `icon_stats` | 进步 ✦ |
+| `icon_share` | 分享 |
+| `icon_chevron_right` | 列表项箭头 |
+| `icon_flame` | 连续登录 🔥 |
+
+**资源来源**：Phosphor Icons (CC-BY) 或 Tabler Icons (MIT)。
+
+### 5.2 牌面图案
+
+* 30 种牌面图案（按麻将牌：万 / 条 / 筒 + 字牌 + 花牌）
+* 资源来源：Kenney Mahjong Tile Set（CC0）或自绘
+* 阶段 1 用免费资源，阶段 2 评估是否定制
+
+### 5.3 背景（Default 主题：自然山水）
+
+* 1 张主背景图，1080×1920 PNG，柔和、低饱和
+* 资源来源：Unsplash CC0 山水照片 + Photoshop 处理
+
+### 5.4 音效
+
+| 文件 | 用途 |
+| :--- | :--- |
+| `sfx_tile_select.wav` | 牌被选中（很轻） |
+| `sfx_tile_match.wav` | 消除（柔和的"叮"） |
+| `sfx_button_click.wav` | 按钮按下 |
+| `sfx_level_complete.wav` | 通关 |
+| `sfx_hint_used.wav` | 提示触发 |
+
+**资源来源**：freesound.org（CC0 优先）。
+
+### 5.5 白噪音（Ambience）—— 阶段 2 加入
+
+* `amb_rain.mp3` 雨声
+* `amb_birds.mp3` 鸟鸣
+* `amb_stream.mp3` 溪流声
+
+**约束**：每个文件 ≤ 30 秒可循环，CC0 授权。
+
+### 5.6 字体
+
+* `Inter-Regular.ttf` / `Inter-SemiBold.ttf` / `Inter-Bold.ttf`（SIL OFL）
+* `NotoSansSC-Regular.otf` / `NotoSansSC-Bold.otf`（SIL OFL）
+* 打包到 TextMesh Pro Font Asset
+
+---
+
+## 六、本地化文案表（部分示例）
+
+完整本地化表在 `Assets/_Project/Localization/` 下，按 locale 分文件。以下是阶段 1 关键文案示例（英文）：
+
+| Key | English |
+| :--- | :--- |
+| `menu.title` | Calm Tile Match |
+| `menu.subtitle` | Play at your own pace |
+| `menu.button.start` | Start Playing |
+| `menu.button.levels` | Levels |
+| `menu.button.stats` | My Progress |
+| `menu.about` | About |
+| `menu.privacy` | Privacy |
+| `menu.feedback` | Feedback |
+| `game.button.hint` | Hint |
+| `game.button.undo` | Undo |
+| `game.button.shuffle` | Shuffle |
+| `pause.title` | Take a Breath |
+| `pause.button.resume` | Resume |
+| `pause.button.restart` | Restart |
+| `pause.button.menu` | Menu |
+| `complete.title` | Level Complete |
+| `complete.button.next` | Next |
+| `stats.title` | My Progress |
+| `stats.today` | Today |
+| `stats.thisweek` | This Week |
+| `stats.trend` | 7-Day Trend |
+| `stats.lifetime` | Lifetime |
+| `stats.minutes` | Mindful Minutes |
+| `stats.levels_completed` | Levels Completed |
+| `stats.streak` | {0} days in a row |
+| `settings.title` | Settings |
+| `settings.audio` | Audio |
+| `settings.music` | Music |
+| `settings.sfx` | Sound Effects |
+| `settings.ambience` | Ambience |
+| `settings.display` | Display |
+| `settings.font_size` | Font Size |
+| `settings.theme` | Theme |
+| `settings.ai` | AI Features |
+| `settings.ai.adaptive` | Adaptive Difficulty |
+| `settings.ai.encouragement` | Daily Encouragement |
+| `settings.ai.smart_hint` | Smart Hints |
+| `weekly_recap.title` | Your Week with Calm Tile Match |
+| `weekly_recap.share` | Share my week |
+
+完整本地化表（阶段 2 完成时至少 200 条 key）会在阶段 2 单独整理。
+
+---
+
+## 七、阶段 1 UI 实现优先级
+
+按 AI 协作开发指南第七章的开发顺序，UI 实现应该:
+
+| 优先级 | 屏幕 | 备注 |
+| :--- | :--- | :--- |
+| P0 | 启动页 + 主菜单 | 第 6-8 天，跑通最小循环 |
+| P0 | 游戏页 + 暂停 + 通关 | 第 9-14 天，核心玩法 |
+| P1 | 关卡选择 | 第 15 天 |
+| P1 | 设置（基础项） | 第 16 天 |
+| P2 | Mind Stats（基础） | 第 19-22 天 |
+| P3 | 设置完整版（含 AI 开关） | 第 23-25 天 |
+
+---
+
+## 八、版本历史
+
+| 版本 | 日期 | 变更 |
+| :--- | :--- | :--- |
+| v1.0 | 2026-05-26 | 初版：8 屏 MVP UI 规格、色彩 / 字体 / 间距系统、10 个组件、动画规范、资源清单、本地化文案表 |
+
+---
+
+**文档结束**
+
+本规格的所有视觉效果可在配套文件 `Calm_Tile_Match_UI原型.html` 中查看交互演示。

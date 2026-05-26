@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <title>Calm Tile Match — Icon Concept v3.1: Forest Jade with 發 in front</title>
+  <desc>App icon featuring 發 character in front and decorative peacock-style 一索 yao-ji behind, on forest jade background.</desc>
+
+  <defs>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F7F4ED" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#F7F4ED" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tileShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F0EBD8"/>
+    </linearGradient>
+    <linearGradient id="tileShadeSage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5EFD8"/>
+      <stop offset="100%" stop-color="#E5DCC2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background: Forest jade -->
+  <rect width="1024" height="1024" rx="225" fill="#2a5a45"/>
+
+  <!-- Moon with glow -->
+  <circle cx="800" cy="220" r="170" fill="url(#moonGlow)"/>
+  <circle cx="800" cy="220" r="98" fill="#F5EFD8" opacity="0.92"/>
+  <circle cx="828" cy="210" r="98" fill="#2a5a45" opacity="0.18"/>
+
+  <!-- Bamboo silhouette on the left -->
+  <g opacity="0.4">
+    <line x1="115" y1="0" x2="103" y2="870" stroke="#3a6a52" stroke-width="13" stroke-linecap="round"/>
+    <line x1="115" y1="290" x2="165" y2="305" stroke="#3a6a52" stroke-width="11"/>
+    <line x1="115" y1="500" x2="165" y2="515" stroke="#3a6a52" stroke-width="11"/>
+    <path d="M 128 153 Q 195 100 215 165 Q 195 175 128 153 Z" fill="#7A9E7E"/>
+    <path d="M 128 488 Q 205 450 195 540 Q 175 530 128 488 Z" fill="#7A9E7E" opacity="0.85"/>
+  </g>
+
+  <!-- Drifting petals -->
+  <g opacity="0.5">
+    <ellipse cx="870" cy="540" rx="13" ry="20" fill="#D9B98E" transform="rotate(-30 870 540)"/>
+    <ellipse cx="920" cy="660" rx="10" ry="18" fill="#D9B98E" transform="rotate(45 920 660)"/>
+    <ellipse cx="308" cy="820" rx="13" ry="20" fill="#F5EFD8" transform="rotate(20 308 820)" opacity="0.7"/>
+    <ellipse cx="160" cy="700" rx="9" ry="14" fill="#F5EFD8" transform="rotate(-40 160 700)" opacity="0.65"/>
+  </g>
+
+  <!-- Tile glow halo -->
+  <ellipse cx="512" cy="590" rx="410" ry="255" fill="#F5EFD8" opacity="0.1"/>
+
+  <!-- Floor shadow -->
+  <ellipse cx="512" cy="915" rx="320" ry="26" fill="#000000" opacity="0.4"/>
+
+  <!-- ====== Back tile: Peacock-style 一索 (yao-ji) ====== -->
+  <g transform="translate(553 533) rotate(8)">
+    <rect x="-165" y="-298" width="330" height="492" rx="50" fill="url(#tileShadeSage)" stroke="#8a7050" stroke-width="2.5"/>
+    <rect x="-145" y="-278" width="290" height="452" rx="36" fill="none" stroke="#a89070" stroke-width="2" opacity="0.5"/>
+
+    <!-- Bamboo perch -->
+    <line x1="0" y1="72" x2="0" y2="175" stroke="#5d7861" stroke-width="15" stroke-linecap="round"/>
+    <path d="M -20 113 Q -41 103 -51 123" fill="none" stroke="#5d7861" stroke-width="7.5"/>
+    <path d="M 20 144 Q 41 134 51 154" fill="none" stroke="#5d7861" stroke-width="7.5"/>
+
+    <!-- Peacock body -->
+    <ellipse cx="0" cy="-31" rx="67" ry="56" fill="#C77B5B"/>
+    <ellipse cx="0" cy="-15" rx="41" ry="36" fill="#E5A485"/>
+
+    <!-- Head -->
+    <circle cx="-10" cy="-113" r="46" fill="#C77B5B"/>
+
+    <!-- Crest (peacock plume) -->
+    <path d="M -15 -154 Q 0 -195 15 -154" fill="none" stroke="#5d7861" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="0" cy="-164" r="7.5" fill="#7A9E7E"/>
+
+    <!-- Eye -->
+    <circle cx="-26" cy="-123" r="9" fill="#FFFFFF"/>
+    <circle cx="-26" cy="-123" r="4.5" fill="#2a5a45"/>
+
+    <!-- Beak -->
+    <path d="M -51 -113 L -72 -103 L -51 -98 Z" fill="#D9B98E"/>
+
+    <!-- Wing with feather detail -->
+    <path d="M 10 -62 Q 82 -41 72 31 Q 21 10 10 -62 Z" fill="#7A9E7E" stroke="#3a5c40" stroke-width="2.5"/>
+    <path d="M 30 -41 Q 56 -21 51 21" fill="none" stroke="#3a5c40" stroke-width="2"/>
+    <path d="M 21 -10 Q 46 0 41 41" fill="none" stroke="#3a5c40" stroke-width="2"/>
+
+    <!-- Long peacock tail with eye spot -->
+    <path d="M 67 0 Q 134 -21 144 21 Q 123 41 67 21 Z" fill="#3a5c40"/>
+    <ellipse cx="139" cy="10" rx="15" ry="10" fill="#D9B98E"/>
+    <circle cx="139" cy="10" r="5" fill="#3a5c40"/>
+
+    <!-- Legs -->
+    <line x1="-15" y1="26" x2="-10" y2="67" stroke="#5d7861" stroke-width="4"/>
+    <line x1="15" y1="26" x2="15" y2="67" stroke="#5d7861" stroke-width="4"/>
+
+    <!-- "一索" small label at bottom -->
+    <text x="0" y="200" text-anchor="middle" font-family="'Songti SC', serif" font-size="56" font-weight="600" fill="#3a5c40">一索</text>
+  </g>
+
+  <!-- ====== Front tile: 發 ====== -->
+  <g transform="translate(370 595) rotate(-8)">
+    <rect x="-165" y="-298" width="330" height="492" rx="50" fill="url(#tileShade)" stroke="#A89070" stroke-width="2.5"/>
+    <rect x="-145" y="-278" width="290" height="452" rx="36" fill="none" stroke="#a89070" stroke-width="2" opacity="0.5"/>
+    <text x="0" y="80" text-anchor="middle" font-family="'Songti SC', 'STSong', 'Songti TC', serif" font-size="290" font-weight="700" fill="#2a5a45">發</text>
+  </g>
+
+  <!-- Wordmark "Calm" -->
+  <text x="512" y="947" text-anchor="middle"
+        font-family="'Times New Roman', serif"
+        font-size="82" font-style="italic" font-weight="600" fill="#D9B98E">Calm</text>
+</svg>

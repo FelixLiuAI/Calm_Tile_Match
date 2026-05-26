@@ -1,0 +1,227 @@
+# Calm Tile Match · 项目状态追踪
+
+**最后更新**：2026-05-26（v4:本地目录改名为 `Calm_Tile_Match`,Cowork 已重新挂载到新路径)
+**更新人**：Heart
+**当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
+**本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
+**GitHub 仓库建议名**：`calm-tile-match`（用连字符,符合 Git 仓库命名惯例）
+
+> **本文档的用途**：这是项目的"实时状态快照"，**每次切换 AI 工具或新开会话时，第一件事就是喂这份文档**。它告诉新的 AI 工具：项目当前在做什么、做到哪里、下一步该干嘛。
+
+---
+
+## 1. 一句话快照
+
+阶段 0 完成:6 份文档 + 可玩 Web Demo(含 Weekly Garden) + 视觉设计指南(图像 AI 用)全部就绪;尚未开始 Unity 代码编写;下一步注册账号 + 安装 Unity + 用视觉指南生成第一批视觉素材 + 基于 Demo 让 AI 翻译为 Unity C# 代码。
+
+**核心策略已确认(2026-05-26 v3)**:
+- App 内永远不出现"AI"字眼,改为隐形体验式呈现
+- AI 玩法 4 阶段路线图锁定:阶段 1 已实装 3 个 → 阶段 2 加 Weekly Garden + Adaptive Ambient → 阶段 3 加 Monthly Compass + Personal Daily Challenge + Style Insights → 阶段 4 加 Yearly Story + 端侧 LLM + Gift Mode
+- 永不做清单:AI 语音陪伴 / 自由对话 / 自定义图像主题 / 云端 LLM 对全员开放
+
+Web Demo 路径:`Calm_Tile_Match_Demo.html`(浏览器打开即可玩,14 关 + 4 个 AI 玩法 + Mind Stats + Weekly Garden + 设置)。
+
+---
+
+## 2. 当前阶段
+
+**阶段 0：准备工作（0.5-1 周）**
+
+### 阶段 0 目标
+* 全部账号注册完成
+* Unity / Rider / Firebase 账号就位
+* GitHub 仓库 `calm-tile-match` 创建并初始化
+* 至少玩 10 小时 Vita Mahjong 做竞品笔记
+* UI 原型和规格定稿（可作为 AI 写 Unity UI 代码的依据）
+
+### 阶段 0 完成判定
+* [ ] Google Play 开发者账号已注册（$25，审核 1-2 周）
+* [ ] Firebase 项目已创建（包名 `com.heart.calmtilematch`）
+* [ ] AdMob 账号已开通
+* [ ] GitHub 仓库 `calm-tile-match` 已创建，含 README / .gitignore / LICENSE
+* [ ] Unity Hub + Unity 6 LTS 已安装
+* [ ] JetBrains Rider 已安装
+* [ ] Vita Mahjong 累计游玩 ≥ 10 小时，竞品笔记已写
+* [x] 项目规划文档 v2 已完成
+* [x] 架构纲要 v2.0 详细版已完成
+* [x] AI 协作开发指南 v1.0 已完成
+* [x] UI 规格文档与 HTML 原型已完成
+* [x] 可玩 Web Demo 已交付(验证 AI 玩法 + 14 关 + 全部 UI + Weekly Garden)
+* [x] 视觉设计生成指南已交付(给图像 AI 模型用)
+* [x] AI 玩法 4 阶段路线图已锁定
+* [ ] PROJECT_STATUS.md 已上传到 GitHub 仓库
+
+---
+
+## 3. 已完成清单（按时间倒序）
+
+### 2026-05-26(晚 v4 更新)
+* ✅ **本地目录改名**:从 `Calm Tile Match`(带空格)改为 `Calm_Tile_Match`(下划线),Cowork 已重新挂载到新路径 `/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
+* ✅ **demo 修复 Weekly Garden 0-day bug + 分享卡显示精度**:活跃日判定改为含 `levelsCompleted > 0`;分钟数全精度存储;<1 分钟显示 `<1`
+* ✅ **demo 修复棋盘溢出 bug**:Bamboo Forest 等密集关卡右侧不再被切;tw 计算公式精确化
+* ✅ **去掉游戏内"AI"字样**:badge → 极淡呼吸光晕
+* ✅ **游戏页加左上角 ← 返回按钮**
+
+### 2026-05-26(下午 v3 更新)
+* ✅ **demo 加入 🌿 Weekly Garden 周报功能**:Mind Stats 页有"View this week"卡片;周一首次打开自动弹周报;诗意叙事文案 + 本周数据 + Canvas 渲染的 1080×1920 可分享图卡
+* ✅ **demo 加入游戏页 ← 返回按钮**:基于用户测试反馈,左上角加返回主菜单按钮,中途按下弹确认
+* ✅ **去掉游戏内"AI"字样**:AI ✦ 橙色标签删除,改为推荐关卡的极淡呼吸光晕(几乎察觉不到)
+* ✅ **架构纲要 v2.1**:新增第 7.10 节《AI 玩法整体路线图》,锁定 4 阶段 18 个 AI 玩法的优先级与归属,明确永远不做清单
+* ✅ **项目规划 v2.1**:阶段 2 / 3 / 4 全部按新 AI 路线图重组,加入营销叙事文案模板
+* ✅ **《视觉设计生成指南 v1.0》新增交付**:25 页,**面向图像 AI 模型(Midjourney/DALL-E/SD/Flux)**,含品牌精神 / 通用风格块 / 11 类资产完整提示词清单 / 负面提示词 / Do-Don't 规范 / 参考艺术家 / 5 个开箱即用 prompt
+
+### 2026-05-26(上午)
+* ✅ **可玩 Web Demo 完成**（`Calm_Tile_Match_Demo.html`,77KB 单文件,浏览器打开即可玩）
+  - 完整麻将连连看玩法(消除规则、free 判定、阻塞检测)
+  - 14 个手工设计关卡(全部求解器验证可解)
+  - 3 个 AI 玩法全部实装:自适应难度推荐 + 个性化每日鼓励 + 智能提示推理
+  - localStorage 持久化存档(连续登录天数 / 进度 / 设置不丢)
+  - Mind Stats 真实数据展示 + 7 日趋势图 + 健康感文案
+  - 设置项全部生效(字号 / 主题 / AI 开关 / 深色模式)
+  - 适配桌面浏览器(显示手机外框)和移动端(全屏)
+* ✅ **UI 规格文档 + HTML 原型完成**(8 屏 MVP:启动 / 主菜单 / 选关 / 游戏 / 暂停 / 通关 / Mind Stats / 设置)
+* ✅ **AI 协作开发指南 v1.0 完成**（18 页：9 个提示词模板 + Review 清单 + AI 红线 + 阶段 1 实战开发顺序）
+* ✅ **架构纲要 v2.0 详细版完成**（42 页：Unity 6 + C# 选型、目录结构、数据结构、模块划分、SDK 接入、AI 玩法架构、百万日活规模化、事件总线、C# 模式与反模式、错误处理、可访问性、本地化、命名规范、测试、构建发布、性能预算）
+* ✅ **项目规划文档 v2 完成**（22 页：业务定位、目标用户、健康感差异化、阶段切分、Firebase 埋点初稿、风险合规清单）
+* ✅ **差异化策略对齐**：放弃硬核"健康声明"路线，确认走"健康感"包装 + 3 个 MVP 本地 AI 玩法（自适应难度 / 个性化鼓励 / 智能提示推理）
+* ✅ **技术栈拍板**：Unity 6 LTS + C#，不自建服务器，用 Firebase + Google Play Games Services 全套免费方案
+* ✅ **目标定调**：3-4 个月内可上架 MVP，长期向百万日活演进
+
+---
+
+## 4. 进行中清单
+
+（当前无进行中任务——准备工作文档完成，下一步进入账号注册 + 工具链安装）
+
+---
+
+## 5. 待办清单（按优先级）
+
+### P0 立刻做（本周内完成）
+
+* [ ] **注册 Google Play 开发者账号**（$25 一次性，审核 1-2 周，**越早越好**）
+* [ ] **创建 GitHub 仓库 `calm-tile-match`**（私有），初始化 README / .gitignore（Unity 模板）/ LICENSE
+* [ ] **创建 Firebase 项目**，添加 Android 应用，包名 `com.heart.calmtilematch`，下载 `google-services.json` 备用
+* [ ] **开通 AdMob 账号**，与 Google 账号关联
+* [ ] **安装 Unity Hub + Unity 6 LTS**（具体小版本号选当下 LTS 最新补丁）
+* [ ] **安装 JetBrains Rider**（个人非商用免费）
+* [ ] **下载 Vita Mahjong 玩 10 小时**，做横向竞品笔记
+* [ ] **下载 2-3 款竞品对比**：Mahjong Club、Mahjong Treasure Quest、Microsoft Mahjong
+* [ ] **把项目文档全部上传到 GitHub 仓库** `docs/` 目录
+* [ ] **决定差异化定位一句话**：到底想让用户记住什么？（建议反复打磨）
+* [ ] **(新)用《视觉设计生成指南》生成第一批视觉素材**:至少 App 图标 + 启动屏背景 + Default 主题背景 + 空状态插画
+* [ ] **(新)继续试玩 Web Demo,记录所有不顺手的点**,准备阶段 1 启动时一次性给 AI 修改
+
+### P1 阶段 1 启动前决定（参考架构纲要第十八章待定事项）
+
+* [ ] 关卡渲染方案：Unity UI Canvas（推荐）vs SpriteRenderer vs UI Toolkit
+* [ ] 关卡求解器算法：简单回溯（推荐）vs 完整 DFS
+* [ ] DOTween 还是 Unity Animation（推荐 DOTween 免费版）
+
+### P2 阶段 1 中决定
+
+* [ ] AI 自适应难度具体权重（先用文档默认值，上线后通过 Remote Config 调优）
+* [ ] 关卡 ScriptableObject 是否预留 JSON 后门
+* [ ] Remote Config 失败时的兜底数据
+
+### P3 阶段 2+ 才需要
+
+* [ ] 分享卡片图片生成方案（Unity Camera 渲染推荐）
+* [ ] 字体打包策略（仅打包当前 locale 字形）
+* [ ] 端侧 LLM 调用 API（Gemini Nano / Apple Intelligence）
+
+---
+
+## 6. 阻塞与开放问题
+
+**当前无阻塞**。
+
+如果未来碰到阻塞，在这里记录：
+* 阻塞日期 / 描述 / 影响范围 / 等待什么解除 / 解除后的去向
+
+---
+
+## 7. 关键决策日志（指向 docs/adr/）
+
+> 决策放在 `docs/adr/ADR-XXX-{slug}.md`，本节只列指针。决策模板：背景 / 决策 / 备选方案 / 理由 / 影响。
+
+* ADR-001 选择 Unity 6 LTS + C#（已在《架构纲要》第一章决策）
+* ADR-002 MVP 不接云端 LLM，所有 AI 玩法本地实现（已在《架构纲要》第七章决策）
+* ADR-003 不自建服务器，全部用 Firebase + GPGS 免费方案（已在《项目规划》和《架构纲要》决策）
+* ADR-004 SaveData 不加密（架构纲要 4.2 节决策）
+* ADR-005 走"健康感"路线而非"健康声明"路线（项目规划 v2 决策）
+* ADR-006 引擎选型 Unity 而非 Godot / Cocos / 原生（架构纲要 1.1 + 之前讨论）
+
+**待新增**：
+* ADR-007 主力 AI 协作工具选型（Cursor / Claude Code / Windsurf 三选一）—— 阶段 0 末决定
+
+---
+
+## 8. 下次会话从哪里开始（交接指引）
+
+> **任何 AI 工具开新对话时，喂养以下顺序的上下文**：
+
+1. 本文档 `PROJECT_STATUS.md`（先喂这份）
+2. 根据下一步任务选择性喂养：
+   * 需要写代码 → 同时喂《架构纲要》对应章节 + 《AI 协作开发指南》第三章提示词模板
+   * 需要写 UI → 喂《UI 规格》对应屏幕章节 + 《架构纲要》第十二章可访问性
+   * 需要做产品决策 → 喂《项目规划 v2》
+
+### 当前会话结束时的下一步
+
+**用户接下来要做的事**（不需要 AI 介入）：
+1. 注册 Google Play 开发者账号
+2. 创建 Firebase 项目和 AdMob 账号
+3. 创建 GitHub 仓库 `calm-tile-match`
+4. 安装 Unity Hub + Unity 6 LTS + JetBrains Rider
+5. 下载 Vita Mahjong 玩 10 小时
+
+**完成后，下次和 AI 协作时，第一个具体任务是**：
+- 按《架构纲要》第二章建好 Unity 项目目录骨架 + .asmdef 文件 + .gitignore（参考 AI 协作指南 7.1）
+- 提示词模板：使用 AI 协作指南 3.1（实现 Core 层模块）
+
+---
+
+## 9. 文档体系（项目所有文档清单）
+
+| # | 文档 | 路径 | 用途 | 更新频率 |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | 项目规划 v2 | `docs/项目规划_v2.md` | 业务规划、阶段、合规 | 每月 |
+| 2 | 架构纲要 v2.0 | `docs/架构纲要.md` | 技术架构、接口契约 | 每两周 |
+| 3 | AI 协作开发指南 v1.0 | `docs/AI协作开发指南.md` | 提示词模板、Review 清单 | 每月 |
+| 4 | UI 规格 v1.0 | `docs/UI规格.md` | UI 元素清单、布局、行为 | 阶段切换时 |
+| 5 | UI 原型 v1.0 | `docs/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
+| 6 | **可玩 Web Demo** | `Calm_Tile_Match_Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
+| 7 | **视觉设计生成指南 v1.0** | `Calm_Tile_Match_视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
+| 8 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
+
+---
+
+## 10. 更新规则
+
+* 每完成一个 P0 任务，把它从 §5 移到 §3
+* 每次开始一个新任务，添加到 §4
+* 每次遇到阻塞，添加到 §6
+* 每次做关键决策，添加 ADR 并在 §7 加指针
+* 每次切换 AI 工具或会话前，更新 §1 和 §8
+* 每周日晚至少更新一次（即使没有重大变化也要确认状态）
+
+---
+
+## 11. 阶段 0 → 阶段 1 切换检查清单
+
+**所有 P0 待办完成 + 以下条件全满足时**，更新 §2 阶段为 "阶段 1：内部可玩版"：
+
+* [ ] Unity 项目骨架已创建并 commit 到 GitHub
+* [ ] Firebase 已成功初始化（能在控制台看到首次启动事件）
+* [ ] 项目目录结构符合架构纲要第二章
+* [ ] .asmdef 文件已创建，模块边界生效
+* [ ] 首个 EditMode 测试已运行通过（即使只是个 Hello World 测试）
+
+**切换时**：更新本文档 §1 + §2 + §8 + §3 添加里程碑 "阶段 0 完成"。
+
+---
+
+**文档结束**
+
+如果您是新接手这个项目的 AI 工具，到这里您应该已经能完整理解：项目是什么、做到哪儿、下一步干嘛。如果不能，请告诉我您还需要哪个文档。

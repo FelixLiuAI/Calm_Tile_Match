@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Calm Tile Match · Demo v0.1</title>
+<style>
+  :root {
+    --bg-primary: #F7F4ED;
+    --bg-card: #FFFFFF;
+    --bg-surface: #EDE8DC;
+    --text-primary: #2E3A2C;
+    --text-secondary: #6B7567;
+    --text-disabled: #A9AFA7;
+    --accent-primary: #7A9E7E;
+    --accent-secondary: #D9B98E;
+    --success: #7A9E7E;
+    --error: #C77B5B;
+    --divider: #E0DDD4;
+    --shadow: rgba(46, 58, 44, 0.08);
+    --shadow-strong: rgba(46, 58, 44, 0.15);
+    --font-scale: 1;
+  }
+  body.dark {
+    --bg-primary: #1F2820;
+    --bg-card: #2A3329;
+    --bg-surface: #243025;
+    --text-primary: #E5E2D6;
+    --text-secondary: #9DA89B;
+    --text-disabled: #5C6759;
+    --accent-primary: #9CC4A0;
+    --divider: #3A453B;
+  }
+  body.font-large { --font-scale: 1.15; }
+  body.font-xlarge { --font-scale: 1.3; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #D8D0BC 0%, #B8B0A0 100%);
+    color: var(--text-primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Phone frame */
+  #app {
+    width: 390px;
+    height: 844px;
+    max-width: 100vw;
+    max-height: 100vh;
+    background: var(--bg-primary);
+    border-radius: 0;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+    transition: background 0.3s;
+  }
+  @media (min-width: 480px) {
+    #app { border-radius: 50px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3), 0 0 0 12px #1a1a1a, 0 0 0 14px #333; }
+    body { padding: 28px 0; }
+  }
+
+  /* Screens */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--bg-primary);
+    transition: background 0.3s;
+  }
+  .screen.active { display: flex; }
+
+  /* Status bar */
+  .status-bar {
+    height: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 24px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+  .status-bar .right span { margin-left: 4px; }
+
+  /* App header */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--divider);
+    flex-shrink: 0;
+  }
+  .app-header .title {
+    font-size: calc(18px * var(--font-scale));
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+    font-size: 20px;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .icon-btn:active { background: var(--bg-surface); transform: scale(0.96); }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    height: 56px;
+    border-radius: 18px;
+    border: none;
+    font-size: calc(18px * var(--font-scale));
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.15s;
+    font-family: inherit;
+    color: var(--text-primary);
+  }
+  .btn-primary { background: var(--accent-primary); color: var(--bg-primary); box-shadow: 0 2px 8px var(--shadow); }
+  .btn-primary:active { background: #6a8e6e; transform: scale(0.98); box-shadow: none; }
+  .btn-secondary { background: transparent; color: var(--accent-primary); border: 2px solid var(--accent-primary); }
+  .btn-secondary:active { background: rgba(122, 158, 126, 0.08); transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-stack { display: flex; flex-direction: column; gap: 12px; }
+
+  /* === Boot screen === */
+  #screen-boot {
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-surface) 100%);
+  }
+  .boot-logo {
+    width: 96px;
+    height: 96px;
+    border-radius: 28px;
+    background: var(--accent-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 48px;
+    margin-bottom: 32px;
+    box-shadow: 0 12px 40px rgba(122, 158, 126, 0.3);
+    animation: bootPulse 2s ease-in-out infinite;
+  }
+  @keyframes bootPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .boot-title { font-size: 32px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); }
+  .boot-subtitle { font-size: 15px; color: var(--text-secondary); margin-bottom: 64px; }
+  .boot-loader {
+    width: 32px; height: 32px;
+    border: 3px solid var(--divider);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* === Menu === */
+  .menu-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px 16px;
+  }
+  .menu-logo {
+    font-size: calc(20px * var(--font-scale));
+    font-weight: 700;
+    color: var(--accent-primary);
+  }
+  .ai-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 8px 20px 24px;
+    box-shadow: 0 2px 8px var(--shadow);
+    border-left: 4px solid var(--accent-primary);
+    animation: fadeIn 0.6s ease-out;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .ai-card .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .ai-card .message {
+    font-size: calc(17px * var(--font-scale));
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+  .menu-buttons {
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .menu-footer {
+    padding: 24px 20px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: auto;
+  }
+  .menu-footer .dot { color: var(--text-disabled); }
+  .menu-footer span.link { cursor: pointer; }
+
+  /* === Levels === */
+  .level-progress { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+  .tabs {
+    display: flex; gap: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--divider);
+    flex-shrink: 0;
+  }
+  .tab {
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: calc(14px * var(--font-scale));
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    border: none;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--accent-primary); color: var(--bg-primary); }
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .level-card {
+    aspect-ratio: 1;
+    background: var(--bg-card);
+    border-radius: 14px;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-primary);
+    position: relative;
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+  .level-card:active { transform: scale(0.95); }
+  .level-card .num { font-size: calc(20px * var(--font-scale)); font-weight: 700; }
+  .level-card .status { font-size: 14px; margin-top: 4px; color: var(--text-secondary); }
+  .level-card.completed { border-color: var(--accent-primary); }
+  .level-card.completed .status { color: var(--accent-primary); }
+  .level-card.locked { background: var(--bg-surface); cursor: not-allowed; opacity: 0.5; }
+  .level-card.locked .num { color: var(--text-disabled); }
+  .level-card.recommended {
+    animation: gentleBreath 3s ease-in-out infinite;
+    border-color: var(--accent-secondary);
+  }
+  @keyframes gentleBreath {
+    0%, 100% { box-shadow: 0 1px 3px var(--shadow); }
+    50% { box-shadow: 0 2px 12px rgba(217, 185, 142, 0.35); }
+  }
+
+  /* === Game === */
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--divider);
+    flex-shrink: 0;
+  }
+  .game-meta { font-size: calc(16px * var(--font-scale)); font-weight: 600; color: var(--text-primary); }
+  .game-meta .diff { color: var(--text-secondary); font-weight: 400; font-size: 13px; margin-left: 4px; }
+  .game-timer { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .board-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .board {
+    position: relative;
+    background: var(--bg-surface);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 2px var(--shadow);
+    transition: transform 0.2s;
+  }
+  .tile {
+    position: absolute;
+    background: var(--bg-card);
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, opacity 0.3s;
+    overflow: hidden;
+  }
+  .tile.free:hover { transform: translateY(-2px); box-shadow: 0 4px 8px var(--shadow); }
+  .tile.selected {
+    border: 2px solid var(--accent-primary);
+    transform: translateY(-4px);
+    box-shadow: 0 6px 12px var(--shadow-strong);
+    z-index: 5;
+  }
+  .tile.hinted {
+    animation: hintPulse 1.5s ease-in-out infinite;
+    z-index: 4;
+  }
+  @keyframes hintPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 1px 3px var(--shadow); }
+    50% { transform: scale(1.06); box-shadow: 0 6px 16px rgba(122, 158, 126, 0.5); }
+  }
+  .tile.blocked { opacity: 0.35; cursor: default; }
+  .tile.removing { animation: tileRemove 0.4s ease-in forwards; pointer-events: none; }
+  @keyframes tileRemove {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 1; box-shadow: 0 8px 24px rgba(122, 158, 126, 0.6); }
+    100% { transform: scale(0); opacity: 0; }
+  }
+  .tile.dark { color: #2E3A2C; }
+  body.dark .tile { color: #2E3A2C; background: #F0EBD8; }
+
+  .game-controls {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--divider);
+    flex-shrink: 0;
+  }
+  .ctrl-btn {
+    flex: 1;
+    height: 64px;
+    background: var(--bg-card);
+    border: 1px solid var(--divider);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    position: relative;
+    color: var(--text-primary);
+  }
+  .ctrl-btn:active { background: var(--bg-surface); transform: scale(0.97); }
+  .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ctrl-btn .icon { font-size: 22px; line-height: 1; }
+  .ctrl-btn .label { font-size: 12px; color: var(--text-secondary); }
+  .ctrl-btn .count {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: var(--accent-primary);
+    color: var(--bg-primary);
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 18px; height: 18px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  .ctrl-btn:disabled .count { background: var(--text-disabled); }
+
+  /* Smart hint reasoning bubble */
+  .hint-bubble {
+    position: fixed;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    max-width: 320px;
+    box-shadow: 0 4px 16px var(--shadow-strong);
+    z-index: 100;
+    animation: bubbleIn 0.3s ease-out;
+    pointer-events: none;
+  }
+  @keyframes bubbleIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* === Modals === */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(46, 58, 44, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 50;
+    animation: overlayFadeIn 0.2s ease-out;
+  }
+  .modal-overlay.active { display: flex; }
+  @keyframes overlayFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 0 8px 32px var(--shadow-strong);
+    animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-title {
+    font-size: calc(22px * var(--font-scale));
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+  }
+  .modal-divider {
+    height: 1px;
+    background: var(--divider);
+    margin: 12px 0 20px;
+  }
+
+  /* === Complete === */
+  .complete-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 16px;
+    animation: bounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes bounceIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+  .complete-message {
+    font-size: calc(15px * var(--font-scale));
+    font-style: italic;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.5;
+    margin: 12px 0 20px;
+  }
+  .complete-stats {
+    display: flex;
+    justify-content: space-around;
+    padding: 14px 0;
+    border-top: 1px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
+    margin-bottom: 20px;
+  }
+  .complete-stat { text-align: center; }
+  .complete-stat .value { font-size: calc(22px * var(--font-scale)); font-weight: 700; color: var(--text-primary); }
+  .complete-stat .label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+  /* === Stats === */
+  .stats-section { margin-bottom: 24px; }
+  .stats-section .section-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    padding: 0 4px;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px var(--shadow);
+  }
+  .stat-card .stat-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+  .stat-card .stat-value { font-size: calc(28px * var(--font-scale)); font-weight: 700; color: var(--text-primary); line-height: 1.1; }
+  .stat-card .stat-meta { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .stat-card.flame { border-left: 4px solid var(--accent-secondary); }
+  .stat-card.flame .stat-value { color: var(--accent-secondary); }
+  .trend-chart {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px var(--shadow);
+  }
+  .trend-bars { display: flex; align-items: flex-end; height: 80px; gap: 6px; margin-top: 14px; }
+  .trend-bar { flex: 1; background: var(--accent-primary); border-radius: 4px 4px 0 0; opacity: 0.75; min-height: 4px; }
+  .trend-bar.today { opacity: 1; background: var(--accent-secondary); }
+  .trend-labels { display: flex; gap: 6px; margin-top: 6px; }
+  .trend-labels span { flex: 1; text-align: center; font-size: 11px; color: var(--text-secondary); }
+
+  /* === Settings === */
+  .setting-section { margin-bottom: 20px; }
+  .setting-section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    padding: 0 4px 8px;
+  }
+  .setting-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px var(--shadow);
+  }
+  .setting-row {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--divider);
+    cursor: pointer;
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row .label { font-size: calc(15px * var(--font-scale)); color: var(--text-primary); }
+  .setting-row .value { font-size: 14px; color: var(--text-secondary); }
+  .toggle-switch {
+    position: relative;
+    width: 44px; height: 26px;
+    background: var(--text-disabled);
+    border-radius: 999px;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .toggle-switch.on { background: var(--accent-primary); }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 20px; height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: left 0.2s;
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+  .toggle-switch.on::after { left: 21px; }
+  .radio-group {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .radio-group:last-child { border-bottom: none; }
+  .radio-group .label { font-size: calc(15px * var(--font-scale)); color: var(--text-primary); margin-bottom: 10px; }
+  .radio-row { display: flex; gap: 8px; }
+  .radio-btn {
+    flex: 1;
+    padding: 10px 12px;
+    background: var(--bg-surface);
+    border-radius: 10px;
+    text-align: center;
+    font-size: calc(13px * var(--font-scale));
+    color: var(--text-secondary);
+    cursor: pointer;
+    border: 2px solid transparent;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .radio-btn.active {
+    border-color: var(--accent-primary);
+    background: rgba(122, 158, 126, 0.1);
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+  .slider-row {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .slider-row .label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .slider-row .value-num { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--divider);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    background: white;
+    border-radius: 50%;
+    border: 2px solid var(--accent-primary);
+    cursor: pointer;
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    background: white;
+    border-radius: 50%;
+    border: 2px solid var(--accent-primary);
+    cursor: pointer;
+  }
+  .ver { color: var(--text-disabled); font-size: 11px; text-align: center; padding: 16px; }
+
+  /* Hidden file note */
+  .demo-note {
+    position: fixed;
+    top: 12px; left: 12px;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    z-index: 1000;
+    pointer-events: none;
+  }
+  @media (max-width: 479px) {
+    .demo-note { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-note">Calm Tile Match · Demo v0.1 (Web)</div>
+
+<div id="app">
+  <!-- Screen: Boot -->
+  <div class="screen active" id="screen-boot">
+    <div class="status-bar"><span>9:41</span><div class="right"><span>📶</span><span>🔋</span></div></div>
+    <div class="boot-logo">✦</div>
+    <div class="boot-title">Calm Tile Match</div>
+    <div class="boot-subtitle">Play at your own pace</div>
+    <div class="boot-loader"></div>
+  </div>
+
+  <!-- Screen: Menu -->
+  <div class="screen" id="screen-menu">
+    <div class="status-bar"><span>9:41</span><div class="right"><span>📶</span><span>🔋</span></div></div>
+    <div class="menu-header">
+      <button class="icon-btn" onclick="UI.go('settings')" aria-label="Settings">⚙</button>
+      <span class="menu-logo">Calm Tile Match</span>
+      <button class="icon-btn" onclick="UI.showAbout()" aria-label="About">?</button>
+    </div>
+    <div class="ai-card" id="ai-encouragement">
+      <div class="label">✦ For You Today</div>
+      <div class="message" id="ai-message">Welcome.</div>
+    </div>
+    <div class="menu-buttons">
+      <button class="btn btn-primary" onclick="UI.startRecommended()">▶ Start Playing</button>
+      <button class="btn btn-secondary" onclick="UI.go('levels')">⊞ Levels</button>
+      <button class="btn btn-secondary" onclick="UI.go('stats')">✦ My Progress</button>
+    </div>
+    <div class="menu-footer">
+      <span class="link" onclick="alert('Calm Tile Match\\nDemo v0.1\\nA web prototype of the relaxing Mahjong puzzle game.')">About</span>
+      <span class="dot">·</span>
+      <span class="link" onclick="alert('Privacy: This demo stores progress in your browser localStorage. No data is sent to any server.')">Privacy</span>
+      <span class="dot">·</span>
+      <span class="link" onclick="alert('Feedback: This is a development prototype.')">Feedback</span>
+    </div>
+  </div>
+
+  <!-- Screen: Levels -->
+  <div class="screen" id="screen-levels">
+    <div class="status-bar"><span>9:41</span><div class="right"><span>📶</span><span>🔋</span></div></div>
+    <div class="app-header">
+      <button class="icon-btn" onclick="UI.go('menu')">←</button>
+      <span class="title">Levels</span>
+      <span class="level-progress" id="levels-progress">0 / 14 ✓</span>
+    </div>
+    <div class="tabs" id="levels-tabs">
+      <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="Easy">Easy</button>
+      <button class="tab" data-filter="Standard">Standard</button>
+      <button class="tab" data-filter="Mindful">Mindful</button>
+    </div>
+    <div class="content"><div class="level-grid" id="levels-grid"></div></div>
+  </div>
+
+  <!-- Screen: Game -->
+  <div class="screen" id="screen-game">
+    <div class="status-bar"><span>9:41</span><div class="right"><span>📶</span><span>🔋</span></div></div>
+    <div class="game-header">
+      <button class="icon-btn" onclick="UI.confirmBackToMenu()" aria-label="Back to Menu">←</button>
+      <div style="flex: 1; text-align: center; min-width: 0;">
+        <span class="game-meta" id="game-meta">L0001<span class="diff">· Easy</span></span>
+      </div>
+      <div class="game-timer" id="game-timer" style="display:none;">0:00</div>
+      <button class="icon-btn" onclick="UI.pauseGame()" aria-label="Pause">⏸</button>
+    </div>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <div class="game-controls">
+      <button class="ctrl-btn" id="btn-hint" onclick="Game.useHint()">
+        <span class="count" id="count-hint">3</span>
+        <span class="icon">💡</span><span class="label">Hint</span>
+      </button>
+      <button class="ctrl-btn" id="btn-undo" onclick="Game.useUndo()">
+        <span class="count" id="count-undo">3</span>
+        <span class="icon">↶</span><span class="label">Undo</span>
+      </button>
+      <button class="ctrl-btn" id="btn-shuffle" onclick="Game.useShuffle()">
+        <span class="count" id="count-shuffle">1</span>
+        <span class="icon">⇄</span><span class="label">Shuffle</span>
+      </button>
+    </div>
+
+    <!-- Pause modal -->
+    <div class="modal-overlay" id="modal-pause">
+      <div class="modal">
+        <div class="modal-title">Take a Breath</div>
+        <div class="modal-divider"></div>
+        <div class="btn-stack">
+          <button class="btn btn-primary" onclick="UI.resumeGame()">▶ Resume</button>
+          <button class="btn btn-secondary" onclick="UI.restartGame()">↺ Restart</button>
+          <button class="btn btn-secondary" onclick="UI.quitGame()">⌂ Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Complete modal -->
+    <div class="modal-overlay" id="modal-complete">
+      <div class="modal">
+        <div class="complete-icon">✓</div>
+        <div class="modal-title">Level Complete</div>
+        <div class="complete-message" id="complete-message">Steady focus, steady you.</div>
+        <div class="complete-stats">
+          <div class="complete-stat">
+            <div class="value" id="complete-time">0:00</div>
+            <div class="label">Time</div>
+          </div>
+          <div class="complete-stat">
+            <div class="value" id="complete-matches">0</div>
+            <div class="label">Matches</div>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button class="btn btn-primary" onclick="UI.nextLevel()">▶ Next</button>
+          <button class="btn btn-secondary" onclick="UI.quitGame()">⌂ Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen: Mind Stats -->
+  <div class="screen" id="screen-stats">
+    <div class="status-bar"><span>9:41</span><div class="right"><span>📶</span><span>🔋</span></div></div>
+    <div class="app-header">
+      <button class="icon-btn" onclick="UI.go('menu')">←</button>
+      <span class="title">My Progress</span>
+      <div style="width:44px;"></div>
+    </div>
+    <div class="content" id="stats-content"></div>
+  </div>
+
+  <!-- Modal: Weekly Garden (auto on Mondays, manual from Stats) -->
+  <div class="modal-overlay" id="modal-weekly-garden">
+    <div class="modal" style="max-width: 340px;">
+      <div style="text-align: center; font-size: 14px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px;">✦ Weekly Garden ✦</div>
+      <div class="modal-title" id="weekly-garden-title">Your Week</div>
+      <div id="weekly-garden-body" style="font-size: 16px; line-height: 1.7; color: var(--text-primary); padding: 8px 0 16px; white-space: pre-wrap; text-align: center;"></div>
+      <div id="weekly-garden-stats" style="display: flex; justify-content: space-around; padding: 14px 0; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); margin-bottom: 20px;"></div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" onclick="UI.shareWeeklyGarden()">⤴ Share my week</button>
+        <button class="btn btn-secondary" onclick="UI.closeWeeklyGarden()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen: Settings -->
+  <div class="screen" id="screen-settings">
+    <div class="status-bar"><span>9:41</span><div class="right"><span>📶</span><span>🔋</span></div></div>
+    <div class="app-header">
+      <button class="icon-btn" onclick="UI.go('menu')">←</button>
+      <span class="title">Settings</span>
+      <div style="width:44px;"></div>
+    </div>
+    <div class="content" id="settings-content"></div>
+  </div>
+</div>
+
+<script>
+// ==================== LEVEL DATA (inlined from levels.json) ====================
+const LEVELS = [{"id":"L0001","name":"Quiet Start","layout":"line8","difficulty":"Easy","recommendedSeconds":30,"tileCount":8,"tiles":[{"x":0,"y":0,"type":"🀇"},{"x":1,"y":0,"type":"🀈"},{"x":2,"y":0,"type":"🀈"},{"x":3,"y":0,"type":"🀈"},{"x":4,"y":0,"type":"🀈"},{"x":5,"y":0,"type":"🀈"},{"x":6,"y":0,"type":"🀈"},{"x":7,"y":0,"type":"🀇"}]},{"id":"L0002","name":"Two Paths","layout":"twoRows12","difficulty":"Easy","recommendedSeconds":60,"tileCount":12,"tiles":[{"x":0,"y":0,"type":"🀌"},{"x":1,"y":0,"type":"🀌"},{"x":2,"y":0,"type":"🀊"},{"x":3,"y":0,"type":"🀌"},{"x":4,"y":0,"type":"🀋"},{"x":5,"y":0,"type":"🀌"},{"x":0,"y":1,"type":"🀈"},{"x":1,"y":1,"type":"🀈"},{"x":2,"y":1,"type":"🀊"},{"x":3,"y":1,"type":"🀌"},{"x":4,"y":1,"type":"🀋"},{"x":5,"y":1,"type":"🀌"}]},{"id":"L0003","name":"Gentle Stairs","layout":"stairs12","difficulty":"Easy","recommendedSeconds":60,"tileCount":12,"tiles":[{"x":0,"y":0,"type":"🀉"},{"x":1,"y":0,"type":"🀉"},{"x":1,"y":1,"type":"🀇"},{"x":2,"y":1,"type":"🀇"},{"x":2,"y":2,"type":"🀈"},{"x":3,"y":2,"type":"🀈"},{"x":3,"y":3,"type":"🀈"},{"x":4,"y":3,"type":"🀈"},{"x":4,"y":4,"type":"🀈"},{"x":5,"y":4,"type":"🀈"},{"x":5,"y":5,"type":"🀈"},{"x":6,"y":5,"type":"🀈"}]},{"id":"L0004","name":"Morning Diamond","layout":"diamond16","difficulty":"Easy","recommendedSeconds":90,"tileCount":16,"tiles":[{"x":3,"y":0,"type":"🀍"},{"x":4,"y":0,"type":"🀍"},{"x":2,"y":1,"type":"🀉"},{"x":3,"y":1,"type":"🀊"},{"x":4,"y":1,"type":"🀊"},{"x":5,"y":1,"type":"🀉"},{"x":1,"y":2,"type":"🀎"},{"x":2,"y":2,"type":"🀎"},{"x":5,"y":2,"type":"🀍"},{"x":6,"y":2,"type":"🀍"},{"x":2,"y":3,"type":"🀋"},{"x":3,"y":3,"type":"🀉"},{"x":4,"y":3,"type":"🀉"},{"x":5,"y":3,"type":"🀋"},{"x":3,"y":4,"type":"🀌"},{"x":4,"y":4,"type":"🀌"}]},{"id":"L0005","name":"Tender Heart","layout":"heart22","difficulty":"Easy","recommendedSeconds":120,"tileCount":22,"tiles":[{"x":0,"y":0,"type":"🀊"},{"x":1,"y":0,"type":"🀊"},{"x":4,"y":0,"type":"🀏"},{"x":5,"y":0,"type":"🀏"},{"x":0,"y":1,"type":"🀍"},{"x":1,"y":1,"type":"🀌"},{"x":2,"y":1,"type":"🀌"},{"x":3,"y":1,"type":"🀍"},{"x":4,"y":1,"type":"🀎"},{"x":5,"y":1,"type":"🀐"},{"x":0,"y":2,"type":"🀉"},{"x":1,"y":2,"type":"🀋"},{"x":2,"y":2,"type":"🀊"},{"x":3,"y":2,"type":"🀎"},{"x":4,"y":2,"type":"🀐"},{"x":5,"y":2,"type":"🀎"},{"x":1,"y":3,"type":"🀍"},{"x":2,"y":3,"type":"🀋"},{"x":3,"y":3,"type":"🀍"},{"x":4,"y":3,"type":"🀉"},{"x":2,"y":4,"type":"🀎"},{"x":3,"y":4,"type":"🀊"}]},{"id":"L0006","name":"Stone Pyramid","layout":"pyramid20","difficulty":"Standard","recommendedSeconds":120,"tileCount":20,"tiles":[{"x":3,"y":0,"type":"🀍"},{"x":4,"y":0,"type":"🀌"},{"x":2,"y":1,"type":"🀇"},{"x":3,"y":1,"type":"🀍"},{"x":4,"y":1,"type":"🀍"},{"x":5,"y":1,"type":"🀇"},{"x":1,"y":2,"type":"🀐"},{"x":2,"y":2,"type":"🀏"},{"x":3,"y":2,"type":"🀊"},{"x":4,"y":2,"type":"🀊"},{"x":5,"y":2,"type":"🀏"},{"x":6,"y":2,"type":"🀐"},{"x":0,"y":3,"type":"🀍"},{"x":1,"y":3,"type":"🀌"},{"x":2,"y":3,"type":"🀋"},{"x":3,"y":3,"type":"🀈"},{"x":4,"y":3,"type":"🀐"},{"x":5,"y":3,"type":"🀐"},{"x":6,"y":3,"type":"🀈"},{"x":7,"y":3,"type":"🀋"}]},{"id":"L0007","name":"Crossroads","layout":"plus24","difficulty":"Standard","recommendedSeconds":140,"tileCount":24,"tiles":[{"x":3,"y":0,"type":"🀊"},{"x":4,"y":0,"type":"🀊"},{"x":3,"y":1,"type":"🀈"},{"x":4,"y":1,"type":"🀈"},{"x":0,"y":2,"type":"🀑"},{"x":1,"y":2,"type":"🀎"},{"x":2,"y":2,"type":"🀏"},{"x":3,"y":2,"type":"🀊"},{"x":4,"y":2,"type":"🀍"},{"x":5,"y":2,"type":"🀌"},{"x":6,"y":2,"type":"🀌"},{"x":7,"y":2,"type":"🀍"},{"x":0,"y":3,"type":"🀑"},{"x":1,"y":3,"type":"🀎"},{"x":2,"y":3,"type":"🀏"},{"x":3,"y":3,"type":"🀋"},{"x":4,"y":3,"type":"🀒"},{"x":5,"y":3,"type":"🀌"},{"x":6,"y":3,"type":"🀒"},{"x":7,"y":3,"type":"🀋"},{"x":3,"y":4,"type":"🀒"},{"x":4,"y":4,"type":"🀒"},{"x":3,"y":5,"type":"🀌"},{"x":4,"y":5,"type":"🀊"}]},{"id":"L0008","name":"Butterfly Wings","layout":"butterfly28","difficulty":"Standard","recommendedSeconds":180,"tileCount":28,"tiles":[{"x":0,"y":0,"type":"🀉"},{"x":1,"y":0,"type":"🀉"},{"x":6,"y":0,"type":"🀈"},{"x":7,"y":0,"type":"🀊"},{"x":0,"y":1,"type":"🀊"},{"x":1,"y":1,"type":"🀓"},{"x":2,"y":1,"type":"🀓"},{"x":5,"y":1,"type":"🀋"},{"x":6,"y":1,"type":"🀌"},{"x":7,"y":1,"type":"🀇"},{"x":0,"y":2,"type":"🀓"},{"x":1,"y":2,"type":"🀊"},{"x":2,"y":2,"type":"🀉"},{"x":3,"y":2,"type":"🀈"},{"x":4,"y":2,"type":"🀉"},{"x":5,"y":2,"type":"🀊"},{"x":6,"y":2,"type":"🀓"},{"x":7,"y":2,"type":"🀊"},{"x":0,"y":3,"type":"🀏"},{"x":1,"y":3,"type":"🀌"},{"x":2,"y":3,"type":"🀏"},{"x":5,"y":3,"type":"🀊"},{"x":6,"y":3,"type":"🀋"},{"x":7,"y":3,"type":"🀌"},{"x":0,"y":4,"type":"🀌"},{"x":1,"y":4,"type":"🀇"},{"x":6,"y":4,"type":"🀇"},{"x":7,"y":4,"type":"🀇"}]},{"id":"L0009","name":"Compass","layout":"cross32","difficulty":"Standard","recommendedSeconds":200,"tileCount":32,"tiles":[{"x":2,"y":0,"type":"🀊"},{"x":3,"y":0,"type":"🀊"},{"x":2,"y":1,"type":"🀐"},{"x":3,"y":1,"type":"🀐"},{"x":0,"y":2,"type":"🀓"},{"x":1,"y":2,"type":"🀏"},{"x":2,"y":2,"type":"🀑"},{"x":3,"y":2,"type":"🀊"},{"x":4,"y":2,"type":"🀖"},{"x":5,"y":2,"type":"🀓"},{"x":0,"y":3,"type":"🀑"},{"x":1,"y":3,"type":"🀔"},{"x":2,"y":3,"type":"🀌"},{"x":3,"y":3,"type":"🀏"},{"x":4,"y":3,"type":"🀕"},{"x":5,"y":3,"type":"🀕"},{"x":0,"y":4,"type":"🀓"},{"x":1,"y":4,"type":"🀏"},{"x":2,"y":4,"type":"🀌"},{"x":3,"y":4,"type":"🀓"},{"x":4,"y":4,"type":"🀈"},{"x":5,"y":4,"type":"🀓"},{"x":0,"y":5,"type":"🀖"},{"x":1,"y":5,"type":"🀓"},{"x":2,"y":5,"type":"🀏"},{"x":3,"y":5,"type":"🀊"},{"x":4,"y":5,"type":"🀌"},{"x":5,"y":5,"type":"🀔"},{"x":2,"y":6,"type":"🀈"},{"x":3,"y":6,"type":"🀌"},{"x":2,"y":7,"type":"🀓"},{"x":3,"y":7,"type":"🀓"}]},{"id":"L0010","name":"Lotus Bloom","layout":"lotus36","difficulty":"Standard","recommendedSeconds":240,"tileCount":36,"tiles":[{"x":2,"y":0,"type":"🀊"},{"x":3,"y":0,"type":"🀔"},{"x":4,"y":0,"type":"🀇"},{"x":5,"y":0,"type":"🀎"},{"x":1,"y":1,"type":"🀒"},{"x":2,"y":1,"type":"🀏"},{"x":3,"y":1,"type":"🀔"},{"x":4,"y":1,"type":"🀊"},{"x":5,"y":1,"type":"🀏"},{"x":6,"y":1,"type":"🀒"},{"x":0,"y":2,"type":"🀓"},{"x":1,"y":2,"type":"🀓"},{"x":2,"y":2,"type":"🀑"},{"x":3,"y":2,"type":"🀑"},{"x":4,"y":2,"type":"🀈"},{"x":5,"y":2,"type":"🀘"},{"x":6,"y":2,"type":"🀐"},{"x":7,"y":2,"type":"🀐"},{"x":0,"y":3,"type":"🀈"},{"x":1,"y":3,"type":"🀔"},{"x":2,"y":3,"type":"🀈"},{"x":3,"y":3,"type":"🀘"},{"x":4,"y":3,"type":"🀑"},{"x":5,"y":3,"type":"🀑"},{"x":6,"y":3,"type":"🀓"},{"x":7,"y":3,"type":"🀓"},{"x":1,"y":4,"type":"🀎"},{"x":2,"y":4,"type":"🀇"},{"x":3,"y":4,"type":"🀌"},{"x":4,"y":4,"type":"🀓"},{"x":5,"y":4,"type":"🀓"},{"x":6,"y":4,"type":"🀌"},{"x":2,"y":5,"type":"🀘"},{"x":3,"y":5,"type":"🀘"},{"x":4,"y":5,"type":"🀈"},{"x":5,"y":5,"type":"🀔"}]},{"id":"L0011","name":"Evening Star","layout":"star34","difficulty":"Mindful","recommendedSeconds":260,"tileCount":34,"tiles":[{"x":3,"y":0,"type":"🀍"},{"x":4,"y":0,"type":"🀍"},{"x":2,"y":1,"type":"🀑"},{"x":3,"y":1,"type":"🀑"},{"x":4,"y":1,"type":"🀑"},{"x":5,"y":1,"type":"🀑"},{"x":0,"y":2,"type":"🀔"},{"x":1,"y":2,"type":"🀗"},{"x":2,"y":2,"type":"🀏"},{"x":3,"y":2,"type":"🀈"},{"x":4,"y":2,"type":"🀈"},{"x":5,"y":2,"type":"🀏"},{"x":6,"y":2,"type":"🀗"},{"x":7,"y":2,"type":"🀔"},{"x":1,"y":3,"type":"🀏"},{"x":2,"y":3,"type":"🀊"},{"x":3,"y":3,"type":"🀒"},{"x":4,"y":3,"type":"🀑"},{"x":5,"y":3,"type":"🀇"},{"x":6,"y":3,"type":"🀌"},{"x":0,"y":4,"type":"🀏"},{"x":1,"y":4,"type":"🀊"},{"x":2,"y":4,"type":"🀔"},{"x":3,"y":4,"type":"🀌"},{"x":4,"y":4,"type":"🀉"},{"x":5,"y":4,"type":"🀕"},{"x":6,"y":4,"type":"🀕"},{"x":7,"y":4,"type":"🀉"},{"x":2,"y":5,"type":"🀔"},{"x":3,"y":5,"type":"🀒"},{"x":4,"y":5,"type":"🀑"},{"x":5,"y":5,"type":"🀇"},{"x":3,"y":6,"type":"🀓"},{"x":4,"y":6,"type":"🀓"}]},{"id":"L0012","name":"Cloud Dragon","layout":"dragon40","difficulty":"Mindful","recommendedSeconds":300,"tileCount":40,"tiles":[{"x":0,"y":0,"type":"🀊"},{"x":1,"y":0,"type":"🀊"},{"x":0,"y":1,"type":"🀏"},{"x":1,"y":1,"type":"🀈"},{"x":2,"y":1,"type":"🀈"},{"x":3,"y":1,"type":"🀏"},{"x":0,"y":2,"type":"🀚"},{"x":1,"y":2,"type":"🀋"},{"x":2,"y":2,"type":"🀖"},{"x":3,"y":2,"type":"🀋"},{"x":4,"y":2,"type":"🀓"},{"x":5,"y":2,"type":"🀚"},{"x":2,"y":3,"type":"🀐"},{"x":3,"y":3,"type":"🀐"},{"x":4,"y":3,"type":"🀕"},{"x":5,"y":3,"type":"🀗"},{"x":6,"y":3,"type":"🀐"},{"x":7,"y":3,"type":"🀘"},{"x":4,"y":4,"type":"🀗"},{"x":5,"y":4,"type":"🀓"},{"x":6,"y":4,"type":"🀕"},{"x":7,"y":4,"type":"🀋"},{"x":8,"y":4,"type":"🀑"},{"x":9,"y":4,"type":"🀓"},{"x":6,"y":5,"type":"🀘"},{"x":7,"y":5,"type":"🀐"},{"x":8,"y":5,"type":"🀑"},{"x":9,"y":5,"type":"🀋"},{"x":8,"y":6,"type":"🀙"},{"x":9,"y":6,"type":"🀙"},{"x":0,"y":7,"type":"🀌"},{"x":1,"y":7,"type":"🀉"},{"x":2,"y":7,"type":"🀎"},{"x":3,"y":7,"type":"🀇"},{"x":4,"y":7,"type":"🀇"},{"x":5,"y":7,"type":"🀎"},{"x":6,"y":7,"type":"🀉"},{"x":7,"y":7,"type":"🀌"},{"x":8,"y":7,"type":"🀖"},{"x":9,"y":7,"type":"🀓"}]},{"id":"L0013","name":"Far Mountain","layout":"mountain54","difficulty":"Mindful","recommendedSeconds":380,"tileCount":54,"tiles":[{"x":5,"y":0,"type":"🀘"},{"x":6,"y":0,"type":"🀘"},{"x":4,"y":1,"type":"🀓"},{"x":5,"y":1,"type":"🀈"},{"x":6,"y":1,"type":"🀜"},{"x":7,"y":1,"type":"🀜"},{"x":3,"y":2,"type":"🀎"},{"x":4,"y":2,"type":"🀖"},{"x":5,"y":2,"type":"🀝"},{"x":6,"y":2,"type":"🀝"},{"x":7,"y":2,"type":"🀖"},{"x":8,"y":2,"type":"🀎"},{"x":2,"y":3,"type":"🀓"},{"x":3,"y":3,"type":"🀇"},{"x":4,"y":3,"type":"🀌"},{"x":5,"y":3,"type":"🀓"},{"x":6,"y":3,"type":"🀜"},{"x":7,"y":3,"type":"🀌"},{"x":8,"y":3,"type":"🀎"},{"x":9,"y":3,"type":"🀙"},{"x":1,"y":4,"type":"🀗"},{"x":2,"y":4,"type":"🀚"},{"x":3,"y":4,"type":"🀓"},{"x":4,"y":4,"type":"🀒"},{"x":5,"y":4,"type":"🀈"},{"x":6,"y":4,"type":"🀈"},{"x":7,"y":4,"type":"🀙"},{"x":8,"y":4,"type":"🀓"},{"x":9,"y":4,"type":"🀓"},{"x":10,"y":4,"type":"🀗"},{"x":0,"y":5,"type":"🀓"},{"x":1,"y":5,"type":"🀑"},{"x":2,"y":5,"type":"🀖"},{"x":3,"y":5,"type":"🀌"},{"x":4,"y":5,"type":"🀌"},{"x":5,"y":5,"type":"🀎"},{"x":6,"y":5,"type":"🀓"},{"x":7,"y":5,"type":"🀝"},{"x":8,"y":5,"type":"🀚"},{"x":9,"y":5,"type":"🀒"},{"x":10,"y":5,"type":"🀙"},{"x":11,"y":5,"type":"🀈"},{"x":0,"y":6,"type":"🀝"},{"x":1,"y":6,"type":"🀞"},{"x":2,"y":6,"type":"🀙"},{"x":3,"y":6,"type":"🀞"},{"x":4,"y":6,"type":"🀓"},{"x":5,"y":6,"type":"🀜"},{"x":6,"y":6,"type":"🀓"},{"x":7,"y":6,"type":"🀌"},{"x":8,"y":6,"type":"🀖"},{"x":9,"y":6,"type":"🀑"},{"x":10,"y":6,"type":"🀌"},{"x":11,"y":6,"type":"🀇"}]},{"id":"L0014","name":"Bamboo Forest","layout":"forest58","difficulty":"Mindful","recommendedSeconds":400,"tileCount":58,"tiles":[{"x":0,"y":0,"type":"🀉"},{"x":1,"y":0,"type":"🀉"},{"x":4,"y":0,"type":"🀝"},{"x":5,"y":0,"type":"🀝"},{"x":8,"y":0,"type":"🀖"},{"x":9,"y":0,"type":"🀖"},{"x":12,"y":0,"type":"🀀"},{"x":13,"y":0,"type":"🀟"},{"x":0,"y":1,"type":"🀓"},{"x":1,"y":1,"type":"🀓"},{"x":4,"y":1,"type":"🀊"},{"x":5,"y":1,"type":"🀊"},{"x":8,"y":1,"type":"🀟"},{"x":9,"y":1,"type":"🀚"},{"x":12,"y":1,"type":"🀑"},{"x":13,"y":1,"type":"🀑"},{"x":0,"y":2,"type":"🀝"},{"x":1,"y":2,"type":"🀚"},{"x":2,"y":2,"type":"🀟"},{"x":3,"y":2,"type":"🀗"},{"x":4,"y":2,"type":"🀡"},{"x":5,"y":2,"type":"🀏"},{"x":6,"y":2,"type":"🀌"},{"x":7,"y":2,"type":"🀉"},{"x":8,"y":2,"type":"🀝"},{"x":9,"y":2,"type":"🀁"},{"x":10,"y":2,"type":"🀖"},{"x":11,"y":2,"type":"🀏"},{"x":12,"y":2,"type":"🀀"},{"x":13,"y":2,"type":"🀚"},{"x":0,"y":3,"type":"🀇"},{"x":1,"y":3,"type":"🀜"},{"x":2,"y":3,"type":"🀓"},{"x":3,"y":3,"type":"🀝"},{"x":4,"y":3,"type":"🀝"},{"x":5,"y":3,"type":"🀓"},{"x":6,"y":3,"type":"🀜"},{"x":7,"y":3,"type":"🀇"},{"x":8,"y":3,"type":"🀚"},{"x":9,"y":3,"type":"🀟"},{"x":10,"y":3,"type":"🀡"},{"x":11,"y":3,"type":"🀏"},{"x":12,"y":3,"type":"🀔"},{"x":13,"y":3,"type":"🀌"},{"x":0,"y":4,"type":"🀙"},{"x":1,"y":4,"type":"🀡"},{"x":2,"y":4,"type":"🀉"},{"x":3,"y":4,"type":"🀝"},{"x":4,"y":4,"type":"🀝"},{"x":5,"y":4,"type":"🀗"},{"x":6,"y":4,"type":"🀔"},{"x":7,"y":4,"type":"🀝"},{"x":8,"y":4,"type":"🀝"},{"x":9,"y":4,"type":"🀡"},{"x":10,"y":4,"type":"🀁"},{"x":11,"y":4,"type":"🀙"},{"x":12,"y":4,"type":"🀖"},{"x":13,"y":4,"type":"🀏"}]}];
+
+// ==================== Repository (localStorage) ====================
+const STORAGE_KEY = 'calm-tile-match-save-v1';
+const Repository = {
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return this.defaultSave();
+      const data = JSON.parse(raw);
+      if (!data.version || data.version < 1) return this.defaultSave();
+      return data;
+    } catch (e) {
+      return this.defaultSave();
+    }
+  },
+  save(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.error('Save failed', e);
+    }
+  },
+  defaultSave() {
+    return {
+      version: 1,
+      profile: {
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString(),
+        consecutiveLoginDays: 0,
+        preferredDifficulty: 'Easy',
+      },
+      progress: {
+        highestUnlockedLevel: 'L0001',
+        completions: {}, // levelId → { bestTimeSeconds, hintsUsed, undosUsed, completedAt, matches }
+      },
+      mindStats: {
+        dailyAggregates: {}, // date → { minutes, levelsCompleted, levelsAttempted, avgReactionMs }
+        lifetimeCounts: { totalLevels: 0, totalMatches: 0, totalMinutes: 0 },
+      },
+      playerSkillProfile: {
+        recentGames: [], // recent LevelCompleteEvents (max 20)
+        successRate: 0,
+        avgRelativeTime: 1.0,
+        hintUsageRate: 0,
+        undoUsageRate: 0,
+        avgMoveIntervalMs: 2000,
+        sweetSpotScore: 0.5,
+        recommendedDifficulty: 'Easy',
+        lastUpdatedAt: new Date().toISOString(),
+      },
+      settings: {
+        musicVolume: 60,
+        sfxVolume: 80,
+        ambienceVolume: 50,
+        fontSize: 'Normal',     // Normal | Large | XLarge
+        theme: 'Light',          // Light | Dark | Auto
+        highContrast: false,
+        reduceMotion: false,
+        showTimer: false,
+        ai: { adaptiveDifficulty: true, dailyEncouragement: true, smartHint: true },
+        locale: 'en-US',
+      },
+      lastEncouragementShownDate: null,
+      lastEncouragementMessage: null,
+    };
+  },
+  reset() {
+    localStorage.removeItem(STORAGE_KEY);
+  },
+};
+
+// ==================== BoardLogic ====================
+const BoardLogic = {
+  // Build initial board state from level data
+  buildBoard(level) {
+    const tiles = level.tiles.map((t, i) => ({
+      id: i,
+      x: t.x,
+      y: t.y,
+      type: t.type,
+      removed: false,
+    }));
+    return {
+      levelId: level.id,
+      tiles,
+      // posMap for O(1) lookup
+      posMap: this._buildPosMap(tiles),
+      moves: [], // history for undo
+    };
+  },
+
+  _buildPosMap(tiles) {
+    const m = new Map();
+    tiles.forEach(t => {
+      if (!t.removed) m.set(`${t.x},${t.y}`, t);
+    });
+    return m;
+  },
+
+  // Is tile free? At least one of left/right empty (or out of position layout)
+  isFree(tile, board) {
+    if (tile.removed) return false;
+    const leftKey = `${tile.x - 1},${tile.y}`;
+    const rightKey = `${tile.x + 1},${tile.y}`;
+    // Left empty = no tile at leftKey (either out of layout or removed)
+    const leftFree = !board.posMap.has(leftKey);
+    const rightFree = !board.posMap.has(rightKey);
+    return leftFree || rightFree;
+  },
+
+  // Find all free tiles
+  freeTiles(board) {
+    return board.tiles.filter(t => !t.removed && this.isFree(t, board));
+  },
+
+  // Can these two tiles be matched?
+  canMatch(t1, t2, board) {
+    if (!t1 || !t2 || t1.id === t2.id) return false;
+    if (t1.type !== t2.type) return false;
+    return this.isFree(t1, board) && this.isFree(t2, board);
+  },
+
+  // Find all matchable pairs (free tiles of same type)
+  findMatchablePairs(board) {
+    const free = this.freeTiles(board);
+    const pairs = [];
+    for (let i = 0; i < free.length; i++) {
+      for (let j = i + 1; j < free.length; j++) {
+        if (free[i].type === free[j].type) {
+          pairs.push([free[i], free[j]]);
+        }
+      }
+    }
+    return pairs;
+  },
+
+  // Remove a pair (mutate). Track in moves.
+  removePair(board, t1, t2) {
+    if (!this.canMatch(t1, t2, board)) return false;
+    t1.removed = true;
+    t2.removed = true;
+    board.posMap.delete(`${t1.x},${t1.y}`);
+    board.posMap.delete(`${t2.x},${t2.y}`);
+    board.moves.push([t1.id, t2.id]);
+    return true;
+  },
+
+  // Undo last move
+  undoLast(board) {
+    if (board.moves.length === 0) return false;
+    const [id1, id2] = board.moves.pop();
+    const t1 = board.tiles.find(t => t.id === id1);
+    const t2 = board.tiles.find(t => t.id === id2);
+    if (!t1 || !t2) return false;
+    t1.removed = false;
+    t2.removed = false;
+    board.posMap.set(`${t1.x},${t1.y}`, t1);
+    board.posMap.set(`${t2.x},${t2.y}`, t2);
+    return true;
+  },
+
+  // Check if board solved (no tiles left)
+  isSolved(board) {
+    return board.tiles.every(t => t.removed);
+  },
+
+  // Check if board is dead (no possible match)
+  isDead(board) {
+    return this.findMatchablePairs(board).length === 0 && !this.isSolved(board);
+  },
+
+  // Count remaining tiles
+  remainingCount(board) {
+    return board.tiles.filter(t => !t.removed).length;
+  },
+
+  // Shuffle: re-distribute types randomly among remaining tiles
+  shuffle(board) {
+    const remaining = board.tiles.filter(t => !t.removed);
+    const types = remaining.map(t => t.type);
+    // Fisher-Yates shuffle
+    for (let i = types.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [types[i], types[j]] = [types[j], types[i]];
+    }
+    remaining.forEach((t, i) => { t.type = types[i]; });
+  },
+};
+
+// ==================== WeeklyGarden (新增 AI 玩法) ====================
+// Generate a poetic weekly recap based on player's actual data
+const WeeklyGarden = {
+  // Aggregate this week's data (last 7 days including today)
+  computeWeekData(save) {
+    const now = new Date();
+    const data = {
+      totalMinutes: 0,
+      levelsCompleted: 0,
+      activeDays: 0,
+      longestSessionMinutes: 0,
+      mostActiveTimeOfDay: null,
+      vsLastWeek: null,
+      weekStart: null,
+    };
+
+    const sumTimeOfDay = { morning: 0, afternoon: 0, evening: 0, night: 0 };
+    let weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - 6);
+    weekStart.setHours(0, 0, 0, 0);
+    data.weekStart = weekStart.toISOString().slice(0, 10);
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(weekStart);
+      d.setDate(weekStart.getDate() + i);
+      const key = d.toISOString().slice(0, 10);
+      const agg = save.mindStats.dailyAggregates[key];
+      // A day is "active" if there's any meaningful play data (levels OR minutes)
+      if (agg && (agg.levelsCompleted > 0 || agg.minutes > 0)) {
+        data.totalMinutes += agg.minutes || 0;
+        data.levelsCompleted += agg.levelsCompleted || 0;
+        data.activeDays++;
+        if (agg.minutes > data.longestSessionMinutes) data.longestSessionMinutes = agg.minutes;
+      }
+    }
+
+    // Last week comparison (use levels as backup signal)
+    let lastWeekMinutes = 0;
+    let lastWeekLevels = 0;
+    for (let i = 7; i < 14; i++) {
+      const d = new Date(weekStart);
+      d.setDate(weekStart.getDate() - (14 - i));
+      const key = d.toISOString().slice(0, 10);
+      const agg = save.mindStats.dailyAggregates[key];
+      if (agg) {
+        lastWeekMinutes += agg.minutes || 0;
+        lastWeekLevels += agg.levelsCompleted || 0;
+      }
+    }
+    if (lastWeekMinutes > 0) {
+      const diff = data.totalMinutes - lastWeekMinutes;
+      if (Math.abs(diff) < 5) data.vsLastWeek = 'flat';
+      else if (diff > 0) data.vsLastWeek = 'up';
+      else data.vsLastWeek = 'down';
+      data.vsLastWeekDelta = Math.round(Math.abs(diff));
+    }
+
+    // Most active time of day — infer from recentGames
+    const games = save.playerSkillProfile.recentGames || [];
+    games.forEach(g => {
+      if (!g.completedAt) return;
+      const h = new Date(g.completedAt).getHours();
+      if (h < 11) sumTimeOfDay.morning++;
+      else if (h < 17) sumTimeOfDay.afternoon++;
+      else if (h < 21) sumTimeOfDay.evening++;
+      else sumTimeOfDay.night++;
+    });
+    let best = 'morning', bestCount = -1;
+    for (const [k, v] of Object.entries(sumTimeOfDay)) {
+      if (v > bestCount) { bestCount = v; best = k; }
+    }
+    if (bestCount > 0) data.mostActiveTimeOfDay = best;
+
+    return data;
+  },
+
+  // Generate poetic personalized text
+  generateRecap(data, save) {
+    if (data.activeDays === 0) {
+      return {
+        title: 'Your Week',
+        body: 'This week passed quietly.\nYour seat is still here, when you\'re ready.',
+        stats: [{ label: 'Days', value: '0' }],
+      };
+    }
+
+    // Pick title based on signals
+    let title = 'Your Week of Calm';
+    if (data.activeDays >= 6) title = 'A Steady Week';
+    else if (data.totalMinutes > 60) title = 'Time Well Spent';
+    else if (data.vsLastWeek === 'up') title = 'A Brighter Week';
+    else if (data.activeDays >= 4) title = 'Showing Up';
+
+    // Build poetic body from data
+    const parts = [];
+
+    // Opening
+    if (data.activeDays === 7) {
+      parts.push('You showed up every day this week.');
+    } else if (data.activeDays >= 5) {
+      parts.push(`${data.activeDays} days, you found the time.`);
+    } else if (data.activeDays >= 2) {
+      parts.push(`Across ${data.activeDays} days, you took ${Math.round(data.totalMinutes)} minutes for yourself.`);
+    } else {
+      parts.push(`A single day this week. That counts too.`);
+    }
+
+    // Time of day flavor
+    if (data.mostActiveTimeOfDay && data.activeDays >= 2) {
+      const timeFlavors = {
+        morning: 'Most of it in morning light.',
+        afternoon: 'Mostly in the quiet of afternoon.',
+        evening: 'Most often in the soft evening hours.',
+        night: 'Mostly when the world had gone still.',
+      };
+      parts.push(timeFlavors[data.mostActiveTimeOfDay]);
+    }
+
+    // Trend
+    if (data.vsLastWeek === 'up') {
+      parts.push(`That's ${data.vsLastWeekDelta} more minutes than last week — a gentle climb.`);
+    } else if (data.vsLastWeek === 'down') {
+      parts.push(`A little less than last week. Some weeks are like that.`);
+    } else if (data.vsLastWeek === 'flat') {
+      parts.push(`Almost the same as last week. Steady is its own kind of progress.`);
+    }
+
+    // Closing
+    const closings = [
+      'See you next week.',
+      'Until next Sunday.',
+      'Rest well.',
+      'Tomorrow is its own quiet thing.',
+    ];
+    parts.push(closings[Math.floor(Math.random() * closings.length)]);
+
+    return {
+      title,
+      body: parts.join('\n\n'),
+      stats: [
+        { label: 'Minutes', value: data.totalMinutes > 0 && data.totalMinutes < 1 ? '<1' : Math.round(data.totalMinutes) },
+        { label: 'Levels', value: data.levelsCompleted },
+        { label: 'Days', value: data.activeDays },
+      ],
+    };
+  },
+
+  // Should we auto-show the weekly garden right now?
+  // Logic: if it's Monday and we haven't shown this week's recap yet
+  shouldAutoShow(save) {
+    const now = new Date();
+    const isMonday = now.getDay() === 1;
+    if (!isMonday) return false;
+    const todayKey = now.toISOString().slice(0, 10);
+    if (save.lastWeeklyGardenShownDate === todayKey) return false;
+    return true;
+  },
+
+  markShown(save) {
+    save.lastWeeklyGardenShownDate = new Date().toISOString().slice(0, 10);
+    Repository.save(save);
+  },
+
+  // Render to canvas for sharing
+  renderShareCard(recap, data) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+    grad.addColorStop(0, '#F7F4ED');
+    grad.addColorStop(1, '#EDE8DC');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Top brand
+    ctx.fillStyle = '#7A9E7E';
+    ctx.font = 'bold 36px -apple-system, "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Calm Tile Match', 540, 220);
+
+    ctx.fillStyle = '#6B7567';
+    ctx.font = '28px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('✦ Weekly Garden ✦', 540, 280);
+
+    // Title
+    ctx.fillStyle = '#2E3A2C';
+    ctx.font = 'bold 72px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(recap.title, 540, 480);
+
+    // Body (wrap)
+    ctx.font = '38px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillStyle = '#2E3A2C';
+    const lines = recap.body.split('\n');
+    let y = 620;
+    lines.forEach((line) => {
+      if (line.trim() === '') { y += 30; return; }
+      // Word-wrap
+      const words = line.split(' ');
+      let current = '';
+      words.forEach(w => {
+        const test = current + (current ? ' ' : '') + w;
+        if (ctx.measureText(test).width > 880) {
+          ctx.fillText(current, 540, y);
+          y += 60;
+          current = w;
+        } else {
+          current = test;
+        }
+      });
+      if (current) { ctx.fillText(current, 540, y); y += 60; }
+      y += 20;
+    });
+
+    // Stats
+    y = 1450;
+    const sw = 280;
+    recap.stats.forEach((s, i) => {
+      const cx = 540 + (i - (recap.stats.length - 1) / 2) * sw;
+      ctx.fillStyle = '#7A9E7E';
+      ctx.font = 'bold 96px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(s.value, cx, y);
+      ctx.fillStyle = '#6B7567';
+      ctx.font = '32px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(s.label, cx, y + 60);
+    });
+
+    // Footer
+    ctx.fillStyle = '#A9AFA7';
+    ctx.font = '28px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('Play at your own pace.', 540, 1820);
+
+    return canvas;
+  },
+};
+
+// ==================== AiService ====================
+const AiService = {
+  // Algorithm 1: Adaptive difficulty
+  recommendDifficulty(profile, completions) {
+    const totalCompleted = Object.keys(completions).length;
+    if (totalCompleted < 3) {
+      return { difficulty: 'Easy', score: 0, reason: 'Just starting out — easy first.' };
+    }
+    const score = profile.sweetSpotScore;
+    let difficulty, reasonKey;
+    if (score > 0.75) { difficulty = 'Mindful'; reasonKey = 'confident'; }
+    else if (score > 0.45) { difficulty = 'Standard'; reasonKey = 'steady'; }
+    else { difficulty = 'Easy'; reasonKey = 'gentle'; }
+    const reasons = {
+      confident: 'Your last games went smoothly. Try something deeper.',
+      steady: 'You\'re in a good groove. Keep going.',
+      gentle: 'Today let\'s slow down a bit.',
+    };
+    return { difficulty, score, reason: reasons[reasonKey] };
+  },
+
+  // Update player skill profile after a level event
+  updateProfile(profile, levelCompleteEvent, levelMeta) {
+    const games = [...profile.recentGames, levelCompleteEvent].slice(-20);
+    const completed = games.filter(g => g.completed);
+
+    const successRate = games.length > 0 ? completed.length / games.length : 0;
+    const avgRelativeTime = completed.length > 0
+      ? completed.reduce((s, g) => s + (g.durationSeconds / (g.recommendedSeconds || 60)), 0) / completed.length
+      : 1.0;
+    const hintUsageRate = completed.length > 0
+      ? completed.reduce((s, g) => s + (g.hintsUsed / 3), 0) / completed.length
+      : 0;
+    const undoUsageRate = completed.length > 0
+      ? completed.reduce((s, g) => s + (g.undosUsed / 3), 0) / completed.length
+      : 0;
+
+    // SweetSpotScore: weighted
+    const successScore = successRate;
+    const timeScore = Math.max(0, 1 - Math.abs(avgRelativeTime - 1));
+    const hintScore = 1 - hintUsageRate;
+    const undoScore = 1 - undoUsageRate;
+    const consistencyScore = 0.6; // simplified for demo
+
+    const sweetSpot = successScore * 0.30
+                    + timeScore * 0.20
+                    + hintScore * 0.20
+                    + undoScore * 0.15
+                    + consistencyScore * 0.15;
+
+    let recommendedDifficulty;
+    if (sweetSpot > 0.75) recommendedDifficulty = 'Mindful';
+    else if (sweetSpot > 0.45) recommendedDifficulty = 'Standard';
+    else recommendedDifficulty = 'Easy';
+
+    return {
+      ...profile,
+      recentGames: games,
+      successRate,
+      avgRelativeTime,
+      hintUsageRate,
+      undoUsageRate,
+      sweetSpotScore: sweetSpot,
+      recommendedDifficulty,
+      lastUpdatedAt: new Date().toISOString(),
+    };
+  },
+
+  // Algorithm 2: Daily encouragement
+  generateEncouragement(profile, dailyAggregates, now) {
+    const hour = now.getHours();
+    let timeOfDay;
+    if (hour < 11) timeOfDay = 'morning';
+    else if (hour < 17) timeOfDay = 'afternoon';
+    else if (hour < 21) timeOfDay = 'evening';
+    else timeOfDay = 'night';
+
+    const streak = profile.consecutiveLoginDays || 0;
+    const lifetime = profile.lifetimeLevels || 0;
+    const dates = Object.keys(dailyAggregates).sort();
+    const lastDate = dates[dates.length - 1];
+    const yesterdayMinutes = lastDate ? (dailyAggregates[lastDate].minutes || 0) : 0;
+
+    const templates = [
+      // First-time
+      { match: () => lifetime === 0, msg: 'Welcome. Take your time today.' },
+      // Morning, long streak
+      { match: () => timeOfDay === 'morning' && streak >= 7,
+        msg: `Day ${streak}, still showing up. Today's sweet spot is ready.` },
+      // Morning
+      { match: () => timeOfDay === 'morning',
+        msg: 'Good morning. A few mindful minutes ahead.' },
+      // Evening, short session yesterday
+      { match: () => timeOfDay === 'evening' && yesterdayMinutes > 0 && yesterdayMinutes < 10,
+        msg: 'Just a few minutes? That\'s plenty.' },
+      // Evening
+      { match: () => timeOfDay === 'evening',
+        msg: 'Evening calm. Pick up where you left off.' },
+      // Long streak
+      { match: () => streak >= 5,
+        msg: `${streak} days in a row. Steady focus, steady you.` },
+      // Returning
+      { match: () => streak >= 2,
+        msg: 'Welcome back. Today\'s board awaits.' },
+      // Default
+      { match: () => true, msg: 'A quiet moment for you.' },
+    ];
+
+    for (const t of templates) {
+      if (t.match()) return t.msg;
+    }
+    return 'Welcome.';
+  },
+
+  // Algorithm 3: Smart hint
+  computeSmartHint(board) {
+    const pairs = BoardLogic.findMatchablePairs(board);
+    if (pairs.length === 0) {
+      return { pair: null, reason: 'No matches available — try shuffle.' };
+    }
+
+    // Score each pair
+    let bestPair = pairs[0];
+    let bestScore = -Infinity;
+    let bestReason = '';
+
+    for (const [t1, t2] of pairs) {
+      // Simulate removal: count tiles that would become free
+      const before = BoardLogic.freeTiles(board).length;
+      t1.removed = true; t2.removed = true;
+      board.posMap.delete(`${t1.x},${t1.y}`);
+      board.posMap.delete(`${t2.x},${t2.y}`);
+      const after = BoardLogic.freeTiles(board).length;
+      // Restore
+      t1.removed = false; t2.removed = false;
+      board.posMap.set(`${t1.x},${t1.y}`, t1);
+      board.posMap.set(`${t2.x},${t2.y}`, t2);
+
+      const unblocked = Math.max(0, after - before + 2); // +2 because we removed 2 free tiles
+      const score = unblocked * 3 + Math.random() * 0.5;
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestPair = [t1, t2];
+        if (unblocked >= 3) bestReason = `Pick these — they free ${unblocked} more tiles.`;
+        else if (unblocked >= 1) bestReason = `These open up a few new tiles.`;
+        else bestReason = 'A steady choice — keep the flow going.';
+      }
+    }
+
+    return { pair: bestPair, reason: bestReason, score: bestScore };
+  },
+};
+
+// ==================== Game state (current play) ====================
+const Game = {
+  board: null,
+  level: null,
+  hints: 3,
+  undos: 3,
+  shuffles: 1,
+  startTime: 0,
+  pauseTime: 0,
+  totalPauseMs: 0,
+  selected: null,
+  hintedTiles: [],
+  timerInterval: null,
+  matchCount: 0,
+  lastMoveTime: 0,
+  moveIntervals: [],
+
+  load(levelId) {
+    const level = LEVELS.find(l => l.id === levelId);
+    if (!level) { console.error('Level not found', levelId); return; }
+    this.level = level;
+    this.board = BoardLogic.buildBoard(level);
+    this.hints = 3; this.undos = 3; this.shuffles = 1;
+    this.selected = null;
+    this.hintedTiles = [];
+    this.matchCount = 0;
+    this.startTime = Date.now();
+    this.pauseTime = 0;
+    this.totalPauseMs = 0;
+    this.lastMoveTime = Date.now();
+    this.moveIntervals = [];
+    this.renderAll();
+    this.startTimer();
+  },
+
+  startTimer() {
+    if (this.timerInterval) clearInterval(this.timerInterval);
+    this.timerInterval = setInterval(() => {
+      const t = document.getElementById('game-timer');
+      if (t && t.style.display !== 'none') {
+        const elapsed = (Date.now() - this.startTime - this.totalPauseMs) / 1000;
+        const m = Math.floor(elapsed / 60), s = Math.floor(elapsed % 60);
+        t.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+      }
+    }, 500);
+  },
+
+  stopTimer() {
+    if (this.timerInterval) clearInterval(this.timerInterval);
+  },
+
+  pause() {
+    this.pauseTime = Date.now();
+    this.stopTimer();
+  },
+
+  resume() {
+    if (this.pauseTime > 0) {
+      this.totalPauseMs += Date.now() - this.pauseTime;
+      this.pauseTime = 0;
+    }
+    this.startTimer();
+  },
+
+  selectTile(tile) {
+    if (tile.removed || !BoardLogic.isFree(tile, this.board)) return;
+    // Clear hinted
+    this.hintedTiles = [];
+
+    if (!this.selected) {
+      this.selected = tile;
+      this.renderTiles();
+      return;
+    }
+    if (this.selected.id === tile.id) {
+      // Deselect
+      this.selected = null;
+      this.renderTiles();
+      return;
+    }
+    // Try to match
+    if (BoardLogic.canMatch(this.selected, tile, this.board)) {
+      const t1 = this.selected, t2 = tile;
+      this.selected = null;
+      // Track move interval
+      const now = Date.now();
+      if (this.lastMoveTime > 0) {
+        this.moveIntervals.push(now - this.lastMoveTime);
+      }
+      this.lastMoveTime = now;
+      // Animate removal
+      this.animateRemove(t1, t2);
+      BoardLogic.removePair(this.board, t1, t2);
+      this.matchCount++;
+      this.updateRemainingDisplay();
+      // Check completion
+      if (BoardLogic.isSolved(this.board)) {
+        setTimeout(() => this.onComplete(), 400);
+      } else if (BoardLogic.isDead(this.board)) {
+        setTimeout(() => {
+          alert('No more matches possible. Try Shuffle.');
+        }, 600);
+      }
+    } else {
+      // Different type — swap selection
+      this.selected = tile;
+      this.renderTiles();
+    }
+  },
+
+  animateRemove(t1, t2) {
+    const el1 = document.querySelector(`[data-tile-id="${t1.id}"]`);
+    const el2 = document.querySelector(`[data-tile-id="${t2.id}"]`);
+    if (el1) el1.classList.add('removing');
+    if (el2) el2.classList.add('removing');
+    setTimeout(() => this.renderTiles(), 420);
+  },
+
+  useHint() {
+    if (this.hints <= 0) return;
+    const hint = AiService.computeSmartHint(this.board);
+    if (!hint.pair) {
+      this.showBubble(hint.reason);
+      return;
+    }
+    this.hints--;
+    this.hintedTiles = [hint.pair[0].id, hint.pair[1].id];
+    this.renderTiles();
+    this.showBubble(hint.reason);
+    this.renderControls();
+    setTimeout(() => {
+      this.hintedTiles = [];
+      this.renderTiles();
+    }, 5000);
+  },
+
+  useUndo() {
+    if (this.undos <= 0) return;
+    if (BoardLogic.undoLast(this.board)) {
+      this.undos--;
+      this.matchCount = Math.max(0, this.matchCount - 1);
+      this.renderAll();
+    }
+  },
+
+  useShuffle() {
+    if (this.shuffles <= 0) return;
+    this.shuffles--;
+    BoardLogic.shuffle(this.board);
+    this.renderAll();
+  },
+
+  showBubble(text) {
+    const old = document.querySelector('.hint-bubble');
+    if (old) old.remove();
+    const b = document.createElement('div');
+    b.className = 'hint-bubble';
+    b.textContent = text;
+    document.getElementById('screen-game').appendChild(b);
+    setTimeout(() => b.remove(), 4000);
+  },
+
+  updateRemainingDisplay() {
+    // Could show in header if needed
+  },
+
+  renderAll() {
+    document.getElementById('game-meta').innerHTML =
+      `${this.level.id} · ${this.level.name} <span class="diff">· ${this.level.difficulty}</span>`;
+    this.renderTiles();
+    this.renderControls();
+  },
+
+  renderTiles() {
+    const board = document.getElementById('board');
+    if (!this.board) return;
+
+    // Compute grid bounds
+    const tiles = this.board.tiles.filter(t => !t.removed);
+    if (tiles.length === 0) { board.innerHTML = ''; return; }
+    const xs = tiles.map(t => t.x), ys = tiles.map(t => t.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const width = maxX - minX + 1, height = maxY - minY + 1;
+
+    // Determine tile size based on available space.
+    // Formula: boardW = width * tw + (width - 1) * gap + 16 (padding); must fit in maxW.
+    // So: tw <= (maxW - 16 - (width - 1) * gap) / width
+    const boardWrap = board.parentElement;
+    const maxW = Math.min(370, boardWrap.clientWidth - 24);
+    const maxH = boardWrap.clientHeight - 32;
+    const gap = 2;
+    const maxTwByWidth = Math.floor((maxW - 16 - (width - 1) * gap) / width);
+    const maxTwByHeight = Math.floor((maxH - 16 - (height - 1) * gap) / height / 1.33);
+    let tw = Math.min(maxTwByWidth, maxTwByHeight);
+    tw = Math.max(18, Math.min(46, tw));
+    const th = Math.floor(tw * 1.3);
+    const boardW = width * tw + (width - 1) * gap + 16;
+    const boardH = height * th + (height - 1) * gap + 16;
+
+    board.style.width = boardW + 'px';
+    board.style.height = boardH + 'px';
+
+    const fontSize = Math.max(16, Math.floor(tw * 0.6));
+    board.style.fontSize = fontSize + 'px';
+
+    // Render tiles
+    board.innerHTML = '';
+    for (const t of this.board.tiles) {
+      if (t.removed) continue;
+      const el = document.createElement('div');
+      el.className = 'tile dark';
+      el.dataset.tileId = t.id;
+      const isFree = BoardLogic.isFree(t, this.board);
+      if (!isFree) el.classList.add('blocked');
+      else el.classList.add('free');
+      if (this.selected && this.selected.id === t.id) el.classList.add('selected');
+      if (this.hintedTiles.includes(t.id)) el.classList.add('hinted');
+      el.style.left = (8 + (t.x - minX) * (tw + gap)) + 'px';
+      el.style.top = (8 + (t.y - minY) * (th + gap)) + 'px';
+      el.style.width = tw + 'px';
+      el.style.height = th + 'px';
+      el.textContent = t.type;
+      el.onclick = (e) => { e.stopPropagation(); this.selectTile(t); };
+      board.appendChild(el);
+    }
+  },
+
+  renderControls() {
+    document.getElementById('count-hint').textContent = this.hints;
+    document.getElementById('count-undo').textContent = this.undos;
+    document.getElementById('count-shuffle').textContent = this.shuffles;
+    document.getElementById('btn-hint').disabled = this.hints <= 0;
+    document.getElementById('btn-undo').disabled = this.undos <= 0;
+    document.getElementById('btn-shuffle').disabled = this.shuffles <= 0;
+  },
+
+  getDurationSeconds() {
+    return Math.floor((Date.now() - this.startTime - this.totalPauseMs) / 1000);
+  },
+
+  onComplete() {
+    this.stopTimer();
+    const duration = this.getDurationSeconds();
+    const save = Repository.load();
+
+    // Update completions
+    const existing = save.progress.completions[this.level.id];
+    if (!existing || duration < existing.bestTimeSeconds) {
+      save.progress.completions[this.level.id] = {
+        bestTimeSeconds: duration,
+        hintsUsed: 3 - this.hints,
+        undosUsed: 3 - this.undos,
+        completedAt: new Date().toISOString(),
+        matches: this.matchCount,
+      };
+    }
+    // Unlock next level
+    const idx = LEVELS.findIndex(l => l.id === this.level.id);
+    if (idx >= 0 && idx + 1 < LEVELS.length) {
+      const nextId = LEVELS[idx + 1].id;
+      if (LEVELS.findIndex(l => l.id === save.progress.highestUnlockedLevel) < idx + 1) {
+        save.progress.highestUnlockedLevel = nextId;
+      }
+    }
+
+    // Update mind stats
+    const today = new Date().toISOString().slice(0, 10);
+    if (!save.mindStats.dailyAggregates[today]) {
+      save.mindStats.dailyAggregates[today] = { minutes: 0, levelsCompleted: 0, levelsAttempted: 0, avgReactionMs: 2000 };
+    }
+    const agg = save.mindStats.dailyAggregates[today];
+    agg.minutes += duration / 60; // store as full-precision minutes; round only on display
+    agg.levelsCompleted++;
+    agg.levelsAttempted++;
+    if (this.moveIntervals.length > 0) {
+      agg.avgReactionMs = Math.round(this.moveIntervals.reduce((a, b) => a + b, 0) / this.moveIntervals.length);
+    }
+    save.mindStats.lifetimeCounts.totalLevels++;
+    save.mindStats.lifetimeCounts.totalMatches += this.matchCount;
+    save.mindStats.lifetimeCounts.totalMinutes += duration / 60;
+
+    // Update PlayerSkillProfile
+    const event = {
+      levelId: this.level.id,
+      completed: true,
+      durationSeconds: duration,
+      recommendedSeconds: this.level.recommendedSeconds,
+      hintsUsed: 3 - this.hints,
+      undosUsed: 3 - this.undos,
+      shufflesUsed: 1 - this.shuffles,
+      avgMoveIntervalMs: this.moveIntervals.length > 0
+        ? this.moveIntervals.reduce((a, b) => a + b, 0) / this.moveIntervals.length : 2000,
+      completedAt: new Date().toISOString(),
+    };
+    save.playerSkillProfile = AiService.updateProfile(save.playerSkillProfile, event, this.level);
+
+    Repository.save(save);
+
+    // Show complete modal
+    const d = duration;
+    const m = Math.floor(d / 60), s = d % 60;
+    document.getElementById('complete-time').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    document.getElementById('complete-matches').textContent = this.matchCount;
+
+    // AI-generated complete message based on performance
+    const msgs = [
+      'Steady focus, steady you.',
+      'Mindful minutes, well spent.',
+      'You showed up. That matters.',
+      'Quiet effort, real progress.',
+    ];
+    document.getElementById('complete-message').textContent =
+      msgs[Math.floor(Math.random() * msgs.length)];
+
+    document.getElementById('modal-complete').classList.add('active');
+  },
+};
+
+// ==================== UI Controllers ====================
+const UI = {
+  currentScreen: 'boot',
+
+  go(screenName) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    const el = document.getElementById(`screen-${screenName}`);
+    if (el) el.classList.add('active');
+    this.currentScreen = screenName;
+
+    // Refresh content per screen
+    if (screenName === 'menu') this.renderMenu();
+    else if (screenName === 'levels') this.renderLevels();
+    else if (screenName === 'stats') this.renderStats();
+    else if (screenName === 'settings') this.renderSettings();
+  },
+
+  renderMenu() {
+    const save = Repository.load();
+    // Daily encouragement (if enabled)
+    if (save.settings.ai.dailyEncouragement) {
+      const profile = {
+        consecutiveLoginDays: save.profile.consecutiveLoginDays,
+        lifetimeLevels: save.mindStats.lifetimeCounts.totalLevels,
+      };
+      const msg = AiService.generateEncouragement(profile, save.mindStats.dailyAggregates, new Date());
+      document.getElementById('ai-message').textContent = msg;
+      document.getElementById('ai-encouragement').style.display = '';
+    } else {
+      document.getElementById('ai-encouragement').style.display = 'none';
+    }
+  },
+
+  renderLevels() {
+    const save = Repository.load();
+    const completed = save.progress.completions;
+    const unlockedIdx = LEVELS.findIndex(l => l.id === save.progress.highestUnlockedLevel);
+    const completedCount = Object.keys(completed).length;
+    document.getElementById('levels-progress').textContent = `${completedCount} / ${LEVELS.length} ✓`;
+
+    const activeTab = document.querySelector('.tab.active');
+    const filter = activeTab ? activeTab.dataset.filter : 'all';
+
+    const grid = document.getElementById('levels-grid');
+    grid.innerHTML = '';
+
+    // AI recommended level
+    let aiRecommendedId = null;
+    if (save.settings.ai.adaptiveDifficulty) {
+      const rec = AiService.recommendDifficulty(save.playerSkillProfile, completed);
+      const candidates = LEVELS.filter((l, i) =>
+        l.difficulty === rec.difficulty && i <= unlockedIdx && !completed[l.id]
+      );
+      if (candidates.length > 0) aiRecommendedId = candidates[0].id;
+    }
+
+    LEVELS.forEach((lvl, i) => {
+      if (filter !== 'all' && lvl.difficulty !== filter) return;
+      const card = document.createElement('div');
+      card.className = 'level-card';
+      const isCompleted = !!completed[lvl.id];
+      const isLocked = i > unlockedIdx;
+      if (isCompleted) card.classList.add('completed');
+      if (isLocked) card.classList.add('locked');
+
+      const num = document.createElement('div');
+      num.className = 'num';
+      num.textContent = i + 1;
+      const status = document.createElement('div');
+      status.className = 'status';
+      if (isCompleted) status.textContent = '✓';
+      else if (isLocked) status.textContent = '🔒';
+      else status.textContent = '·';
+
+      card.appendChild(num);
+      card.appendChild(status);
+
+      if (lvl.id === aiRecommendedId && !isCompleted && !isLocked) {
+        card.classList.add('recommended');
+      }
+
+      if (!isLocked) {
+        card.onclick = () => this.startLevel(lvl.id);
+      } else {
+        card.onclick = () => alert('Complete previous levels to unlock');
+      }
+      grid.appendChild(card);
+    });
+  },
+
+  renderStats() {
+    const save = Repository.load();
+    const content = document.getElementById('stats-content');
+
+    const today = new Date().toISOString().slice(0, 10);
+    const todayAgg = save.mindStats.dailyAggregates[today] || { minutes: 0, levelsCompleted: 0 };
+
+    // Compute this week
+    const now = new Date();
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay()); // Sunday
+    startOfWeek.setHours(0, 0, 0, 0);
+    let weekMinutes = 0, weekLevels = 0, activeDays = 0;
+    const dailyData = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const a = save.mindStats.dailyAggregates[key] || { minutes: 0, levelsCompleted: 0 };
+      dailyData.push({ key, agg: a, day: ['S','M','T','W','T','F','S'][d.getDay()] });
+      weekMinutes += a.minutes;
+      weekLevels += a.levelsCompleted;
+      if (a.minutes > 0) activeDays++;
+    }
+
+    const lifetime = save.mindStats.lifetimeCounts;
+    const streak = save.profile.consecutiveLoginDays || 0;
+
+    const maxDay = Math.max(...dailyData.map(d => d.agg.minutes), 1);
+
+    content.innerHTML = `
+      <div onclick="UI.showWeeklyGarden()" style="background: linear-gradient(135deg, var(--accent-primary) 0%, #6a8e6e 100%); color: var(--bg-primary); border-radius: 18px; padding: 20px; margin-bottom: 24px; cursor: pointer; box-shadow: 0 4px 16px rgba(122, 158, 126, 0.3); display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <div style="font-size: 12px; opacity: 0.85; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 4px;">✦ Weekly Garden</div>
+          <div style="font-size: 18px; font-weight: 600; line-height: 1.3;">View this week's<br>reflection</div>
+        </div>
+        <div style="font-size: 28px; opacity: 0.7;">›</div>
+      </div>
+      <div class="stats-section">
+        <div class="section-label">Today</div>
+        <div class="stat-card">
+          <div class="stat-label">Mindful Minutes</div>
+          <div class="stat-value">${Math.round(todayAgg.minutes)}</div>
+          <div class="stat-meta">${todayAgg.levelsCompleted} levels completed</div>
+        </div>
+      </div>
+      ${streak >= 2 ? `
+        <div class="stats-section">
+          <div class="section-label">This Week</div>
+          <div class="stat-card flame">
+            <div class="stat-label">🔥 Streak</div>
+            <div class="stat-value">${streak} days</div>
+            <div class="stat-meta">in a row — keep going</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Minutes</div>
+            <div class="stat-value">${Math.round(weekMinutes)}</div>
+            <div class="stat-meta">${activeDays} active days this week</div>
+          </div>
+        </div>
+      ` : `
+        <div class="stats-section">
+          <div class="section-label">This Week</div>
+          <div class="stat-card">
+            <div class="stat-label">Total Minutes</div>
+            <div class="stat-value">${Math.round(weekMinutes)}</div>
+            <div class="stat-meta">${activeDays} active days, ${weekLevels} levels</div>
+          </div>
+        </div>
+      `}
+      <div class="stats-section">
+        <div class="section-label">7-Day Trend</div>
+        <div class="trend-chart">
+          <div class="stat-label">Mindful Minutes per Day</div>
+          <div class="trend-bars">
+            ${dailyData.map((d, i) => `
+              <div class="trend-bar ${i === 6 ? 'today' : ''}"
+                   style="height: ${Math.max(4, (d.agg.minutes / maxDay) * 100)}%"
+                   title="${d.key}: ${d.agg.minutes.toFixed(1)} min"></div>
+            `).join('')}
+          </div>
+          <div class="trend-labels">
+            ${dailyData.map(d => `<span>${d.day}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="stats-section">
+        <div class="section-label">Lifetime</div>
+        <div class="stat-card">
+          <div class="stat-label">Levels Completed</div>
+          <div class="stat-value">${lifetime.totalLevels}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Matches Made</div>
+          <div class="stat-value">${lifetime.totalMatches}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Minutes</div>
+          <div class="stat-value">${Math.round(lifetime.totalMinutes)}</div>
+        </div>
+      </div>
+      <div class="ver">Calm Tile Match · Demo v0.1<br>Data stays on your device.</div>
+    `;
+  },
+
+  showWeeklyGarden() {
+    const save = Repository.load();
+    const data = WeeklyGarden.computeWeekData(save);
+    const recap = WeeklyGarden.generateRecap(data, save);
+    document.getElementById('weekly-garden-title').textContent = recap.title;
+    document.getElementById('weekly-garden-body').textContent = recap.body;
+    const statsEl = document.getElementById('weekly-garden-stats');
+    statsEl.innerHTML = recap.stats.map(s => `
+      <div style="text-align:center;">
+        <div style="font-size:32px;font-weight:700;color:var(--accent-primary);">${s.value}</div>
+        <div style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-top:4px;">${s.label}</div>
+      </div>
+    `).join('');
+    document.getElementById('modal-weekly-garden').classList.add('active');
+    // Remember last shown
+    this._lastRecap = { recap, data };
+  },
+
+  closeWeeklyGarden() {
+    document.getElementById('modal-weekly-garden').classList.remove('active');
+    const save = Repository.load();
+    WeeklyGarden.markShown(save);
+  },
+
+  shareWeeklyGarden() {
+    if (!this._lastRecap) return;
+    const canvas = WeeklyGarden.renderShareCard(this._lastRecap.recap, this._lastRecap.data);
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `calm-tile-match-week-${new Date().toISOString().slice(0,10)}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+      // Visual feedback
+      alert('Share card saved as image.\nIn the real app, this opens the share sheet.');
+    });
+  },
+
+  renderSettings() {
+    const save = Repository.load();
+    const s = save.settings;
+    const content = document.getElementById('settings-content');
+    content.innerHTML = `
+      <div class="setting-section">
+        <div class="setting-section-title">Audio</div>
+        <div class="setting-card">
+          <div class="slider-row">
+            <div class="label-row"><span class="label">Music</span><span class="value-num">${s.musicVolume}</span></div>
+            <input type="range" min="0" max="100" value="${s.musicVolume}" data-key="musicVolume">
+          </div>
+          <div class="slider-row">
+            <div class="label-row"><span class="label">Sound Effects</span><span class="value-num">${s.sfxVolume}</span></div>
+            <input type="range" min="0" max="100" value="${s.sfxVolume}" data-key="sfxVolume">
+          </div>
+          <div class="slider-row">
+            <div class="label-row"><span class="label">Ambience</span><span class="value-num">${s.ambienceVolume}</span></div>
+            <input type="range" min="0" max="100" value="${s.ambienceVolume}" data-key="ambienceVolume">
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <div class="setting-section-title">Display</div>
+        <div class="setting-card">
+          <div class="radio-group">
+            <div class="label">Font Size</div>
+            <div class="radio-row" data-key="fontSize">
+              <button class="radio-btn ${s.fontSize === 'Normal' ? 'active' : ''}" data-value="Normal">Normal</button>
+              <button class="radio-btn ${s.fontSize === 'Large' ? 'active' : ''}" data-value="Large">Large</button>
+              <button class="radio-btn ${s.fontSize === 'XLarge' ? 'active' : ''}" data-value="XLarge">X-Large</button>
+            </div>
+          </div>
+          <div class="radio-group">
+            <div class="label">Theme</div>
+            <div class="radio-row" data-key="theme">
+              <button class="radio-btn ${s.theme === 'Light' ? 'active' : ''}" data-value="Light">Light</button>
+              <button class="radio-btn ${s.theme === 'Dark' ? 'active' : ''}" data-value="Dark">Dark</button>
+              <button class="radio-btn ${s.theme === 'Auto' ? 'active' : ''}" data-value="Auto">Auto</button>
+            </div>
+          </div>
+          <div class="setting-row" data-toggle="highContrast">
+            <span class="label">High Contrast</span>
+            <div class="toggle-switch ${s.highContrast ? 'on' : ''}"></div>
+          </div>
+          <div class="setting-row" data-toggle="reduceMotion">
+            <span class="label">Reduce Motion</span>
+            <div class="toggle-switch ${s.reduceMotion ? 'on' : ''}"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <div class="setting-section-title">Game</div>
+        <div class="setting-card">
+          <div class="setting-row" data-toggle="showTimer">
+            <span class="label">Show Timer</span>
+            <div class="toggle-switch ${s.showTimer ? 'on' : ''}"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <div class="setting-section-title">AI Features</div>
+        <div class="setting-card">
+          <div class="setting-row" data-toggle-ai="adaptiveDifficulty">
+            <span class="label">Adaptive Difficulty</span>
+            <div class="toggle-switch ${s.ai.adaptiveDifficulty ? 'on' : ''}"></div>
+          </div>
+          <div class="setting-row" data-toggle-ai="dailyEncouragement">
+            <span class="label">Daily Encouragement</span>
+            <div class="toggle-switch ${s.ai.dailyEncouragement ? 'on' : ''}"></div>
+          </div>
+          <div class="setting-row" data-toggle-ai="smartHint">
+            <span class="label">Smart Hints</span>
+            <div class="toggle-switch ${s.ai.smartHint ? 'on' : ''}"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <div class="setting-section-title">Data</div>
+        <div class="setting-card">
+          <div class="setting-row" onclick="UI.resetSave()">
+            <span class="label" style="color: var(--error);">Reset All Data</span>
+            <span class="value">›</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ver">Version 0.1 (Web Demo)</div>
+    `;
+
+    // Wire up controls
+    content.querySelectorAll('input[type="range"]').forEach(el => {
+      el.oninput = (e) => {
+        const save = Repository.load();
+        save.settings[e.target.dataset.key] = parseInt(e.target.value, 10);
+        Repository.save(save);
+        e.target.parentElement.querySelector('.value-num').textContent = e.target.value;
+      };
+    });
+    content.querySelectorAll('.radio-row').forEach(row => {
+      const key = row.dataset.key;
+      row.querySelectorAll('.radio-btn').forEach(btn => {
+        btn.onclick = () => {
+          const save = Repository.load();
+          save.settings[key] = btn.dataset.value;
+          Repository.save(save);
+          this.applyTheme();
+          this.applyFontSize();
+          this.renderSettings();
+        };
+      });
+    });
+    content.querySelectorAll('[data-toggle]').forEach(row => {
+      row.onclick = () => {
+        const save = Repository.load();
+        const key = row.dataset.toggle;
+        save.settings[key] = !save.settings[key];
+        Repository.save(save);
+        this.renderSettings();
+      };
+    });
+    content.querySelectorAll('[data-toggle-ai]').forEach(row => {
+      row.onclick = () => {
+        const save = Repository.load();
+        const key = row.dataset.toggleAi;
+        save.settings.ai[key] = !save.settings.ai[key];
+        Repository.save(save);
+        this.renderSettings();
+      };
+    });
+  },
+
+  resetSave() {
+    if (confirm('Reset all progress and settings? This cannot be undone.')) {
+      Repository.reset();
+      location.reload();
+    }
+  },
+
+  showAbout() {
+    alert('Calm Tile Match · Web Demo v0.1\n\nA playable prototype of the relaxing Mahjong puzzle.\n\nFeatures:\n• 14 hand-designed levels\n• AI-recommended difficulty\n• AI-generated daily encouragement\n• Smart hint with reasoning\n• Mind Stats tracking\n\nData stays on your device.');
+  },
+
+  startRecommended() {
+    const save = Repository.load();
+    const unlockedIdx = LEVELS.findIndex(l => l.id === save.progress.highestUnlockedLevel);
+    const completed = save.progress.completions;
+
+    // Find next uncompleted level
+    let target = null;
+    if (save.settings.ai.adaptiveDifficulty) {
+      const rec = AiService.recommendDifficulty(save.playerSkillProfile, completed);
+      const candidates = LEVELS.filter((l, i) =>
+        l.difficulty === rec.difficulty && i <= unlockedIdx && !completed[l.id]
+      );
+      if (candidates.length > 0) target = candidates[0];
+    }
+    if (!target) {
+      // First uncompleted unlocked
+      target = LEVELS.find((l, i) => i <= unlockedIdx && !completed[l.id]) || LEVELS[0];
+    }
+    this.startLevel(target.id);
+  },
+
+  startLevel(levelId) {
+    this.go('game');
+    Game.load(levelId);
+    // Update timer visibility
+    const save = Repository.load();
+    document.getElementById('game-timer').style.display = save.settings.showTimer ? '' : 'none';
+  },
+
+  pauseGame() {
+    Game.pause();
+    document.getElementById('modal-pause').classList.add('active');
+  },
+  resumeGame() {
+    document.getElementById('modal-pause').classList.remove('active');
+    Game.resume();
+  },
+  restartGame() {
+    document.getElementById('modal-pause').classList.remove('active');
+    Game.load(Game.level.id);
+  },
+  quitGame() {
+    document.getElementById('modal-pause').classList.remove('active');
+    document.getElementById('modal-complete').classList.remove('active');
+    Game.stopTimer();
+    this.go('menu');
+  },
+  confirmBackToMenu() {
+    // If no progress yet, go back directly; otherwise confirm
+    if (!Game.board || Game.matchCount === 0) {
+      this.quitGame();
+      return;
+    }
+    Game.pause();
+    if (confirm('Leave this level? Your progress on this level will not be saved.')) {
+      this.quitGame();
+    } else {
+      Game.resume();
+    }
+  },
+  nextLevel() {
+    document.getElementById('modal-complete').classList.remove('active');
+    const idx = LEVELS.findIndex(l => l.id === Game.level.id);
+    if (idx + 1 < LEVELS.length) {
+      this.startLevel(LEVELS[idx + 1].id);
+    } else {
+      this.go('menu');
+    }
+  },
+
+  applyTheme() {
+    const save = Repository.load();
+    const t = save.settings.theme;
+    if (t === 'Dark') {
+      document.body.classList.add('dark');
+    } else if (t === 'Light') {
+      document.body.classList.remove('dark');
+    } else {
+      // Auto: follow system
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.body.classList.toggle('dark', prefersDark);
+    }
+  },
+
+  applyFontSize() {
+    const save = Repository.load();
+    document.body.classList.remove('font-large', 'font-xlarge');
+    if (save.settings.fontSize === 'Large') document.body.classList.add('font-large');
+    else if (save.settings.fontSize === 'XLarge') document.body.classList.add('font-xlarge');
+  },
+};
+
+// ==================== Init ====================
+function updateConsecutiveLoginDays(save) {
+  const lastLogin = save.profile.lastLoginAt ? new Date(save.profile.lastLoginAt) : null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (!lastLogin) {
+    save.profile.consecutiveLoginDays = 1;
+  } else {
+    const lastDay = new Date(lastLogin);
+    lastDay.setHours(0, 0, 0, 0);
+    const diffDays = Math.round((today - lastDay) / 86400000);
+    if (diffDays === 0) {
+      // Same day, no change
+    } else if (diffDays === 1) {
+      save.profile.consecutiveLoginDays = (save.profile.consecutiveLoginDays || 0) + 1;
+    } else {
+      save.profile.consecutiveLoginDays = 1;
+    }
+  }
+  save.profile.lastLoginAt = new Date().toISOString();
+}
+
+window.addEventListener('load', () => {
+  const save = Repository.load();
+  updateConsecutiveLoginDays(save);
+  Repository.save(save);
+  UI.applyTheme();
+  UI.applyFontSize();
+
+  // Wire up tab clicks
+  document.querySelectorAll('#levels-tabs .tab').forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll('#levels-tabs .tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      UI.renderLevels();
+    };
+  });
+
+  // Boot delay then go to menu
+  setTimeout(() => {
+    UI.go('menu');
+    // Auto-show Weekly Garden on Mondays (if not shown today)
+    const save2 = Repository.load();
+    if (WeeklyGarden.shouldAutoShow(save2)) {
+      setTimeout(() => UI.showWeeklyGarden(), 800);
+    }
+  }, 1500);
+});
+
+window.addEventListener('resize', () => {
+  if (UI.currentScreen === 'game' && Game.board) Game.renderTiles();
+});
+</script>
+</body>
+</html>

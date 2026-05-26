@@ -1,0 +1,224 @@
+<div align="center">
+
+<img src="icon_v3_512.png" alt="Calm Tile Match logo" width="128" height="128" />
+
+# Calm Tile Match
+
+**Play at your own pace.**
+
+一款面向海外中老年用户的禅意麻将连连看游戏
+
+[![Stage](https://img.shields.io/badge/stage-0_(pre--dev)-7A9E7E)](./PROJECT_STATUS.md)
+[![Engine](https://img.shields.io/badge/engine-Unity_6_LTS-2E3A2C)](#tech-stack)
+[![Language](https://img.shields.io/badge/language-C%23-6B7567)](#tech-stack)
+[![Backend](https://img.shields.io/badge/backend-Firebase_(free)-D9B98E)](#tech-stack)
+[![Platform](https://img.shields.io/badge/platform-Android_(iOS_later)-C77B5B)](#tech-stack)
+
+[📖 文档导航](#文档导航) · [🎮 试玩 Demo](#试玩-demo) · [🗺 开发路线图](#开发路线图) · [📊 当前进度](./PROJECT_STATUS.md)
+
+</div>
+
+---
+
+## 为什么做这个
+
+海外应用市场上的麻将连连看(Mahjong Solitaire)几乎都在比"谁的关卡多、谁的画面绚丽、谁的提示猛"。但目标用户里 35-70 岁的中老年群体真正需要的是 ——
+
+**一个不催促、不评分、不打扰、能让心静下来的清晨 10 分钟**
+
+Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学 + 健康感 + 隐形 AI** 三条线,把这个老品类做成一个能陪伴用户每日 10 分钟的"放松仪式"。
+
+---
+
+## 核心差异化
+
+| 维度 | 竞品(Vita Mahjong 等) | Calm Tile Match |
+| :--- | :--- | :--- |
+| 视觉 | 鲜艳传统中国风 | 禅意暖色 + 日式和风 |
+| 节奏 | 计时 / 关卡评分 / 排行 | 默认无计时、无压力 |
+| AI | 无 | **3 个本地 AI 玩法**(用户感受到但看不到"AI"字样) |
+| 反思 | 静态成就 | **Weekly Garden** 周报 + 未来的月报 / 年报 |
+| 老年友好 | 一般 | 极致(超大字号 / 高对比度 / 触控≥48dp) |
+| 隐私 | 服务器收数据 | **完全离线**,数据只在本地 |
+
+---
+
+## 已实装的 AI 玩法(阶段 1 MVP,已在 Demo 中可体验)
+
+**用户面"看不见"AI 字样,但能感受到的智能体验**:
+
+1. **🎯 Adaptive Difficulty 自适应难度** —— 基于最近 20 关的表现,通过 SweetSpotScore 加权公式推荐下一关难度
+2. **🌅 Personalized Daily Encouragement 每日鼓励** —— 根据时段 / 连续登录 / 昨日数据,从 8 个模板族中动态生成开场问候
+3. **💡 Smart Hint with Reasoning 智能提示推理** —— 不只画出推荐牌对,还气泡说明推理("Pick these — they free 4 more tiles.")
+
+**未来扩展(阶段 2+)**:🌿 Weekly Garden(已在 demo 实装) / 📅 Monthly Compass / 🎁 Personal Daily Challenge / 🌸 Style Insights / 📖 Yearly Story
+
+---
+
+## 🎮 试玩 Demo
+
+**`Calm_Tile_Match_Demo.html`** —— 浏览器可玩的完整 Web Demo,无需安装。
+
+特性:
+- ✅ 14 个手工设计关卡(求解器验证 100% 可解)
+- ✅ 全部 3 个 AI 玩法实装
+- ✅ Weekly Garden 周报功能(可生成分享卡)
+- ✅ 8 屏 UI 全功能(启动 / 主菜单 / 选关 / 游戏 / 暂停 / 通关 / Mind Stats / 设置)
+- ✅ localStorage 持久化存档
+- ✅ 深色模式 + 三档字号
+- ⚠️ 不是 Unity,是 HTML/JS,作为产品验证 + 后续 AI 写 Unity 代码的视觉参考
+
+**怎么玩**:双击 `Calm_Tile_Match_Demo.html` → 浏览器打开 → 开玩。
+
+---
+
+## 文档导航
+
+文档按"读它的人是谁"组织:
+
+### 📋 给项目所有人(每次切换 AI 工具前必读)
+
+* **[PROJECT_STATUS.md](./PROJECT_STATUS.md)** —— 实时进度快照,**切换 AI 工具时第一份要喂的文档**
+* **[HANDOFF.md](./HANDOFF.md)** —— 切换 AI 工具的标准开场白模板
+
+### 🎯 业务规划
+
+* **[Calm_Tile_Match_项目规划_v2.md](./Calm_Tile_Match_项目规划_v2.md)** —— 阶段切分 / 目标用户 / 健康感差异化 / Firebase 埋点 / 风险合规
+* **[Calm_Tile_Match_AI协作开发指南.md](./Calm_Tile_Match_AI协作开发指南.md)** —— 9 个提示词模板 + Review 清单 + AI 红线 + 实战开发顺序
+
+### ⚙️ 技术架构
+
+* **[Calm_Tile_Match_架构纲要.md](./Calm_Tile_Match_架构纲要.md)** —— Unity 6 + C# 选型 / 目录结构 / 数据结构 / SDK 接入 / AI 玩法路线图 / 百万日活规模化
+
+### 🎨 视觉与 UI
+
+* **[Calm_Tile_Match_UI规格.md](./Calm_Tile_Match_UI规格.md)** —— 设计原则 / 组件库 / 8 屏详细规格 / 本地化文案
+* **[Calm_Tile_Match_视觉设计生成指南.md](./Calm_Tile_Match_视觉设计生成指南.md)** —— **专给图像 AI 模型(Midjourney / DALL-E / SD)的提示词指南**
+* **[Calm_Tile_Match_UI原型.html](./Calm_Tile_Match_UI原型.html)** —— 可交互的 8 屏 UI 原型
+
+---
+
+## Tech Stack
+
+| 层 | 选型 | 锁定 |
+| :--- | :--- | :--- |
+| 引擎 | Unity 6 LTS | 项目期内不升级大版本 |
+| 语言 | C# / .NET Standard 2.1 | Unity 6 默认 |
+| IDE | JetBrains Rider | 个人非商用免费 |
+| 后端 | Firebase(Analytics + Crashlytics + Remote Config) | 完全免费档 |
+| 云存档 / 成就 | Google Play Games Services | 完全免费 |
+| 广告变现 | AdMob(激励视频 + 插屏) | 阶段 2 接入 |
+| AI(本地推理) | 自研规则引擎 / 模板系统 | 零服务器,零 API key |
+| AI(端侧增强,可选) | Gemini Nano(Android)/ Apple Intelligence(iOS) | 阶段 3+ |
+| **不接** | 云端 LLM / 自建服务器 / 复杂账号系统 | MVP 不需要 |
+
+---
+
+## 开发路线图
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ 阶段 0  准备工作(0.5-1 周) ✅ 完成                              │
+│ 文档体系 + Web Demo + 视觉设计指南 + 图标候选                    │
+├─────────────────────────────────────────────────────────────────┤
+│ 阶段 1  内部可玩 MVP(4-6 周) ⬜ 即将启动                        │
+│ Unity 项目 + 30 关 + 3 个本地 AI + Firebase 埋点 + 亲友测试      │
+├─────────────────────────────────────────────────────────────────┤
+│ 阶段 2  Closed Testing(4-6 周)                                  │
+│ 100 关 + 广告 + 云存档 + Weekly Garden + Adaptive Ambient        │
+├─────────────────────────────────────────────────────────────────┤
+│ 阶段 3  公开上架(2-4 周)                                        │
+│ ASO + 多语言 + 内购 + Monthly Compass + Personal Daily Challenge │
+├─────────────────────────────────────────────────────────────────┤
+│ 阶段 4+  规模化(可选,V1.0 上线后)                              │
+│ Yearly Story + 端侧 LLM 文案 + Gift Mode + 后端轻量化             │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**总周期估计**:3-4 个月到 MVP 公开上架
+
+**长期目标**:向百万日活演进(架构已为该规模做好低成本扩展准备)
+
+---
+
+## 当前阶段:刚完成阶段 0
+
+* ✅ 文档体系完整(7 份核心文档,共 100+ 页)
+* ✅ Web Demo 完整可玩(14 关,3 个 AI 玩法,Weekly Garden)
+* ✅ 图标设计稿就绪(SVG + 多尺寸 PNG)
+* ✅ Midjourney prompt 就绪(可一键生成生产版图标)
+* ⬜ 待启动:Unity 安装 + Firebase 项目 + Google Play 开发者账号注册
+
+详见 [PROJECT_STATUS.md](./PROJECT_STATUS.md)。
+
+---
+
+## 项目结构(当前)
+
+```
+calm-tile-match/
+├── README.md                                  ← 您正在看
+├── PROJECT_STATUS.md                          ← 实时进度
+├── HANDOFF.md                                 ← AI 工具切换指南
+│
+├── Calm_Tile_Match_项目规划_v2.md/.docx       ← 业务规划
+├── Calm_Tile_Match_架构纲要.md/.docx          ← 技术架构
+├── Calm_Tile_Match_AI协作开发指南.md/.docx    ← AI 协作工作流
+├── Calm_Tile_Match_UI规格.md/.docx            ← UI 设计规格
+├── Calm_Tile_Match_视觉设计生成指南.md/.docx  ← 图像 AI prompt 指南
+│
+├── Calm_Tile_Match_UI原型.html                ← UI 静态原型
+├── Calm_Tile_Match_Demo.html                  ← 完整可玩 Web Demo
+│
+├── icon_concept_v3_forest_jade.svg            ← 图标矢量源文件
+├── icon_v3_1024.png                           ← 1024×1024 主图标
+├── icon_v3_512.png                            ← 512×512(GitHub 头像用)
+├── icon_v3_512.jpg                            ← 同上 JPG 版
+└── icon_v3_midjourney_prompt.md               ← 图像 AI prompt
+```
+
+阶段 1 启动后会增加 `Assets/`(Unity 项目)、`docs/adr/`(决策日志)等目录。
+
+---
+
+## 设计原则
+
+1. **默认零压力** —— 没有计时器、没有失败惩罚、没有评分排行
+2. **完全离线** —— 核心玩法不需要网络
+3. **隐形 AI** —— App 内永远不出现 "AI" 字样,用户通过体验感受
+4. **健康感而非健康声明** —— 严守 FTC 红线,**禁用** "improve cognitive"、"prevent dementia"、"clinically proven" 等
+5. **极致老年友好** —— 最小字号 16sp,触控区 ≥48dp,WCAG AA 对比度
+6. **成本上限纪律** —— 任何月度 > $50 的功能必须有明确 ROI
+
+---
+
+## 我们不做什么
+
+* ❌ AI 语音陪伴(成本高,价值未验证)
+* ❌ AI 对话陪伴(月成本爆炸,无可持续收入支撑)
+* ❌ AI 自定义图像主题(图像生成质量不可控)
+* ❌ 云端 LLM 对全部用户开放(违背免费产品定位)
+* ❌ 任何医学声明(法律红线)
+* ❌ 自建复杂后端(MVP 完全用 Firebase + GPGS 免费档)
+
+---
+
+## License
+
+待定。建议:Proprietary(私有)直到上架,或 MIT(若希望开源协作)。
+
+---
+
+## 致谢与参考
+
+* **对标产品**:[Vita Mahjong](https://vita-mahjong.app) —— 我们尊重你的成就,但我们想做不一样的东西
+* **设计灵感**:Hasui Kawase 的日式版画 / Studio Ghibli 的治愈手绘 / wabi-sabi 美学
+* **AI 协作**:架构纲要、Demo、视觉设计都通过 Anthropic Claude 协作产出
+
+---
+
+<div align="center">
+
+**Made with 🍵 for everyone who needs 10 quiet minutes.**
+
+</div>

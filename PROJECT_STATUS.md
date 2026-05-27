@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v14:WCAG 审计落地 — 设计Token索引 v1.1 锁定文字-背景搭配规则 + 新增 outline focus + line-height;可访问性自检 v1.1 校正实际值并撤销虚构 P0)
+**最后更新**：2026-05-27（v15:新增 §5.5《Unity 安装前可并行推进的工作》A-G 七组清单,把账号审核 + Unity 装机等待期可做的 3-5 天文档/资产/规划工作全部上墙)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,11 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v15 更新)
+* ✅ **新增 §5.5《Unity 安装前可并行推进的工作》**:把"账号审核 + Unity 装机"等待期可并行推进的 7 组工作上墙——A 文档收尾 WCAG 5 项 P2(~3h)/ B 30 关 MVP 蓝图(~1-2d)/ C AI 玩法算法深化(~0.5-1d)/ D 视觉资产 6 张(~0.5d)/ E Firebase 埋点全清单(~2-3h)/ F Play Store 上架素材(~0.5-1d)/ G 测试设计(~0.5d);总量 3-5 个工作日,与 1-2 周账号审核期完全并行
+* 📝 **解决"换模型/换 AI 工具后丢失下一步上下文"问题**:任何模型/工具下次接手时,直接读 §5.5 找未打勾项继续即可,无需再问"现在能做什么";每完成一项打勾后搬到 §3
+* 📝 **同步交叉引用**:§5 P0 视觉素材项指向 §5.5 D 详细分项
 
 ### 2026-05-27(v14 更新)
 * ✅ **设计 Token 索引 v1.1**:基于 WCAG 实算结果落地修复——**§4.1.1 新增"文字-背景搭配规则"表 + 两条铁律**(白色文字禁止配 accent.primary/secondary 色面;text.disabled 禁止做正文);**§4.2 新增 `font.line-height.*` 三档**(tight 1.2 / normal 1.5 / relaxed 1.7);**§4.11 新增 `outline.focus.*` + `outline.selected.*` token**(focus 用 amber 与"牌选中"jade 分离)
@@ -169,7 +174,7 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 * [ ] **下载 2-3 款竞品对比**：Mahjong Club、Mahjong Treasure Quest、Microsoft Mahjong
 * [ ] **把项目文档全部上传到 GitHub 仓库** `docs/` 目录
 * [ ] **决定差异化定位一句话**：到底想让用户记住什么？（建议反复打磨）
-* [ ] **(新)用《视觉设计生成指南》生成第一批视觉素材**:至少 App 图标 + 启动屏背景 + Default 主题背景 + 空状态插画
+* [ ] **(新)用《视觉设计生成指南》生成第一批视觉素材**:至少 App 图标 + 启动屏背景 + Default 主题背景 + 空状态插画(详细分项见 §5.5 D)
 * [ ] **(新)继续试玩 Web Demo,记录所有不顺手的点**,准备阶段 1 启动时一次性给 AI 修改
 
 ### P1 阶段 1 启动前决定（参考架构纲要第十八章待定事项）
@@ -190,6 +195,94 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 * [ ] 分享卡片图片生成方案（Unity Camera 渲染推荐）
 * [ ] 字体打包策略（仅打包当前 locale 字形）
 * [ ] 端侧 LLM 调用 API（Gemini Nano / Apple Intelligence）
+
+---
+
+## 5.5 Unity 安装前可并行推进的工作（A-G 七组）
+
+> **本节用途**:在 Google Play 账号审核 / Unity Hub 下载 / 竞品试玩等"等待型 P0"占用真实墙钟时间的同时,以下 7 组工作**完全不依赖 Unity 安装**,任何 AI 模型/工具都能接手继续推进。每完成一项 checkbox,把对应条目搬到 §3 已完成清单并在此打勾。
+>
+> **依赖说明**:标 ✅ = 真正零 Unity 依赖,文档/资产/规划类;标 ⚠️ = 严格说不依赖 Unity 但需要在阶段 1 启动后立刻校验。
+>
+> **推荐执行顺序**:A → E → B → C → F → G → D(D 视觉资产可与其他组并行,只需图像 AI 工具)。
+
+### A. 文档收尾 — WCAG 5 项 P2 闭环(~3 小时,✅)
+
+> 上次审计撤回了虚构 P0 后留下 5 项实打实的 P2 待办,趁还热完成可以让 UI 文档批次彻底闭环。
+
+* [ ] **A1**:字号 ×2 reflow 规则补到 `docs/UI规格.md` §1(老年用户系统字体放大 200% 时,所有 8 屏不应有横向滚动 / 截断 / 重叠;给出 3 屏关键布局的 reflow 示意)
+* [ ] **A2**:a11y 插件选型决策写入 `docs/架构纲要.md` §12 + 新建 `docs/adr/ADR-008-a11y插件选型.md`(候选:UAP / 自研 / Unity Accessibility Plugin;评估维度:TalkBack/VoiceOver 双平台支持 / Focus order / Screen reader 标签 / 维护活跃度)
+* [ ] **A3**:`FocusManager` 设计补到 `docs/架构纲要.md` §12(键盘 Tab 序、手柄 D-pad 跳转、Modal 内焦点陷阱、回到上次焦点点的契约)
+* [ ] **A4**:Hint 气泡可手动关闭规则补到 `docs/UI规格.md` 游戏屏 + `design/prototypes/Demo.html` 同步(点击气泡空白处 / 5 秒自动消失二选一,目前 Demo 是定时消失,加上手动关闭按钮)
+* [ ] **A5**:Dark 主题 5 处色值 lock-down 补到 `docs/UI规格.md` §1.2 + `docs/设计Token索引.md` §4.1(`bg.elevated.dark` / `text.secondary.dark` / `border.subtle.dark` / `shadow.dark.*` / `accent.disabled.dark`,目前都缺值)
+
+### B. 关卡设计 — 30 关 MVP 蓝图(~1-2 天,✅)
+
+> 阶段 1 MVP 至少要 30 关,Unity 实装前先把蓝图 + schema 定下来,实装时只需"按表填数据"。
+
+* [ ] **B1**:30 关布局蓝图表新建 `docs/关卡设计_MVP30关.md`(每关含:编号、名称、形状词、牌数、层数、难度档、解路径长度估算、SweetSpotScore 预期、AI 自适应权重档)
+* [ ] **B2**:关卡 ScriptableObject schema 补到 `docs/架构纲要.md` §4.4(字段:LevelId / DisplayNameKey / Layout / TileSet / TargetMoves / TimeLimitSec / DifficultyTier / RewardTokens / IsRecommended)
+* [ ] **B3**:关卡 JSON 草稿格式样板新建 `design/levels/level_template.json` + 至少 3 关示例(`L0001.json` / `L0010.json` / `L0030.json`),验证 schema 可承载所有 14 关 Demo 已有关卡
+* [ ] **B4**:求解器规则补到 `docs/架构纲要.md` §4.4(简单回溯 / 完整 DFS 二选一,见 §5 P1;deadlock 检测策略;Hint 候选打分公式)
+
+### C. AI 玩法算法深化(~半天-1 天,✅)
+
+> Demo 里的 3 个 AI 玩法是 hardcode 简化版,实装时需要把权重 / 模板 / 推理理由文本完整化。
+
+* [ ] **C1**:SweetSpotScore 完整权重表补到 `docs/架构纲要.md` §7.2(因子:连续失败次数 / 平均通关时长 / Hint 使用率 / 最近 7 日活跃度 / 最近关卡难度,各因子权重 0-1,加权方式 linear / softmax 决策)
+* [ ] **C2**:每日鼓励 8 模板族完整文案库——EN/ZH 各 ≥30 条新增到 `docs/本地化文案表.md` §11 鼓励文案 + 新建 `docs/AI玩法_鼓励文案库.md`(8 族:连续登录 / 难关通过 / 慢节奏 / 复出 / 周末 / 早间 / 晚间 / 通用;每条 ≤80 字符)
+* [ ] **C3**:Hint 推理理由生成规则补到 `docs/架构纲要.md` §7.4(模板格式 + 触发条件 + 用户面文案占位符表,例:"Look for matching {tile_type} tiles in the {position} area")
+
+### D. 视觉资产生成(~半天,✅ — 仅需图像 AI 工具)
+
+> 用《视觉设计生成指南》在 Midjourney / DALL-E 3 / SD XL 中跑提示词,与文档工作完全独立。
+
+* [ ] **D1**:App 启动屏背景 ×1(1080×1920 + 1290×2796 两种比例;参考视觉指南 §4.1)
+* [ ] **D2**:Default 主题棋盘背景 ×1(2048×2048 平铺无缝;参考视觉指南 §4.3)
+* [ ] **D3**:空状态插画 ×4(空 Mind Stats / 空 Weekly Garden / 无网络 / 无收藏关卡;参考视觉指南 §4.7 + 异常状态UI规格 E01/E05/E06)
+* [ ] **D4**:Weekly Garden 卡片背景 ×1(1080×1920 可分享图卡;参考视觉指南 §4.6)
+* [ ] **D5**:Onboarding Welcome 屏背景 ×1(参考视觉指南 §4.2 + Onboarding设计 §3)
+* [ ] **D6**:全部落地到 `design/visuals/` 目录,文件名按 `{用途}_{尺寸}_v{版本}.png` 规范,保留 prompt 在同名 `.prompt.md`
+
+### E. Firebase 埋点全清单(~2-3 小时,✅)
+
+> 埋点契约越早冻结,Unity 实装时埋点代码不会反复改;同时 KPI 仪表盘可以在 Firebase Console 直接配。
+
+* [ ] **E1**:事件全清单新建 `docs/埋点事件清单.md`(整合散落在 异常状态UI规格 / Onboarding设计 / 架构纲要 §8 中的所有事件;字段:事件名 / 触发时机 / 参数表 / 参数类型 / 取值范围 / 上报频率上限)
+* [ ] **E2**:KPI 清单同文档(D1 留存 / D7 留存 / 平均会话时长 / 平均通关数 / Hint 使用率 / 广告展示填充率 / 崩溃率 / 各 AI 玩法触发率)
+
+### F. Play Store 上架素材(~半天-1 天,✅)
+
+> Closed Testing 上传**前必须**齐备,且与代码完全无关——账号审核期就可以做完。
+
+* [ ] **F1**:ASO 关键词调研新建 `docs/上架素材_ASO.md`(EN/ZH 各 ≥30 个候选,标记搜索热度 + 竞争度,选定 5 主词 + 25 长尾)
+* [ ] **F2**:短描述(EN ≤80 字符,ZH ≤30 字)+ 长描述(EN ≤4000 字符,ZH ≤2000 字)写入同文档(严守医学声明红线)
+* [ ] **F3**:截图脚本 ×6 屏(同文档,标注每张展示哪个屏 + 文案叠加位置 + 背景色)
+* [ ] **F4**:隐私政策新建 `docs/legal/隐私政策.md`(EN + ZH;覆盖 Firebase Analytics / AdMob / GPGS 三方 SDK 数据采集)
+* [ ] **F5**:使用条款新建 `docs/legal/使用条款.md`(EN + ZH;含禁止行为 / 责任声明 / 适用法律)
+* [ ] **F6**:Feature Graphic prompt(1024×500,参考视觉指南)写入 `docs/上架素材_ASO.md`,跑图后落到 `design/visuals/store/`
+
+### G. 测试设计(~半天,✅)
+
+> 阶段 2 Closed Testing 启动前必须有,提前写好亲友/灰度用户照单跑即可。
+
+* [ ] **G1**:测试矩阵新建 `docs/测试矩阵.md`(设备维度:Android 8/10/13 ×ROM 主流 5 种 ×屏宽 3 档 ×系统语言 EN/ZH 各 2;场景维度:Onboarding / 主流程 / 设置 / 异常 12 项 / Reduced Motion / 字号放大;每格至少 1 用例)
+* [ ] **G2**:亲友测试招募脚本同文档(背景说明 / 测试任务清单 / 反馈表 / 致谢礼)
+* [ ] **G3**:Closed Testing 自检清单同文档(上传前 30 项硬性检查:版本号 / 包名 / 签名 / 权限清单 / 截图齐全 / 隐私政策可访问 / 政策合规)
+
+### 工作量与并行度速查
+
+| 组 | 工作量 | 依赖 Unity? | 推荐谁做 | 紧急度 |
+| :--- | :--- | :--- | :--- | :--- |
+| A | ~3h | ❌ | 文档型 AI | 高(收尾 UI 批次) |
+| B | 1-2d | ❌ | 文档+游戏设计 AI | 高(阶段 1 必需) |
+| C | 0.5-1d | ❌ | 文档+算法 AI | 中(阶段 1 实装前) |
+| D | 0.5d | ❌(需图像 AI) | Midjourney/DALL-E 3 | 中(账号审核期做) |
+| E | 2-3h | ❌ | 文档型 AI | 高(冻结早,改得少) |
+| F | 0.5-1d | ❌ | 文档+文案 AI | 中(阶段 2 上架前) |
+| G | 0.5d | ❌ | 文档型 AI | 中(阶段 2 测试前) |
+
+**总工作量估计:3-5 个工作日**,可与 Google Play 账号审核 1-2 周并行完成,等 Unity 装机 + 账号下来时,所有"等待型 P0"已经清空。
 
 ---
 

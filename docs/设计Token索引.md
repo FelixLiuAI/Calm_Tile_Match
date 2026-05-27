@@ -1,6 +1,6 @@
 # Calm Tile Match · 设计 Token 索引
 
-**版本**:v1.3(2026-05-27 A3 完成 — 待定追踪 #8 闭环,FocusManager 已被架构纲要 §12.6 锁定,outline.focus.* token 正式有消费者)
+**版本**:v1.4(2026-05-27 B 任务 — §4.3 间距 token 段新增"棋盘专用 space"子表 6 项(`space.board.*`)+ §4.8 不透明度段新增"Tile 被遮挡专用 opacity"子表 5 项(`opacity.tile.*` Light/Dark 双值);源 UI规格 §3.4 / §2.7.1)
 **编写日期**:2026-05-27
 **适用阶段**:阶段 1 起永久维护
 **关联文档**:《UI规格》§1(色彩/字号/间距/圆角原始定义)、《动效规格》§3(动效 token 原始定义)
@@ -271,6 +271,17 @@ RectTransform.anchoredPosition = new Vector2(Tokens.Space._3, 0);  // ✓
 | `space.5` | 32dp | 大段间隔 | UI规格 §1.4 |
 | `space.6` | 48dp | 屏幕级分区 | UI规格 §1.4 |
 
+**棋盘专用 space**(B 任务 2026-05-27 新增,源 UI规格 §3.4 棋盘 Safe Area 段):
+
+| Token 名 | 值 | 用途 |
+|:--|:--|:--|
+| `space.board.safe.top` | 16dp + `safe-area-inset-top` | 棋盘容器顶部内边距(让位刘海 / 状态栏)|
+| `space.board.safe.bottom` | 24dp + `safe-area-inset-bottom` | 棋盘容器底部内边距(让位 home indicator,故比顶部大)|
+| `space.board.safe.x` | 16dp + `safe-area-inset-left/right`(竖屏)/ 48dp(横屏)| 棋盘容器左右内边距 |
+| `space.board.tile-gutter` | 12dp | **最外圈 Tile 到容器圆角内边的最小距离**(Demo v0.1 此值为 0,本 token 是修补依据)|
+| `space.board.topbar-height` | 56dp(字号 ×2 时弹性增至 80dp)| 顶部栏(关卡名 + ⏸)固定高度 |
+| `space.board.bottombar-height` | 96dp(字号 ×2 时弹性增至 120dp)| 底部辅助按钮区(Hint / Undo / Shuffle)固定高度 |
+
 ### 4.4 圆角 Token(`radius.*`)
 
 | Token 名 | 值 | 用途 | 源文档 |
@@ -328,6 +339,18 @@ RectTransform.anchoredPosition = new Vector2(Tokens.Space._3, 0);  // ✓
 | `scale.breath-max` | 1.03 | 呼吸上限 |
 | `opacity.idle-pulse-min` | 0.55 | 脉动最暗 |
 | `opacity.disabled` | 0.40 | 不可用元素 |
+
+**Tile 被遮挡专用 opacity**(B 任务 2026-05-27 新增,源 UI规格 §2.7.1):
+
+| Token 名 | Light | Dark | 用途 |
+|:--|:--|:--|:--|
+| `opacity.tile.free` | 1.00 | 1.00 | 可点击牌(参考值,实际不应用 alpha)|
+| `opacity.tile.blocked-partial.light` | 0.55 | — | Light 模式,部分被压牌(两侧有 Tile 但顶上无)|
+| `opacity.tile.blocked-partial.dark` | — | 0.65 | Dark 模式同上(因 Dark 背景深需抬高)|
+| `opacity.tile.blocked-covered.light` | 0.35 | — | Light 模式,完全被压牌(上方有 Tile 覆盖 ≥50%)|
+| `opacity.tile.blocked-covered.dark` | — | 0.50 | Dark 模式同上 |
+
+**为什么 Dark 值更高**:Dark 主题背景本身已深,Tile 用浅色 `bg.card`;若 Dark 沿用 Light 的 0.35,Tile 几乎融入背景不可见。Dark 整体抬高 0.10-0.15,保留"被压"语义弱化的同时维持可读。
 
 ### 4.9 阴影 Token(`shadow.*`)
 
@@ -424,6 +447,7 @@ WCAG 2.1 SC 2.4.7 Focus Visible 强制要求,且 Unity UGUI 默认 ColorTint 不
 
 | 版本 | 日期 | 变更 |
 |:--|:--|:--|
+| v1.4 | 2026-05-27 | **B 任务 棋盘 safe-area + 被压牌灰度规范**:§4.3 间距 token 段新增"棋盘专用 space"子表 6 项(safe.top/bottom/x + tile-gutter + topbar/bottombar height);§4.8 不透明度段新增"Tile 被遮挡专用"子表 5 项(free / blocked-partial.{light,dark} / blocked-covered.{light,dark}),Dark 整体抬高 0.10-0.15 解决 Demo 实测 Dark 主题下被压牌融入背景不可读问题 |
 | v1.3 | 2026-05-27 | **A3 FocusManager 联动闭环**:§4.11 描边 token 段补"待定 #8 已闭环"标记;§六待定追踪 #8 划掉并标记完成,剩余待定从 5 项缩到 4 项(#2 tile / #3 字号 / #5 layer / #6 主题包,均不阻塞 §5.5 进度);本次仅状态联动,无 token 值改动 |
 | v1.2 | 2026-05-27 | **A5 Dark 主题 lock-down**:§4.1 表去除所有 ⚠️ 估算值标记,5 处 dark 色值正式锁定(`text.disabled.dark` #5A6259 / `accent.secondary.dark` #C9A87E / `error.dark` #D89376 / `border.subtle.dark` #3A4439 改名自 divider / `shadow.dark.*` 三级);**新增 `color.bg.elevated`**(Light #FFFFFF / Dark #353F33,解决 Dark 模式阴影失效问题);§4.9 阴影正式化补充"Dark 补偿规则";§六待定追踪 #1/#4/#7 闭环(剩 #2/#3/#5/#6/#8) |
 | v1.1 | 2026-05-27 | 应用 WCAG 自检反馈:**§4.1.1 新增文字-背景搭配规则表**(锁定"白色禁用于 accent 面"两条铁律);§4.2 新增 `font.line-height.*` 三档;**§4.11 新增描边 / 焦点 token**(`outline.focus.*` / `outline.selected.*`);§六待定追踪扩到 8 项 |

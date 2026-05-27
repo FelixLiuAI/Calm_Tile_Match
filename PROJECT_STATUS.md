@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v19:A3 完成 — FocusManager 完整锁定;架构纲要 §12.6 新增 ~200 行;FocusGroup/FocusTrap/RememberFocus 三件套契约 + 8 屏 Tab 顺序 + F01-F10 测试矩阵;Token 索引 #8 闭环,待定追踪 5 → 4 项;A 组进度 4/5,仅余 A2 ADR-008)
+**最后更新**：2026-05-27（v20:B 任务完成 — 棋盘 safe-area + 被压牌灰度规范;Demo 自检发现牌面边角被遮挡 + Dark 主题下被压牌不可读,UI规格 §3.4 新增"棋盘 Safe Area 与布局约束"段 + §2.7.1 多档被遮挡规范 + Light/Dark 双主题 opacity 数值;Token 索引新增 6 个 `space.board.*` + 5 个 `opacity.tile.*`;Demo.html 同步修补 inner gutter 8 → 12dp + 容器 safe-area-inset)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,17 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v20 更新)
+* ✅ **B 任务完成 — 棋盘 safe-area + 被压牌灰度规范**(UI规格 v1.2 → v1.3 + 设计Token索引 v1.3 → v1.4 + Demo.html):
+  - **触发**:用户实测 Demo L0014 Bamboo Forest 截图发现两个真问题——(1) 棋盘容器圆角直接贴住最外圈 Tile,右上角"東/筒"对、左下角"一萬/筒"对边角遮挡;(2) Dark 主题下被压牌单一 opacity 0.5 几乎不可读
+  - **UI规格 §3.4 新增"棋盘 Safe Area 与布局约束"段**:固定 8 项数值(顶 16+safe / 底 24+safe / 左右 16+safe / tile-gutter ≥12dp / topbar 56dp / bottombar 96dp / 棋盘最大宽高公式 ×2);Reflow 联动规则(字号 ×2 时 topbar 80dp / bottombar 120dp / 棋盘自适应缩 / Tile 短边 ≥36dp 否则 LayoutType 降级 / 禁止横向滚动);横屏适配(左右 48dp,不推沉浸,保留状态栏);Z-Layer 约定(背景/棋盘/Tile 效果/Hint 气泡 4 档,引用 `layer.*` token)
+  - **UI规格 §2.7 Tile 加 §2.7.1 多档被遮挡规范**:把原单行"透明度 50%"扩成 3 档(free / blocked-partial / blocked-covered)+ Light/Dark 双主题 opacity 数值表(Light 1.00/0.55/0.35 / Dark 1.00/0.65/0.50)+ Unity TileView 实装契约伪代码 + 3 项禁止(filter grayscale / Dark < 0.50 / Reduced Motion 渐变)
+  - **设计Token索引 §4.3 间距 token 段**新增"棋盘专用 space"6 项:`space.board.safe.top/bottom/x` / `space.board.tile-gutter` / `space.board.topbar-height` / `space.board.bottombar-height`
+  - **设计Token索引 §4.8 不透明度段**新增"Tile 被遮挡专用 opacity"5 项:`opacity.tile.free` / `opacity.tile.blocked-{partial,covered}.{light,dark}`,加"Dark 抬高 0.10-0.15"理由说明
+  - **Demo.html 同步修补**:`.board-wrap` padding 16/8 → 16/16/24/16 + `max(env(safe-area-inset-*))`;JS `layoutBoard()` inner gutter 常量 8 → 12(`GUTTER` = `space.board.tile-gutter`);`.tile.blocked` 单档 0.35 → 双档 partial 0.55 / covered 0.35 + Dark 模式各加 0.10-0.15
+* 📝 **§5.5 加 B 任务条目**(原 A 组 P2 收尾,此为 Demo 实战自检发现的额外 P2 — 非原计划内,但同等紧迫);整体进度仍 4/5 A 组(A2 待),外加 B 任务完成
+* 🎯 **意义**:Demo 自检在零成本下捕获两条真规格漏洞,**比照本压测出问题更早**;Unity 实装时 GameScene 棋盘容器、TileView 组件可直接照规格写,无需再问;实测验证了"做 demo 再写规格"比"先写规格再做 demo"暴露问题更早
 
 ### 2026-05-27(v19 更新)
 * ✅ **A3 完成 — FocusManager 完整锁定**(架构纲要 §12.6 新增 ~200 行 / 9 个子章节,版本号 v2.2 → v2.3):

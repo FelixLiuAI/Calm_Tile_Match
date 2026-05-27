@@ -1,6 +1,6 @@
 # Calm Tile Match · UI 规格文档
 
-**版本**：v1.2(2026-05-27 A5 — §1.2 Dark 主题色板完整锁定:5 处 ⚠️ 值落地 + 新增 bg.elevated + 阴影 3 级正式收录 + 1.2.1 色阶层级图 + 1.2.2 状态色映射表)
+**版本**：v1.3(2026-05-27 B — §3.4 棋盘 Safe Area + 横屏适配 + Z-Layer 段新增;§2.7 Tile 加 §2.7.1 多档被遮挡规范 + Light/Dark 双主题 opacity 数值 + Unity 实装契约)
 **编写日期**：2026-05-26
 **适用阶段**：阶段 1 MVP（8 屏覆盖）
 **关联文档**：《架构纲要》第十二章（可访问性）、第十三章（本地化）
@@ -433,8 +433,54 @@ bg.primary     bg.surface   bg.card       bg.elevated
 | 阴影 | `0 1dp 3dp --shadow`（可点击）/ 无（被遮挡） |
 | 图案 | 居中渲染，占 60% 高度 |
 | 选中态 | 边框 2dp `--accent-primary` + 上浮 4dp + 阴影加强 |
-| 被遮挡态 | 透明度 50% |
-| 触控区 | 比视觉区域大 4dp 各方向 |
+| **被遮挡态** | 见 §2.7.1 多档遮挡规范(B 任务 2026-05-27 lock-down) |
+| 触控区 | 比视觉区域大 4dp 各方向(被遮挡态 → 触控完全 ignore,不消化 tap 事件) |
+
+#### 2.7.1 Tile 被遮挡态多档规范
+
+> 触发原因:实测 Demo L0014 Bamboo Forest 多层布局在 Dark 主题下,被压牌单一 opacity 0.5 几乎不可读;牌的状态实际分 3 档不是 2 档(可点击 / 不可点击但部分可见 / 完全被压几乎不可见),需分别给值。
+
+| 状态 | 触发条件 | 视觉处理 | 触控 |
+| :--- | :--- | :--- | :--- |
+| **free**(可点击) | 上方无 Tile + 左或右至少一侧无 Tile(标准麻将规则) | 完全不透明 / 满色 / `shadow.sm` | 正常 |
+| **blocked-partial**(部分被压) | 上方无 Tile + 左右**两侧都有** Tile;**或** 上方有 Tile 但本 Tile 至少 50% 可见 | 不透明度按下表 / 字符同步降色 / 阴影消去 | 完全禁用(`pointer-events: none` / Unity `Selectable.interactable = false`) |
+| **blocked-covered**(完全被压) | 上方有 Tile 覆盖本 Tile ≥ 50% 面积 | 不透明度按下表(更低) / 阴影消去 / 字符灰度 +1 档 | 同上 |
+
+**不透明度数值**(两主题分别给值):
+
+| 状态 | Light 模式 | Dark 模式 | Token |
+| :--- | :--- | :--- | :--- |
+| free | 1.00 | 1.00 | — |
+| blocked-partial | 0.55 | 0.65 | `opacity.tile.blocked-partial.{light,dark}` |
+| blocked-covered | 0.35 | 0.50 | `opacity.tile.blocked-covered.{light,dark}` |
+
+**为什么 Dark 模式要更高**:Dark 背景本身就深,Tile 用 `bg.card` 浅色;若 opacity 与 Light 同值,Tile 几乎融入背景几乎不可见(实测 0.35 在 #2E3A2C 上几乎黑)。Dark 模式将值整体抬高 0.10-0.15 仍能保持"被压"的语义弱化,但保留可读。
+
+**禁止**:
+* ❌ 用 `filter: grayscale()` 去色——Unity ShaderGraph 不支持后处理 per-Tile,**改用静态资产二级色板**:每个牌面提供 free / blocked 两套预渲染贴图(资产体积 +30%,但渲染零开销)
+* ❌ Dark 模式下用 < 0.50 的 opacity——会失去可读性
+* ❌ 在 Reduced Motion 模式下用 opacity 渐变切换 free ↔ blocked——必须瞬切(`dur.instant`)
+
+**Unity 实装契约**:
+```csharp
+// 伪代码 — TileView.cs
+public void SetBlockedState(BlockedState state) {
+    var theme = ThemeManager.CurrentMode; // Light or Dark
+    var alpha = state switch {
+        BlockedState.Free            => 1.00f,
+        BlockedState.BlockedPartial  => theme == Light ? 0.55f : 0.65f,
+        BlockedState.BlockedCovered  => theme == Light ? 0.35f : 0.50f,
+        _ => 1.00f
+    };
+    canvasGroup.alpha = alpha;
+    canvasGroup.blocksRaycasts = (state == BlockedState.Free);
+    canvasGroup.interactable   = (state == BlockedState.Free);
+
+    // 主题切换时由 ThemeManager 重新触发,见 设计Token索引 §五
+}
+```
+
+
 
 ### 2.8 Toggle（开关）
 
@@ -679,6 +725,38 @@ bg.primary     bg.surface   bg.card       bg.elevated
 | 提示按钮 | IconButton + Badge | 💡 + 剩余次数 | 用完置灰；点击使用 |
 | 撤销按钮 | IconButton + Badge | ↶ + 剩余次数 | 同上 |
 | 重排按钮 | IconButton + Badge | ⇄ + 剩余次数 | 同上 |
+
+**棋盘 Safe Area 与布局约束**（B 任务 2026-05-27 lock-down）：
+
+> 触发原因:Demo v0.1 初版棋盘容器圆角直接贴住最外圈 Tile,右上角的"東/筒"对、左下角的"一萬/筒"对都有视觉边缘截断;同时未考虑手机刘海与 home indicator 让位。本节作为 Unity 实装契约,**Game 场景棋盘容器必须满足下表所有数值**。
+
+| 维度 | 值 | Token | 说明 |
+| :--- | :--- | :--- | :--- |
+| 棋盘容器顶部内边距 | 16dp + `safe-area-inset-top` | `space.board.safe.top` | 让位刘海 / 状态栏 |
+| 棋盘容器底部内边距 | 24dp + `safe-area-inset-bottom` | `space.board.safe.bottom` | 比顶部大,让位 home indicator |
+| 棋盘容器左/右内边距 | 16dp + `safe-area-inset-left/right` | `space.board.safe.x` | 横屏时此值仍生效 |
+| **最外圈 Tile 到容器圆角的距离** | **≥ 12dp** | `space.board.tile-gutter` | 最关键的一条:Demo v0.1 此值为 0,导致截图中边角遮挡 |
+| 顶部栏(关卡名 + ⏸)固定高度 | 56dp | — | 不计 safe-area |
+| 底部辅助按钮区固定高度 | 96dp | — | Hint / Undo / Shuffle 三按钮(64dp 高 + 16dp 上下 padding) |
+| **棋盘最大可用高度** | `100vh - 56dp - 96dp - safe-area-top - safe-area-bottom - 32dp` | — | 32dp = 上下各 16dp + 24dp 中减去重复 |
+| 棋盘最大可用宽度 | `100vw - 32dp - safe-area-left - safe-area-right` | — | 留 32dp 左右合计 |
+
+**Reflow 联动**(字号 ×2 时,见 §1.3.1):
+* 顶部栏可弹性增至 80dp(关卡名换行),棋盘高度自适应缩减
+* 底部辅助按钮区可弹性增至 120dp(按钮文案"Hint/Undo/Shuffle"换行),棋盘高度再缩减
+* **若棋盘高度 < 屏宽 × 0.6,触发"棋盘整体等比缩放"机制**——所有 Tile 尺寸按比例缩到当前可容空间,但不允许 Tile 短边 < 36dp;若不足则**强制简化布局**(LayoutType 降级,见 关卡设计 schema)
+* 任何时候**禁止**棋盘横向滚动(WCAG 1.4.10 Reflow)
+
+**横屏适配**:
+* 棋盘容器仍居中,左右各让出 48dp(比竖屏的 16dp 多)
+* 顶部 + 底部辅助按钮区高度不变(竖屏 56 + 96 = 152dp;横屏短边 ≥ 360dp 时,可用棋盘高度仍 ≥ 208dp,够用)
+* 横屏不推 fullscreen 沉浸——保留 Android 系统状态栏(老年用户需看时间)
+
+**Z-Layer 约定**(详见 设计Token索引 §4.10 `layer.*`):
+* 棋盘背景:`layer.background` (0)
+* Tile 本体:`layer.board` (10)+ z-index 偏移 = `layer.board + tile.z-depth × 2`(同层不同 Tile 通过 z-depth 区分,每层 +2 避开焦点环 z=1)
+* Tile 选中描边 / Hint 脉动光:`layer.tile-effects` (20)
+* Hint 气泡:`layer.toast` (60,见 §3.4.1)
 
 **棋盘交互**：
 * 点击 Tile：选中态（边框 + 上浮）

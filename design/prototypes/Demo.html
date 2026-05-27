@@ -307,12 +307,21 @@
   .game-meta { font-size: calc(16px * var(--font-scale)); font-weight: 600; color: var(--text-primary); }
   .game-meta .diff { color: var(--text-secondary); font-weight: 400; font-size: 13px; margin-left: 4px; }
   .game-timer { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  /* B 任务 2026-05-27: 棋盘 safe-area lock-down
+     - 容器左右 padding 16px(原 8px),顶 16px,底 24px(原 16px,让位 home indicator)
+     - .board 自身加 12px inner padding(token: space.board.tile-gutter)
+     - 让 safe-area-inset-* 在 iOS/Android 实机生效
+  */
   .board-wrap {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px 8px;
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
     overflow: hidden;
     position: relative;
   }
@@ -322,6 +331,7 @@
     border-radius: 16px;
     box-shadow: inset 0 1px 2px var(--shadow);
     transition: transform 0.2s;
+    /* B 任务: inner tile-gutter 由 JS 控制(原 8px → 12px / token space.board.tile-gutter),见 layoutBoard() */
   }
   .tile {
     position: absolute;
@@ -352,7 +362,17 @@
     0%, 100% { transform: scale(1); box-shadow: 0 1px 3px var(--shadow); }
     50% { transform: scale(1.06); box-shadow: 0 6px 16px rgba(122, 158, 126, 0.5); }
   }
-  .tile.blocked { opacity: 0.35; cursor: default; }
+  /* B 任务 2026-05-27: 被压牌分档 + Dark 主题抬高,见 UI规格 §2.7.1
+     - free: 1.00 / 1.00
+     - blocked-partial: 0.55 / 0.65(部分被压,Demo 现状统一归此档)
+     - blocked-covered: 0.35 / 0.50(完全被压,本 Demo 暂无多层 z 堆叠,留 token 未消费)
+  */
+  .tile.blocked,
+  .tile.blocked-partial { opacity: 0.55; cursor: default; }
+  .tile.blocked-covered { opacity: 0.35; cursor: default; }
+  body.dark .tile.blocked,
+  body.dark .tile.blocked-partial { opacity: 0.65; }
+  body.dark .tile.blocked-covered { opacity: 0.50; }
   .tile.removing { animation: tileRemove 0.4s ease-in forwards; pointer-events: none; }
   @keyframes tileRemove {
     0% { transform: scale(1); opacity: 1; }
@@ -1648,16 +1668,19 @@ const Game = {
     // Formula: boardW = width * tw + (width - 1) * gap + 16 (padding); must fit in maxW.
     // So: tw <= (maxW - 16 - (width - 1) * gap) / width
     const boardWrap = board.parentElement;
+    // B 任务 2026-05-27: inner gutter 8px → 12px(token space.board.tile-gutter)
+    // 容器各方向 padding 12px,total +24px;原 +16px 改 +24px
+    const GUTTER = 12;
     const maxW = Math.min(370, boardWrap.clientWidth - 24);
     const maxH = boardWrap.clientHeight - 32;
     const gap = 2;
-    const maxTwByWidth = Math.floor((maxW - 16 - (width - 1) * gap) / width);
-    const maxTwByHeight = Math.floor((maxH - 16 - (height - 1) * gap) / height / 1.33);
+    const maxTwByWidth = Math.floor((maxW - GUTTER * 2 - (width - 1) * gap) / width);
+    const maxTwByHeight = Math.floor((maxH - GUTTER * 2 - (height - 1) * gap) / height / 1.33);
     let tw = Math.min(maxTwByWidth, maxTwByHeight);
     tw = Math.max(18, Math.min(46, tw));
     const th = Math.floor(tw * 1.3);
-    const boardW = width * tw + (width - 1) * gap + 16;
-    const boardH = height * th + (height - 1) * gap + 16;
+    const boardW = width * tw + (width - 1) * gap + GUTTER * 2;
+    const boardH = height * th + (height - 1) * gap + GUTTER * 2;
 
     board.style.width = boardW + 'px';
     board.style.height = boardH + 'px';
@@ -1677,8 +1700,8 @@ const Game = {
       else el.classList.add('free');
       if (this.selected && this.selected.id === t.id) el.classList.add('selected');
       if (this.hintedTiles.includes(t.id)) el.classList.add('hinted');
-      el.style.left = (8 + (t.x - minX) * (tw + gap)) + 'px';
-      el.style.top = (8 + (t.y - minY) * (th + gap)) + 'px';
+      el.style.left = (GUTTER + (t.x - minX) * (tw + gap)) + 'px';
+      el.style.top = (GUTTER + (t.y - minY) * (th + gap)) + 'px';
       el.style.width = tw + 'px';
       el.style.height = th + 'px';
       el.textContent = t.type;

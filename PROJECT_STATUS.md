@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v18:A5 完成 — Dark 主题色板完整锁定;UI规格 §1.2 v1.2 + 设计Token索引 §4.1 v1.2;新增 bg.elevated.dark + 色阶层级图 + 状态色映射;Token 索引 ⚠️ 估算值全部清除,待定追踪 8 → 5 项)
+**最后更新**：2026-05-27（v19:A3 完成 — FocusManager 完整锁定;架构纲要 §12.6 新增 ~200 行;FocusGroup/FocusTrap/RememberFocus 三件套契约 + 8 屏 Tab 顺序 + F01-F10 测试矩阵;Token 索引 #8 闭环,待定追踪 5 → 4 项;A 组进度 4/5,仅余 A2 ADR-008)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,21 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v19 更新)
+* ✅ **A3 完成 — FocusManager 完整锁定**(架构纲要 §12.6 新增 ~200 行 / 9 个子章节,版本号 v2.2 → v2.3):
+  - **§12.6.1 G1-G5 五项设计目标**:Tab 顺序可预测 / D-pad 方向就近跳转 / Modal 焦点陷阱 / 弹窗关闭后焦点回到触发源 / 焦点环对比度 ≥3:1
+  - **§12.6.2 FocusSource 枚举**(Mouse/Touch/Keyboard/Gamepad/ScreenReader)+ **核心铁律**:Focus Ring **仅在 Keyboard/Gamepad 来源时显示**(鼠标 hover 不显示焦点环,避免视觉噪音)
+  - **§12.6.3 Tab 顺序契约**:`FocusGroup` MonoBehaviour(order/wrap/initialFocus)+ 全部 8 屏 Tab 顺序定义(主菜单 / 游戏页 / Mind Stats / 暂停 / 设置 / 胜利 / 失败 / Hint);**board 内 Tile 特殊规则**——D-pad 用几何最近点跳转,Tab 用 Z 字遍历
+  - **§12.6.4 Modal 焦点陷阱**:`FocusTrap` 类 + 5 条规则(进入 push 当前焦点入栈 / Tab wrap / Esc + B 键 + 系统 back 键统一关闭 / 默认禁止点击遮罩关闭 / 嵌套陷阱用栈管理)
+  - **§12.6.5 焦点恢复**:`RememberFocus`(场景内组件级) / `RestoreOrInitial`(场景切换级)+ 清理策略(被销毁的 Selectable 自动从栈剔除)
+  - **§12.6.6 Focus Ring 视觉契约**:**引用 Token Index §4.11 `outline.focus.*`**(琥珀色 not 翡翠绿,避开"牌选中"色冲突)+ 80ms ease-out 淡入 + 双主题 ≥3:1 对比度
+  - **§12.6.7 Unity 实现骨架**:`FocusManager` 单例(命名空间 `FelixLiu.CalmTileMatch.UI`)+ `FocusRingRenderer`(Canvas 顶层 overlay,跟随当前 Selectable 的 RectTransform)+ 可选 `FocusableEx`(扩展 Selectable 加焦点事件钩子)
+  - **§12.6.8 5 条反模式**:不直接调用 `Selectable.Select()` 绕过 FocusManager / 不用 `EventSystem.firstSelectedGameObject` 写死初始焦点 / 不让 Mouse 触发 Focus Ring / 不在 FocusTrap 内放外部跳转链接 / 不忽略输入设备切换时的 source 更新
+  - **§12.6.9 F01-F10 验证测试矩阵**:键盘 Tab 全屏导航 / D-pad 方向跳转 / Modal 陷阱 wrap / Esc 关闭 + 焦点恢复 / 嵌套 Modal / Mouse → Keyboard 切换隐藏/显示焦点环 / 屏幕阅读器 announce 顺序 / 焦点环对比度 / Reduced Motion 下淡入禁用 / 输入设备热插拔
+  - **设计Token索引 §六待定追踪 #8 闭环**;outline.focus.* token 终于有了正式消费者(此前 A5 完成后还是悬空 token)
+* 📝 **§5.5 A3 打勾**,**A 组进度 4/5**(A1/A3/A4/A5 ✅,仅余 A2 ADR-008 a11y 插件选型);Token 索引待定追踪 5 → 4 项(剩 #2 tile / #3 字号 / #5 layer / #6 主题包)
+* 🎯 **意义**:阶段 1 启动时 Unity UI 工程师拿 §12.6 即可实装 FocusManager,无需再设计;键盘/手柄无障碍体系闭环;为阶段 1 末尾电视端 / 蓝牙键盘适配场景留好骨架
 
 ### 2026-05-27(v18 更新)
 * ✅ **A5 完成 — Dark 主题 5 处色值 lock-down**(UI规格 §1.2 v1.2 + 设计Token索引 §4.1/§4.9 v1.2):
@@ -233,7 +248,7 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 
 * [x] **A1**:字号 ×2 reflow 规则补到 `docs/UI规格.md` §1.3.1(8 条铁律 + 验收测试矩阵 + 3 屏 reflow 示意 + Unity 实现契约 + 三层字号叠加模型)— 2026-05-27 完成
 * [ ] **A2**:a11y 插件选型决策写入 `docs/架构纲要.md` §12 + 新建 `docs/adr/ADR-008-a11y插件选型.md`(候选:UAP / 自研 / Unity Accessibility Plugin;评估维度:TalkBack/VoiceOver 双平台支持 / Focus order / Screen reader 标签 / 维护活跃度)
-* [ ] **A3**:`FocusManager` 设计补到 `docs/架构纲要.md` §12(键盘 Tab 序、手柄 D-pad 跳转、Modal 内焦点陷阱、回到上次焦点点的契约)
+* [x] **A3**:`FocusManager` 设计补到 `docs/架构纲要.md` §12.6(约 200 行)— G1-G5 五项设计目标 + FocusSource 枚举("仅键盘/手柄显示焦点环"铁律)+ FocusGroup/FocusTrap/RememberFocus 三件套契约 + 全部 8 屏 Tab 顺序 + 5 条 Modal 陷阱规则 + 焦点恢复机制 + Focus Ring 视觉契约(引用 outline.focus.* 琥珀色)+ Unity 实现骨架 + 5 条反模式 + F01-F10 测试矩阵;Token 索引 #8 闭环 — 2026-05-27 完成
 * [x] **A4**:Hint 气泡可手动关闭规则补到 `docs/UI规格.md` §3.4.1 + `design/prototypes/Demo.html` 同步(× 按钮 + 整段可点 + 5s 自动三方式;ARIA + 键盘 + 状态机 + Unity 实装契约;本地化文案 +2 条 a11y key)— 2026-05-27 完成
 * [x] **A5**:Dark 主题 5 处色值 lock-down 完成 — UI规格 §1.2 v1.2 + 设计Token索引 §4.1 v1.2(全部 ⚠️ 估算值清除;锁定 text.disabled / accent.secondary / error / border.subtle(原 divider 改名)/ shadow.* 3 级;新增 bg.elevated.dark;加 §1.2.1 色阶层级图 + §1.2.2 状态色映射表;无需独立 accent.disabled.dark token)— 2026-05-27 完成
 

@@ -1,6 +1,6 @@
 # Calm Tile Match · 设计 Token 索引
 
-**版本**:v1.2(2026-05-27 A5 lock-down — Dark 主题 5 处色值正式定值 + 新增 bg.elevated.dark / border.subtle 改名 / 阴影 3 级正式收录 + 待定追踪 #1/#4/#7 闭环)
+**版本**:v1.3(2026-05-27 A3 完成 — 待定追踪 #8 闭环,FocusManager 已被架构纲要 §12.6 锁定,outline.focus.* token 正式有消费者)
 **编写日期**:2026-05-27
 **适用阶段**:阶段 1 起永久维护
 **关联文档**:《UI规格》§1(色彩/字号/间距/圆角原始定义)、《动效规格》§3(动效 token 原始定义)
@@ -374,7 +374,7 @@ WCAG 2.1 SC 2.4.7 Focus Visible 强制要求,且 Unity UGUI 默认 ColorTint 不
 
 **为什么 focus 用 amber 而不是 jade**:jade 已用于"牌选中",amber 用于"键盘焦点",颜色冲突避免,且 amber 在两套主题下对所有 bg 对比度均 ≥3:1。
 
-**待定 #8**:架构纲要 §12 需定义 `FocusManager` 与 Selectable 自定义 outline 的接入。
+~~**待定 #8**:架构纲要 §12 需定义 `FocusManager` 与 Selectable 自定义 outline 的接入。~~ ✅ **2026-05-27 A3 完成**(架构纲要 §12.6 已锁定 FocusManager 完整契约)
 
 ---
 
@@ -402,9 +402,9 @@ WCAG 2.1 SC 2.4.7 Focus Visible 强制要求,且 Unity UGUI 默认 ColorTint 不
 | 5 | Layer Z-Order 在架构纲要 §9 Render 章节落实 | 架构纲要 §9 | 阶段 1 启动前 |
 | 6 | 局部色调子系统(关卡难度色阶 / 主题包扩展色板) | 阶段 2 主题包功能时 | 阶段 2 启动时 |
 | ~~7~~ | ~~`font.line-height.*` 三档在 UI规格 §1.3 正式收录~~ | ~~UI规格 §1.3~~ | ✅ **2026-05-27 A1 完成**(UI规格 §1.3.1 reflow 规则关联收录)|
-| 8 | `FocusManager` + Selectable 自定义 outline 在架构纲要 §12 落实 | 架构纲要 §12 | 阶段 1 启动前(A3 任务) |
+| ~~8~~ | ~~`FocusManager` + Selectable 自定义 outline 在架构纲要 §12 落实~~ | ~~架构纲要 §12~~ | ✅ **2026-05-27 A3 完成**(架构纲要 §12.6 FocusManager 完整契约,含 FocusGroup/FocusTrap/RememberFocus 三件套 + 8 屏 Tab 顺序 + F01-F10 测试矩阵)|
 
-**剩余待定**:#2 / #3 / #5 / #6 / #8 共 5 项。A 组完成 A5 后,Token 索引层的 4 项已闭环(1/4/7 done),剩 1 项(#5 layer)是架构纲要域,留 §5.5 后续整治。
+**剩余待定**:#2 / #3 / #5 / #6 共 4 项。A 组完成 A3 后,Token 索引层已 5 项闭环(1/4/7/8 done + outline.focus.* 已被消费),剩 #5(layer Z-Order)是架构纲要域,#2/#3/#6 留阶段 1 关卡/字号/主题包真正动工时再定。
 
 ---
 
@@ -424,6 +424,7 @@ WCAG 2.1 SC 2.4.7 Focus Visible 强制要求,且 Unity UGUI 默认 ColorTint 不
 
 | 版本 | 日期 | 变更 |
 |:--|:--|:--|
+| v1.3 | 2026-05-27 | **A3 FocusManager 联动闭环**:§4.11 描边 token 段补"待定 #8 已闭环"标记;§六待定追踪 #8 划掉并标记完成,剩余待定从 5 项缩到 4 项(#2 tile / #3 字号 / #5 layer / #6 主题包,均不阻塞 §5.5 进度);本次仅状态联动,无 token 值改动 |
 | v1.2 | 2026-05-27 | **A5 Dark 主题 lock-down**:§4.1 表去除所有 ⚠️ 估算值标记,5 处 dark 色值正式锁定(`text.disabled.dark` #5A6259 / `accent.secondary.dark` #C9A87E / `error.dark` #D89376 / `border.subtle.dark` #3A4439 改名自 divider / `shadow.dark.*` 三级);**新增 `color.bg.elevated`**(Light #FFFFFF / Dark #353F33,解决 Dark 模式阴影失效问题);§4.9 阴影正式化补充"Dark 补偿规则";§六待定追踪 #1/#4/#7 闭环(剩 #2/#3/#5/#6/#8) |
 | v1.1 | 2026-05-27 | 应用 WCAG 自检反馈:**§4.1.1 新增文字-背景搭配规则表**(锁定"白色禁用于 accent 面"两条铁律);§4.2 新增 `font.line-height.*` 三档;**§4.11 新增描边 / 焦点 token**(`outline.focus.*` / `outline.selected.*`);§六待定追踪扩到 8 项 |
 | v1.0 | 2026-05-27 | 初版:命名规范、Unity C# 骨架、9 类 token(color/font/space/radius/touch/dur/ease/dist + shadow + layer)完整索引、Light/Dark 映射规则、6 项待定追踪 |

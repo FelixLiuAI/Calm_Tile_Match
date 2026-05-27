@@ -23,7 +23,7 @@ Unity MVP 开发)。
 然后根据我接下来的具体任务,再读对应章节:
 - 写代码 → 架构纲要 + AI协作开发指南第三章(提示词模板)
 - 改 UI → UI规格 + 架构纲要第十二章(可访问性)
-- 改 demo → Calm_Tile_Match_Demo.html
+- 改 demo → design/prototypes/Demo.html
 - 生成图标/视觉 → 视觉设计生成指南
 - 改文档体系 → 对应文档 + 更新 PROJECT_STATUS.md
 
@@ -81,7 +81,7 @@ Unity MVP 开发)。
 
 ### G. 写 / 调 demo HTML
 * PROJECT_STATUS.md +
-* Calm_Tile_Match_Demo.html(整个文件)
+* design/prototypes/Demo.html(整个文件)
 * UI规格(对应屏)
 
 ### H. 生成视觉资产(图标 / 背景 / UI 元素)

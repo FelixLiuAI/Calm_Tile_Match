@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon_v3_512.png" alt="Calm Tile Match logo" width="128" height="128" />
+<img src="design/icons/icon_v3_512.png" alt="Calm Tile Match logo" width="128" height="128" />
 
 # Calm Tile Match
 
@@ -57,7 +57,7 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 
 ## 🎮 试玩 Demo
 
-**`Calm_Tile_Match_Demo.html`** —— 浏览器可玩的完整 Web Demo,无需安装。
+**`design/prototypes/Demo.html`** —— 浏览器可玩的完整 Web Demo,无需安装。
 
 特性:
 - ✅ 14 个手工设计关卡(求解器验证 100% 可解)
@@ -68,7 +68,7 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 - ✅ 深色模式 + 三档字号
 - ⚠️ 不是 Unity,是 HTML/JS,作为产品验证 + 后续 AI 写 Unity 代码的视觉参考
 
-**怎么玩**:双击 `Calm_Tile_Match_Demo.html` → 浏览器打开 → 开玩。
+**怎么玩**:双击 `design/prototypes/Demo.html` → 浏览器打开 → 开玩。
 
 ---
 
@@ -83,18 +83,18 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 
 ### 🎯 业务规划
 
-* **[Calm_Tile_Match_项目规划_v2.md](./Calm_Tile_Match_项目规划_v2.md)** —— 阶段切分 / 目标用户 / 健康感差异化 / Firebase 埋点 / 风险合规
-* **[Calm_Tile_Match_AI协作开发指南.md](./Calm_Tile_Match_AI协作开发指南.md)** —— 9 个提示词模板 + Review 清单 + AI 红线 + 实战开发顺序
+* **[docs/项目规划_v2.md](./docs/项目规划_v2.md)** —— 阶段切分 / 目标用户 / 健康感差异化 / Firebase 埋点 / 风险合规
+* **[docs/AI协作开发指南.md](./docs/AI协作开发指南.md)** —— 9 个提示词模板 + Review 清单 + AI 红线 + 实战开发顺序
 
 ### ⚙️ 技术架构
 
-* **[Calm_Tile_Match_架构纲要.md](./Calm_Tile_Match_架构纲要.md)** —— Unity 6 + C# 选型 / 目录结构 / 数据结构 / SDK 接入 / AI 玩法路线图 / 百万日活规模化
+* **[docs/架构纲要.md](./docs/架构纲要.md)** —— Unity 6 + C# 选型 / 目录结构 / 数据结构 / SDK 接入 / AI 玩法路线图 / 百万日活规模化
 
 ### 🎨 视觉与 UI
 
-* **[Calm_Tile_Match_UI规格.md](./Calm_Tile_Match_UI规格.md)** —— 设计原则 / 组件库 / 8 屏详细规格 / 本地化文案
-* **[Calm_Tile_Match_视觉设计生成指南.md](./Calm_Tile_Match_视觉设计生成指南.md)** —— **专给图像 AI 模型(Midjourney / DALL-E / SD)的提示词指南**
-* **[Calm_Tile_Match_UI原型.html](./Calm_Tile_Match_UI原型.html)** —— 可交互的 8 屏 UI 原型
+* **[docs/UI规格.md](./docs/UI规格.md)** —— 设计原则 / 组件库 / 8 屏详细规格 / 本地化文案
+* **[docs/视觉设计生成指南.md](./docs/视觉设计生成指南.md)** —— **专给图像 AI 模型(Midjourney / DALL-E / SD)的提示词指南**
+* **[design/prototypes/UI原型.html](./design/prototypes/UI原型.html)** —— 可交互的 8 屏 UI 原型
 
 ---
 
@@ -156,26 +156,34 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 ## 项目结构(当前)
 
 ```
-calm-tile-match/
+Calm_Tile_Match/
 ├── .gitignore                                 ← Unity / Rider / macOS / 密钥 忽略规则
 ├── README.md                                  ← 您正在看
 ├── PROJECT_STATUS.md                          ← 实时进度
 ├── HANDOFF.md                                 ← AI 工具切换指南
 │
-├── Calm_Tile_Match_项目规划_v2.md/.docx       ← 业务规划
-├── Calm_Tile_Match_架构纲要.md/.docx          ← 技术架构
-├── Calm_Tile_Match_AI协作开发指南.md/.docx    ← AI 协作工作流
-├── Calm_Tile_Match_UI规格.md/.docx            ← UI 设计规格
-├── Calm_Tile_Match_视觉设计生成指南.md/.docx  ← 图像 AI prompt 指南
+├── docs/                                      ← 所有规格文档(给开发者 / AI 工具读)
+│   ├── 项目规划_v2.md/.docx                   ← 业务规划
+│   ├── 架构纲要.md/.docx                      ← 技术架构
+│   ├── AI协作开发指南.md/.docx                ← AI 协作工作流
+│   ├── UI规格.md/.docx                        ← UI 设计规格
+│   ├── 视觉设计生成指南.md/.docx              ← 图像 AI prompt 指南
+│   └── adr/                                   ← (未来)架构决策日志
 │
-├── Calm_Tile_Match_UI原型.html                ← UI 静态原型
-├── Calm_Tile_Match_Demo.html                  ← 完整可玩 Web Demo
+├── design/                                    ← UX / 视觉相关(给设计师 / Midjourney 用)
+│   ├── prototypes/
+│   │   ├── UI原型.html                        ← UI 静态原型
+│   │   └── Demo.html                          ← 完整可玩 Web Demo
+│   ├── icons/
+│   │   ├── icon_concept_v3_forest_jade.svg    ← 图标矢量源文件
+│   │   ├── icon_v3_1024.png                   ← 1024×1024 主图标
+│   │   ├── icon_v3_512.png                    ← 512×512(GitHub 头像用)
+│   │   ├── icon_v3_512.jpg                    ← 同上 JPG 版
+│   │   └── icon_v3_midjourney_prompt.md       ← 图像 AI prompt
+│   ├── mockups/                               ← (未来)Figma 导出 / 屏幕设计稿
+│   └── tokens/                                ← (未来)设计 token(颜色/字号/间距)
 │
-├── icon_concept_v3_forest_jade.svg            ← 图标矢量源文件
-├── icon_v3_1024.png                           ← 1024×1024 主图标
-├── icon_v3_512.png                            ← 512×512(GitHub 头像用)
-├── icon_v3_512.jpg                            ← 同上 JPG 版
-└── icon_v3_midjourney_prompt.md               ← 图像 AI prompt
+└── Assets/                                    ← (阶段 1 才有)Unity 项目目录
 ```
 
 阶段 1 启动后会增加 `Assets/`(Unity 项目)、`docs/adr/`(决策日志)等目录。

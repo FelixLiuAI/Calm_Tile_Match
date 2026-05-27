@@ -1,6 +1,6 @@
 # Calm Tile Match · UI 规格文档
 
-**版本**：v1.1(2026-05-27 增 §1.3.1 字号 ×2 Reflow 规则,WCAG 1.4.4 + 1.4.10 强制)
+**版本**：v1.2(2026-05-27 A5 — §1.2 Dark 主题色板完整锁定:5 处 ⚠️ 值落地 + 新增 bg.elevated + 阴影 3 级正式收录 + 1.2.1 色阶层级图 + 1.2.2 状态色映射表)
 **编写日期**：2026-05-26
 **适用阶段**：阶段 1 MVP（8 屏覆盖）
 **关联文档**：《架构纲要》第十二章（可访问性）、第十三章（本地化）
@@ -38,18 +38,62 @@
 | `--divider` | `#E0DDD4` | 分割线 |
 | `--shadow` | `rgba(46,58,44,0.08)` | 阴影 |
 
-**深色模式色板（Dark Theme）**：
+**深色模式色板（Dark Theme,A5 lock-down v1.1 完整版)**：
 
-| Token | Hex | 用途 |
+| Token | Hex / 值 | 实测对比度(vs `--bg-primary` dark) | 用途 |
+| :--- | :--- | :--- | :--- |
+| `--bg-primary` | `#1F2820` | (基准) | 全局背景(深森林) |
+| `--bg-surface` | `#243025` | — | 次级表面(分组背景) |
+| `--bg-card` | `#2A3329` | — | 卡片背景 |
+| `--bg-elevated` ✨ | `#353F33` | — | 卡片之上的卡片 / 模态容器(dark 模式因阴影弱,用色阶区分层级) |
+| `--text-primary` | `#E5E2D6` | **11.72:1** ✅ | 主文本(米色) |
+| `--text-secondary` | `#9DA89B` | **6.15:1** ✅ | 次级文本(WCAG AA 正文通过) |
+| `--text-disabled` ✨ | `#5A6259` | 2.41:1(WCAG 豁免) | 禁用文本(仅不可交互元素) |
+| `--accent-primary` | `#9CC4A0` | — | 主强调(更亮的绿,Light 的 jade `#7A9E7E` 在 dark 下提亮) |
+| `--accent-secondary` ✨ | `#C9A87E` | — | 次强调(amber 略降饱和度,深色模式视觉舒适) |
+| `--error` ✨ | `#D89376` | **6.05:1** ✅(作为正文) | 错误(柔和赭红,亮度提升以在深色背景上可读) |
+| `--border-subtle` ✨ | `#3A4439` | 1.50:1(分割线豁免) | 分割线 / 卡片边缘(等同 Light 的 `--divider`) |
+| `--shadow-sm` ✨ | `0 1px 2px rgba(0,0,0,0.30)` | — | 小阴影:牌面、Toggle |
+| `--shadow-md` ✨ | `0 2px 8px rgba(0,0,0,0.40)` | — | 中阴影:卡片、Hint 气泡 |
+| `--shadow-lg` ✨ | `0 8px 24px rgba(0,0,0,0.50)` | — | 大阴影:Modal / 通关面板 |
+| `--overlay-modal` ✨ | `rgba(0,0,0,0.60)` | — | Modal 背后黑色蒙层(比 Light 的 0.40 加深,适配深色背景) |
+
+> ✨ = A5 锁定的新值或正式化(v1.1,2026-05-27);之前在《设计Token索引》§4.1 标注 ⚠️"估算值"的 5 项已全部去除标记。
+
+**对比度自检规则**：
+* 所有正文 ≥ 4.5:1(WCAG AA)
+* 大字(≥18pt 或 ≥14pt bold)≥ 3:1
+* 非文本 UI 组件(按钮边框 / 图标 / focus 环)≥ 3:1
+* 禁用元素 / 装饰性分割线 WCAG 豁免,但仍保持视觉可识别(≥ 1.5:1)
+
+#### 1.2.1 深色模式色阶层级图
+
+```
+亮度 ─────────────────────────────────────►
+#1F2820        #243025      #2A3329       #353F33
+bg.primary     bg.surface   bg.card       bg.elevated
+全屏背景        分组背景      卡片          卡片上的卡片/模态
+        ↑              ↑            ↑
+        分组容器        放卡片        放升级卡片
+                                     (避免阴影在暗底失效)
+```
+
+**Light 模式的 elevated 等价物**:Light 主题不需要 `bg.elevated` 单独色值(全部 `#FFFFFF`),用更大阴影 `--shadow-lg` 区分层级。Dark 模式由于阴影在深色背景上几乎不可见,必须**用色阶提亮**才能让"被抬起"的卡片读起来"在上面"(Material Design 称之为 elevation tinting)。
+
+#### 1.2.2 禁用态 / 状态色映射(无需新增 token,用既有组合)
+
+| 状态 | Light | Dark |
 | :--- | :--- | :--- |
-| `--bg-primary` | `#1F2820` | 全局背景（深森林） |
-| `--bg-card` | `#2A3329` | 卡片背景 |
-| `--bg-surface` | `#243025` | 次级表面 |
-| `--text-primary` | `#E5E2D6` | 主文本（米色） |
-| `--text-secondary` | `#9DA89B` | 次级文本 |
-| `--accent-primary` | `#9CC4A0` | 主强调（更亮的绿） |
+| Primary 按钮启用 | bg=`#7A9E7E` text=`#2E3A2C` | bg=`#9CC4A0` text=`#1F2820` |
+| Primary 按钮禁用 | bg=`#A9AFA7`(text.disabled)text=`#FFFFFF` | bg=`#5A6259`(text.disabled)text=`#2A3329`(bg.card) |
+| Toggle 开 | bg=`#7A9E7E` | bg=`#9CC4A0` |
+| Toggle 关 | bg=`#A9AFA7` | bg=`#5A6259` |
+| Slider 已选段 | `#7A9E7E` | `#9CC4A0` |
+| Slider 未选段 | `#E0DDD4`(divider)| `#3A4439`(border.subtle)|
+| Tile 选中描边 | `#7A9E7E` 1.5dp | `#9CC4A0` 1.5dp |
+| Modal 蒙层 | `rgba(46,58,44,0.40)`| `rgba(0,0,0,0.60)` |
 
-**对比度自检**：所有正文 ≥ 4.5:1（WCAG AA），大字 ≥ 3:1。
+> **不引入独立的 `accent.disabled.dark` token**:禁用按钮 = `text.disabled` 作为 bg + `bg.card` 作为 text,Light/Dark 各自的两个 token 已涵盖。引入第三个 token 反而增加维护负担。
 
 ### 1.3 字体系统
 

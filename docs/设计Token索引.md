@@ -1,6 +1,6 @@
 # Calm Tile Match · 设计 Token 索引
 
-**版本**:v1.1
+**版本**:v1.2(2026-05-27 A5 lock-down — Dark 主题 5 处色值正式定值 + 新增 bg.elevated.dark / border.subtle 改名 / 阴影 3 级正式收录 + 待定追踪 #1/#4/#7 闭环)
 **编写日期**:2026-05-27
 **适用阶段**:阶段 1 起永久维护
 **关联文档**:《UI规格》§1(色彩/字号/间距/圆角原始定义)、《动效规格》§3(动效 token 原始定义)
@@ -197,25 +197,26 @@ RectTransform.anchoredPosition = new Vector2(Tokens.Space._3, 0);  // ✓
 | Token 名 | Light 主题值 | Dark 主题值 | 用途 | 源文档 |
 |:--|:--|:--|:--|:--|
 | `color.bg.primary` | `#F7F4ED` | `#1F2820` | 全局背景 | UI规格 §1.2 |
-| `color.bg.card` | `#FFFFFF` | `#2A3329` | 卡片背景 | UI规格 §1.2 |
 | `color.bg.surface` | `#EDE8DC` | `#243025` | 次级表面 | UI规格 §1.2 |
+| `color.bg.card` | `#FFFFFF` | `#2A3329` | 卡片背景 | UI规格 §1.2 |
+| `color.bg.elevated` 🆕 | `#FFFFFF`(同 card,靠阴影区分) | `#353F33` | 卡片之上的卡片 / 模态容器 | UI规格 §1.2(A5 新增) |
 | `color.text.primary` | `#2E3A2C` | `#E5E2D6` | 主文本 | UI规格 §1.2 |
 | `color.text.secondary` | `#6B7567` | `#9DA89B` | 次级文本 | UI规格 §1.2 |
-| `color.text.disabled` | `#A9AFA7` | `#5A6259` ⚠️ | 禁用文本 | UI规格 §1.2(深色暂用估算值,**待定 #1**) |
-| `color.accent.primary` | `#7A9E7E` | `#9CC4A0` | 主强调 | UI规格 §1.2 |
-| `color.accent.secondary` | `#D9B98E` | `#C9A87E` ⚠️ | 次强调 | UI规格 §1.2(深色暂用估算值,**待定 #1**) |
+| `color.text.disabled` | `#A9AFA7` | `#5A6259` ✅ | 禁用文本(WCAG 豁免) | UI规格 §1.2(A5 锁定) |
+| `color.accent.primary` | `#7A9E7E` | `#9CC4A0` | 主强调(jade) | UI规格 §1.2 |
+| `color.accent.secondary` | `#D9B98E` | `#C9A87E` ✅ | 次强调(amber,深色下略降饱和) | UI规格 §1.2(A5 锁定) |
 | `color.success` | `#7A9E7E` | `#9CC4A0` | 成功 = accent.primary 别名 | UI规格 §1.2 |
 | `color.warning` | `#D9B98E` | `#C9A87E` | 警告 = accent.secondary 别名 | UI规格 §1.2 |
-| `color.error` | `#C77B5B` | `#D89376` ⚠️ | 错误(柔和赭红) | UI规格 §1.2(深色待定 #1) |
-| `color.divider` | `#E0DDD4` | `#3A4439` ⚠️ | 分割线 | UI规格 §1.2(深色待定 #1) |
-| `color.shadow` | `rgba(46,58,44,0.08)` | `rgba(0,0,0,0.20)` ⚠️ | 阴影 | UI规格 §1.2(深色待定 #1) |
+| `color.error` | `#C77B5B` | `#D89376` ✅ | 错误(柔和赭红,深色下提亮) | UI规格 §1.2(A5 锁定) |
+| `color.border.subtle`(原 `color.divider`)| `#E0DDD4` | `#3A4439` ✅ | 分割线 / 卡片细边 | UI规格 §1.2(A5 锁定 + 改名) |
 | `color.tile.bg.default` | `#FFFFFF` | `#2A3329` | 牌面默认 = bg.card 别名 | 待显式定义,**待定 #2** |
 | `color.tile.bg.selected` | `#7A9E7E15` | `#9CC4A025` | 牌面选中(accent + 15% 不透明) | 待显式定义,**待定 #2** |
 | `color.tile.border.selected` | `#7A9E7E` | `#9CC4A0` | 牌面选中描边 | 待显式定义,**待定 #2** |
-| `color.overlay.modal` | `rgba(0,0,0,0.40)` | `rgba(0,0,0,0.60)` | 模态背后黑色蒙层 | 动效规格 §4.2(隐含) |
-| `color.particle.match` | `#7A9E7E` | `#9CC4A0` | 匹配粒子色 = accent.primary 别名 | 动效规格 §5.2 |
+| `color.overlay.modal` | `rgba(0,0,0,0.40)` | `rgba(0,0,0,0.60)` | 模态背后黑色蒙层 | UI规格 §1.2(A5 正式收录) |
 
-**⚠️ 标记的"深色估算值"** 是本索引文档的建议值,需 UI规格 §1.2 正式补充。当前以本表为准。
+> **A5 lock-down 状态**:✅ = 2026-05-27 A5 任务正式定值,UI规格 §1.2 同步;🆕 = A5 新增 token。**所有 ⚠️ "估算值"标记已清除**。
+>
+> **改名说明**:原 `color.divider` 更名为 `color.border.subtle`,语义更清晰(既用于分割线也用于卡片细边);旧名作为 alias 在迁移期保留,阶段 1 实装时统一用新名。
 
 #### 4.1.1 文字-背景搭配规则(WCAG AA 强制)
 
@@ -328,17 +329,17 @@ RectTransform.anchoredPosition = new Vector2(Tokens.Space._3, 0);  // ✓
 | `opacity.idle-pulse-min` | 0.55 | 脉动最暗 |
 | `opacity.disabled` | 0.40 | 不可用元素 |
 
-### 4.9 阴影 Token(`shadow.*`) — **新增**
+### 4.9 阴影 Token(`shadow.*`)
 
-UI规格 §1.2 只有一个 `--shadow` 值,实装时不够用。本索引扩展:
+A5 lock-down(2026-05-27):UI规格 §1.2 已正式收录 3 级阴影,本表为最终值。
 
 | Token 名 | Light 值 | Dark 值 | 用途 |
 |:--|:--|:--|:--|
-| `shadow.sm` | `0 1px 2px rgba(46,58,44,0.06)` | `0 1px 2px rgba(0,0,0,0.30)` | 牌面、小按钮 |
-| `shadow.md` | `0 2px 8px rgba(46,58,44,0.08)` | `0 2px 8px rgba(0,0,0,0.40)` | 卡片(原 `--shadow`) |
-| `shadow.lg` | `0 8px 24px rgba(46,58,44,0.12)` | `0 8px 24px rgba(0,0,0,0.50)` | 弹窗、模态 |
+| `shadow.sm` | `0 1px 2px rgba(46,58,44,0.06)` | `0 1px 2px rgba(0,0,0,0.30)` | 牌面、Toggle、小按钮 |
+| `shadow.md` | `0 2px 8px rgba(46,58,44,0.08)` | `0 2px 8px rgba(0,0,0,0.40)` | 卡片、Hint 气泡 |
+| `shadow.lg` | `0 8px 24px rgba(46,58,44,0.12)` | `0 8px 24px rgba(0,0,0,0.50)` | 弹窗、Modal、通关面板 |
 
-**待定 #4**:UI规格 §1.2 需正式收录这 3 级。
+**Dark 模式补偿规则**:Dark 主题阴影的不透明度比 Light 高 4-5 倍(0.30/0.40/0.50 vs 0.06/0.08/0.12),但**仍然不足以让"卡片之上的卡片"可见**;Dark 模式额外用 `color.bg.elevated` (#353F33) 色阶提亮区分(见 UI规格 §1.2.1 色阶层级图)。
 
 ### 4.10 层级 Z-Order Token(`layer.*`) — **新增**
 
@@ -394,14 +395,16 @@ WCAG 2.1 SC 2.4.7 Focus Visible 强制要求,且 Unity UGUI 默认 ColorTint 不
 
 | # | 待定项 | 源 | 建议时机 |
 |:--|:--|:--|:--|
-| 1 | Dark 主题 5 个颜色(`text.disabled` / `accent.secondary` / `error` / `divider` / `shadow`)正式定值 | UI规格 §1.2 | 阶段 1 启动前 |
+| ~~1~~ | ~~Dark 主题 5 个颜色正式定值~~ | ~~UI规格 §1.2~~ | ✅ **2026-05-27 A5 完成**(text.disabled / accent.secondary / error / border.subtle / shadow.* 全部锁定 + 新增 bg.elevated)|
 | 2 | `color.tile.bg.selected` 与 `color.tile.border.selected` 显式 token 化 | UI规格 §1.2 + §1.6 | 阶段 1 启动前 |
 | 3 | 字号档位数(2 档 N/L 还是 3 档 N/L/XL),与 Onboarding §五屏 0c 文案对齐 | UI规格 §1.3 + Onboarding §五 | 阶段 1 Week 1 |
-| 4 | 阴影 3 级(sm/md/lg)正式收录 | UI规格 §1.2 | 阶段 1 启动前 |
+| ~~4~~ | ~~阴影 3 级(sm/md/lg)正式收录~~ | ~~UI规格 §1.2~~ | ✅ **2026-05-27 A5 完成**(UI规格 §1.2 已收录)|
 | 5 | Layer Z-Order 在架构纲要 §9 Render 章节落实 | 架构纲要 §9 | 阶段 1 启动前 |
 | 6 | 局部色调子系统(关卡难度色阶 / 主题包扩展色板) | 阶段 2 主题包功能时 | 阶段 2 启动时 |
-| 7 | `font.line-height.*` 三档在 UI规格 §1.3 正式收录 | UI规格 §1.3 | 阶段 1 启动前 |
-| 8 | `FocusManager` + Selectable 自定义 outline 在架构纲要 §12 落实 | 架构纲要 §12 | 阶段 1 启动前 |
+| ~~7~~ | ~~`font.line-height.*` 三档在 UI规格 §1.3 正式收录~~ | ~~UI规格 §1.3~~ | ✅ **2026-05-27 A1 完成**(UI规格 §1.3.1 reflow 规则关联收录)|
+| 8 | `FocusManager` + Selectable 自定义 outline 在架构纲要 §12 落实 | 架构纲要 §12 | 阶段 1 启动前(A3 任务) |
+
+**剩余待定**:#2 / #3 / #5 / #6 / #8 共 5 项。A 组完成 A5 后,Token 索引层的 4 项已闭环(1/4/7 done),剩 1 项(#5 layer)是架构纲要域,留 §5.5 后续整治。
 
 ---
 
@@ -421,6 +424,7 @@ WCAG 2.1 SC 2.4.7 Focus Visible 强制要求,且 Unity UGUI 默认 ColorTint 不
 
 | 版本 | 日期 | 变更 |
 |:--|:--|:--|
+| v1.2 | 2026-05-27 | **A5 Dark 主题 lock-down**:§4.1 表去除所有 ⚠️ 估算值标记,5 处 dark 色值正式锁定(`text.disabled.dark` #5A6259 / `accent.secondary.dark` #C9A87E / `error.dark` #D89376 / `border.subtle.dark` #3A4439 改名自 divider / `shadow.dark.*` 三级);**新增 `color.bg.elevated`**(Light #FFFFFF / Dark #353F33,解决 Dark 模式阴影失效问题);§4.9 阴影正式化补充"Dark 补偿规则";§六待定追踪 #1/#4/#7 闭环(剩 #2/#3/#5/#6/#8) |
 | v1.1 | 2026-05-27 | 应用 WCAG 自检反馈:**§4.1.1 新增文字-背景搭配规则表**(锁定"白色禁用于 accent 面"两条铁律);§4.2 新增 `font.line-height.*` 三档;**§4.11 新增描边 / 焦点 token**(`outline.focus.*` / `outline.selected.*`);§六待定追踪扩到 8 项 |
 | v1.0 | 2026-05-27 | 初版:命名规范、Unity C# 骨架、9 类 token(color/font/space/radius/touch/dur/ease/dist + shadow + layer)完整索引、Light/Dark 映射规则、6 项待定追踪 |
 

@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v17:A4 完成 — UI规格 §3.4.1《HintBubble 组件规格》3 方式关闭契约 + Demo.html 同步实装 × 按钮和整段可点 + 本地化 +2 条 a11y key)
+**最后更新**：2026-05-27（v18:A5 完成 — Dark 主题色板完整锁定;UI规格 §1.2 v1.2 + 设计Token索引 §4.1 v1.2;新增 bg.elevated.dark + 色阶层级图 + 状态色映射;Token 索引 ⚠️ 估算值全部清除,待定追踪 8 → 5 项)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,17 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v18 更新)
+* ✅ **A5 完成 — Dark 主题 5 处色值 lock-down**(UI规格 §1.2 v1.2 + 设计Token索引 §4.1/§4.9 v1.2):
+  - **锁定 5 处原 ⚠️ 估算值**:`text.disabled.dark` #5A6259(WCAG 豁免,2.41:1)、`accent.secondary.dark` #C9A87E、`error.dark` #D89376(作为正文 6.05:1 ✅)、`border.subtle.dark` #3A4439(原 `divider.dark` 改名,语义更清晰)、`shadow.dark.*` 三级(sm/md/lg)
+  - **新增 `color.bg.elevated`**:Dark #353F33 / Light #FFFFFF(同 card,靠阴影区分);解决 Dark 模式阴影在深色背景上失效、卡片之上的卡片无法区分层级的问题(Material Design elevation tinting 思路)
+  - **UI规格 §1.2.1 新增色阶层级图**:bg.primary → bg.surface → bg.card → bg.elevated 的亮度递进可视化
+  - **UI规格 §1.2.2 新增状态色映射表**:Light/Dark 双主题下 Primary 按钮 / Toggle / Slider / Tile / Modal 蒙层的完整色组合,**确认无需独立 `accent.disabled.dark` token**(由 `text.disabled` + `bg.card` 组合即可)
+  - **设计Token索引 §4.9 阴影正式收录**:补充"Dark 补偿规则"——dark 阴影不透明度 4-5× Light 仍不足以分层,必须配 bg.elevated 色阶
+  - **§六待定追踪 #1/#4/#7 闭环**;剩余 #2(tile token)/ #3(字号档数)/ #5(layer Z-order)/ #6(主题包扩展)/ #8(FocusManager A3)共 5 项
+* 📝 **§5.5 A5 打勾**,**A 组进度 3/5**(A1/A4/A5 ✅,A2/A3 待);UI/Token 域文档闭环
+* 🎯 **意义**:阶段 1 启动时 Unity ThemeManager 实装无需再问任何色值;Dark 主题视觉一致性达"完整规格"级别(从原本"6 个值估算 + 5 个待定"提升到"全部 17 个值正式锁定")
 
 ### 2026-05-27(v17 更新)
 * ✅ **A4 完成 — Hint 气泡可手动关闭(WCAG 2.2.1 Timing Adjustable 修复)**:**UI规格 §3.4.1《HintBubble 组件规格》v1.1 新增**——视觉规格(token 全引用)+ **3 方式关闭铁律**(× 按钮主要 / 整段可点辅助 / 5s 自动兜底,先到先得) + 4 项禁止项(`pointer-events: none` 旧实现已修;关闭时间 < 3s 或 > 8s 禁止;不允许多气泡)+ ARIA 契约(`role=status` / `aria-live=polite` / 不抢焦点 / Esc 关) + 状态机图 + Unity 实装契约(DOTween / Coroutine + `WaitForSecondsRealtime` / Reduced Motion 降级) + 本地化 key 2 条
@@ -224,7 +235,7 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 * [ ] **A2**:a11y 插件选型决策写入 `docs/架构纲要.md` §12 + 新建 `docs/adr/ADR-008-a11y插件选型.md`(候选:UAP / 自研 / Unity Accessibility Plugin;评估维度:TalkBack/VoiceOver 双平台支持 / Focus order / Screen reader 标签 / 维护活跃度)
 * [ ] **A3**:`FocusManager` 设计补到 `docs/架构纲要.md` §12(键盘 Tab 序、手柄 D-pad 跳转、Modal 内焦点陷阱、回到上次焦点点的契约)
 * [x] **A4**:Hint 气泡可手动关闭规则补到 `docs/UI规格.md` §3.4.1 + `design/prototypes/Demo.html` 同步(× 按钮 + 整段可点 + 5s 自动三方式;ARIA + 键盘 + 状态机 + Unity 实装契约;本地化文案 +2 条 a11y key)— 2026-05-27 完成
-* [ ] **A5**:Dark 主题 5 处色值 lock-down 补到 `docs/UI规格.md` §1.2 + `docs/设计Token索引.md` §4.1(`bg.elevated.dark` / `text.secondary.dark` / `border.subtle.dark` / `shadow.dark.*` / `accent.disabled.dark`,目前都缺值)
+* [x] **A5**:Dark 主题 5 处色值 lock-down 完成 — UI规格 §1.2 v1.2 + 设计Token索引 §4.1 v1.2(全部 ⚠️ 估算值清除;锁定 text.disabled / accent.secondary / error / border.subtle(原 divider 改名)/ shadow.* 3 级;新增 bg.elevated.dark;加 §1.2.1 色阶层级图 + §1.2.2 状态色映射表;无需独立 accent.disabled.dark token)— 2026-05-27 完成
 
 ### B. 关卡设计 — 30 关 MVP 蓝图(~1-2 天,✅)
 

@@ -98,6 +98,7 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 * **[docs/设计Token索引.md](./docs/设计Token索引.md)** —— 颜色/字号/间距/圆角/触控/时长/缓动/层级统一命名 + Unity `Tokens.*` C# 实现骨架 + Light/Dark 主题映射
 * **[docs/异常状态UI规格.md](./docs/异常状态UI规格.md)** —— 12 种异常/空状态/边界条件的视觉 + 文案 + 行动按钮 + 埋点契约 + Review 清单
 * **[docs/本地化文案表.md](./docs/本地化文案表.md)** —— 187 条 EN+ZH 字符串(JA/ES/PT 预占)+ 命名规范 + Unity Localization 实装契约
+* **[docs/可访问性自检报告.md](./docs/可访问性自检报告.md)** —— WCAG 2.1 AA 全条款审查 + Light/Dark 对比度实算 + 老年友好扩展 + PR Review 清单
 * **[docs/视觉设计生成指南.md](./docs/视觉设计生成指南.md)** —— **专给图像 AI 模型(Midjourney / DALL-E / SD)的提示词指南**
 * **[design/prototypes/UI原型.html](./design/prototypes/UI原型.html)** —— 可交互的 8 屏 UI 原型
 

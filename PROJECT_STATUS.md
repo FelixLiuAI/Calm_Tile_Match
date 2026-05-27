@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v7:仓库目录结构重组,新增 `docs/` 和 `design/` 两个一级目录,17 个文件迁移完毕)
+**最后更新**：2026-05-27（v8:新增 Onboarding 设计 v1.0——首次启动 3 屏完整流程规格)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,10 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v8 更新)
+* ✅ **Onboarding 设计 v1.0 交付**(`docs/Onboarding设计.md`):填补当前 UI 规格的关键空白——首次启动到进入 Level 1 之间的 3 屏完整流程(Welcome → Mini Tutorial → Comfort)。包含设计原则、用户细分(A/B/C/D 四类)、屏幕详细规格(布局 + 交互 + 文案 + 容错)、跳过逻辑、可访问性清单、7 个 Firebase 埋点、阶段 2 A/B 测试候选
+* 📝 **同步索引**:README 文档导航、HANDOFF 任务-文档映射、PROJECT_STATUS §9 文档清单(从 8 行扩到 9 行,新增 Onboarding 文档)
 
 ### 2026-05-27(v7 更新)
 * ✅ **仓库目录结构重组**:从全部平铺在根目录改为分层组织——`docs/`(所有 markdown 规格 + 未来 ADR)、`design/prototypes/`(可交互 HTML 原型与 demo)、`design/icons/`(图标源文件与 prompt)。使用 `git mv` 保留全部历史。文件名同步去掉冗余的 `Calm_Tile_Match_` 前缀
@@ -207,10 +211,11 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 | 2 | 架构纲要 v2.0 | `docs/架构纲要.md` | 技术架构、接口契约 | 每两周 |
 | 3 | AI 协作开发指南 v1.0 | `docs/AI协作开发指南.md` | 提示词模板、Review 清单 | 每月 |
 | 4 | UI 规格 v1.0 | `docs/UI规格.md` | UI 元素清单、布局、行为 | 阶段切换时 |
-| 5 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
-| 6 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
-| 7 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
-| 8 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
+| 5 | **Onboarding 设计 v1.0** | `docs/Onboarding设计.md` | 首次启动 3 屏流程 + 用户细分 + 跳过逻辑 + 埋点 | 阶段 2 A/B 测试时 |
+| 6 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
+| 7 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
+| 8 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
+| 9 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
 
 ---
 

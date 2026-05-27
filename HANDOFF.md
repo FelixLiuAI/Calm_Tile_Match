@@ -69,6 +69,7 @@ Unity MVP 开发)。
 ### E. 写 UI 层
 * 上面 A 全部 +
 * UI规格 全文(8 屏 + 组件库)
+* **Onboarding设计 全文**(首次启动的 3 屏:Welcome / Mini Tutorial / Comfort)
 * 架构纲要 §9(EventBus)
 * 架构纲要 §12(可访问性)
 * 架构纲要 §13(本地化)

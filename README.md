@@ -94,6 +94,7 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 
 * **[docs/UI规格.md](./docs/UI规格.md)** —— 设计原则 / 组件库 / 8 屏详细规格 / 本地化文案
 * **[docs/Onboarding设计.md](./docs/Onboarding设计.md)** —— 首次启动 3 屏流程(Welcome + Mini Tutorial + Comfort) + 用户细分 + 跳过逻辑 + 埋点
+* **[docs/动效规格.md](./docs/动效规格.md)** —— 时长/缓动/距离 Token 体系 + DOTween 映射 + 牌交互/转场/呼吸动画详参 + Reduced Motion 降级表
 * **[docs/视觉设计生成指南.md](./docs/视觉设计生成指南.md)** —— **专给图像 AI 模型(Midjourney / DALL-E / SD)的提示词指南**
 * **[design/prototypes/UI原型.html](./design/prototypes/UI原型.html)** —— 可交互的 8 屏 UI 原型
 

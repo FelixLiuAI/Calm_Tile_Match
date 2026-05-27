@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v8:新增 Onboarding 设计 v1.0——首次启动 3 屏完整流程规格)
+**最后更新**：2026-05-27（v9:新增动效规格 v1.0——动画 Token 体系 + 全场景动画详参)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,11 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v9 更新)
+* ✅ **动效规格 v1.0 交付**(`docs/动效规格.md`,约 500 行,16 章):把 UI规格 §1.7 + §4 的概要表升级为完整实装规格——8 个时长 token、7 个缓动 token(含 DOTween Ease 映射)、自定义曲线关键帧、距离/缩放 token;覆盖屏幕转场 / 模态 / 牌交互(选中/匹配/失败/阻塞/Hint)/ 棋盘 / UI 组件 / Onboarding / Ambient / Mind Stats 全场景;每条含时序图、音效时点、触感、粒子参数;附性能预算、Reduced Motion 降级表(11 项)、DOTween 反模式
+* 📝 **UI规格回填指针**:§1.7 + §4 顶部加 callout 指向动效规格,声明"冲突以动效规格为准",避免双源数据漂移
+* 📝 **同步索引**:README 文档导航(+1)、HANDOFF 任务 E 任务(+1)、PROJECT_STATUS §9 文档清单(9→10 项)
 
 ### 2026-05-27(v8 更新)
 * ✅ **Onboarding 设计 v1.0 交付**(`docs/Onboarding设计.md`):填补当前 UI 规格的关键空白——首次启动到进入 Level 1 之间的 3 屏完整流程(Welcome → Mini Tutorial → Comfort)。包含设计原则、用户细分(A/B/C/D 四类)、屏幕详细规格(布局 + 交互 + 文案 + 容错)、跳过逻辑、可访问性清单、7 个 Firebase 埋点、阶段 2 A/B 测试候选
@@ -210,12 +215,13 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 | 1 | 项目规划 v2 | `docs/项目规划_v2.md` | 业务规划、阶段、合规 | 每月 |
 | 2 | 架构纲要 v2.0 | `docs/架构纲要.md` | 技术架构、接口契约 | 每两周 |
 | 3 | AI 协作开发指南 v1.0 | `docs/AI协作开发指南.md` | 提示词模板、Review 清单 | 每月 |
-| 4 | UI 规格 v1.0 | `docs/UI规格.md` | UI 元素清单、布局、行为 | 阶段切换时 |
+| 4 | UI 规格 v1.0 | `docs/UI规格.md` | UI 元素清单、布局、行为(动效部分为速查概要) | 阶段切换时 |
 | 5 | **Onboarding 设计 v1.0** | `docs/Onboarding设计.md` | 首次启动 3 屏流程 + 用户细分 + 跳过逻辑 + 埋点 | 阶段 2 A/B 测试时 |
-| 6 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
-| 7 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
-| 8 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
-| 9 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
+| 6 | **动效规格 v1.0** | `docs/动效规格.md` | Token / DOTween / 牌交互 / 转场 / Reduced Motion 降级表 | Unity 实装时随调 |
+| 7 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
+| 8 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
+| 9 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
+| 10 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
 
 ---
 

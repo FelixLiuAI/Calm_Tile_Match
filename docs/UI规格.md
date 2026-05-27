@@ -644,7 +644,7 @@
 * 双指 pinch：缩放棋盘（暂段 1 不实现，预留）
 
 **辅助按钮**：
-* 提示：自动选中智能推荐的两张 Tile，**带气泡文案显示推理**（来自 AI 智能提示推理）
+* 提示：自动选中智能推荐的两张 Tile，**带气泡文案显示推理**（来自 AI 智能提示推理；气泡规则见 §3.4.1）
 * 撤销：回退到上一步状态（最多撤销 N 步，N = 用户购买的撤销次数）
 * 重排：重新洗牌剩余 Tile（保证可解）
 
@@ -655,6 +655,122 @@
 **无障碍**：
 * 所有 Tile 有 ContentDescription："Bamboo 5, top row, position 3, selected"
 * 提示按钮按下后读出推理文案
+
+---
+
+### 3.4.1 Hint 推理气泡(HintBubble 组件规格)
+
+> **背景**:Smart Hint 触发后弹出文案气泡解释"为什么推荐这两张牌"(来自 AI 智能提示推理模块)。本节定义气泡的视觉 + 关闭契约。Demo `design/prototypes/Demo.html` 中 `.hint-bubble` 是参考实装。
+
+#### 3.4.1.1 视觉规格
+
+| 属性 | 值 | Token |
+| :--- | :--- | :--- |
+| 位置 | 底部辅助按钮上方 24dp,水平居中 | — |
+| 容器背景 | 深色文本色 | `color.text.primary`(暗底亮字保证 ≥ 4.5:1 对比度) |
+| 文字颜色 | 米白主背景色 | `color.bg.primary` |
+| 文字字号 | 正文次级,跟随系统字号 reflow(见 §1.3.1) | `font.size.body.secondary`(Normal=16sp) |
+| 行高 | normal | `font.line-height.normal` (1.5) |
+| 容器圆角 | md | `radius.md` (12dp) |
+| 内边距 | 上下 14dp / 左 18dp / 右 44dp(给关闭按钮留位) | `space.3` 微调 |
+| 最大宽度 | 320dp(超过则换行,不横向滚动) | — |
+| 阴影 | md | `shadow.md` |
+| 入场动画 | 300ms ease-out,opacity 0→1 + Y +8dp→0 | `dur.normal` + `ease.out` |
+| 出场动画 | 180ms ease-in,opacity 1→0 + Y 0→+4dp | `dur.fast` + `ease.in` |
+
+#### 3.4.1.2 关闭规则(铁律,A4 修复)
+
+> **核心原则**:气泡是用户面信息提示,**不允许只靠"定时消失"作为唯一关闭方式**(WCAG 2.2.1 Timing Adjustable;老年用户可能阅读慢,被自动关掉会受挫)。
+
+**必须同时支持以下 3 种关闭方式**(先到先得,先触发的赢):
+
+1. **手动 × 按钮**(主要方式)
+   * 位置:气泡右侧居中,距右边距 6dp
+   * 触控区:32dp × 32dp 圆形 hit area(净视觉 18×18 字符,触控扩展)
+   * 颜色:文字色 70% 不透明度,hover/focus 时升到 100% + 半透明背景圈
+   * `aria-label = "Dismiss hint"`(本地化 key `a11y.hint_bubble.dismiss`)
+   * 点击立即触发出场动画 → 移除元素
+
+2. **点击气泡任意区域**(辅助方式)
+   * 整个气泡容器 `cursor: pointer`,任意位置点击 = dismiss
+   * 让用户"凭直觉关"(尤其老年用户对 × 小图标不敏感)
+   * 按下态:整体下沉 1dp 给视觉反馈
+
+3. **5 秒自动消失**(兜底)
+   * 时长:**5000ms**(从入场动画结束起算,非元素创建时)
+   * 用户已阅读完且未交互时优雅退场
+   * 用户在 5s 内手动关闭则 `clearTimeout` 取消自动计时
+   * Reduced Motion 开启时,跳过入出动画但**保留 5s 定时**(动效降级不等于交互降级)
+
+**禁止项**:
+- ❌ 用 `pointer-events: none` 让气泡完全不可交互(Demo v1.0 的旧实现,已修)
+- ❌ 关闭时间 < 3 秒(老年用户来不及读)
+- ❌ 关闭时间 > 8 秒(占屏过久影响后续操作)
+- ❌ 同时显示多个气泡(新气泡触发时,先移除旧气泡)
+
+#### 3.4.1.3 无障碍契约
+
+| 项 | 要求 |
+| :--- | :--- |
+| ARIA role | `role="status"`(状态信息,屏幕阅读器自动播报但不打断当前焦点) |
+| ARIA live | `aria-live="polite"`(等待当前播报完再说) |
+| 焦点行为 | 气泡出现时**不抢焦点**(避免打断玩家正在选牌);× 按钮可 Tab 到达 |
+| 屏幕阅读器播报 | 文案完整朗读 → 短暂停顿 → "Press dismiss to close" |
+| 键盘关闭 | × 按钮支持 Enter / Space;焦点在气泡上时 Esc 也关闭 |
+| 高对比度模式 | 容器边框降级显示 1dp `color.border.subtle` 强化轮廓 |
+
+#### 3.4.1.4 状态机
+
+```
+              [Smart Hint 触发]
+                     │
+                     ▼
+              [移除旧气泡(若有)]
+                     │
+                     ▼
+              [创建容器 + × 按钮]
+                     │
+                     ▼
+              [入场动画 300ms]
+                     │
+                     ▼
+              [启动 5000ms 定时器]
+                     │
+       ┌─────────────┼─────────────┐
+       ▼             ▼             ▼
+   点击 × 按钮    点击气泡任意处   定时器到期
+       │             │             │
+       └─────────────┼─────────────┘
+                     ▼
+              [清除定时器]
+                     │
+                     ▼
+              [出场动画 180ms]
+                     │
+                     ▼
+              [DOM 移除]
+```
+
+#### 3.4.1.5 Unity 端实装契约
+
+| 组件 | 实装方式 |
+| :--- | :--- |
+| 容器 | `Image` + `LayoutElement(minHeight=48)` + `ContentSizeFitter(vertical=PreferredSize)` |
+| 文本 | `TMP_Text`,关闭 `enableAutoSizing`,允许 `overflowMode=Overflow` |
+| × 按钮 | `Button` + 子节点 `TMP_Text("×")`;Button 添加 `BoxCollider2D` 或 `ImageBackgroundAlpha=0.01`(纯透明的话 RaycastTarget 失效) |
+| 气泡可点 | 给容器加一个透明 `Button`,onClick = Dismiss();与 × 按钮共用同一个回调 |
+| 入出场动画 | DOTween:`Sequence().Append(rectTransform.DOAnchorPosY(0, 0.3f).From(8)).Join(canvasGroup.DOFade(1, 0.3f))` |
+| 定时器 | 用 `Coroutine` + `WaitForSecondsRealtime(5f)`(防 Time.timeScale=0 卡住) |
+| Reduced Motion | 检测 `Settings.ReduceMotion`,跳过 DOTween 直接设末态 |
+
+#### 3.4.1.6 本地化
+
+| Key | EN | ZH |
+| :--- | :--- | :--- |
+| `a11y.hint_bubble.dismiss` | Dismiss hint | 关闭提示 |
+| `a11y.hint_bubble.role` | Hint message | 提示信息 |
+
+(气泡文案本体由 AI 智能提示推理模块生成,模板在《架构纲要》§7.4 + 《本地化文案表》§11)
 
 ---
 

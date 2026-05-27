@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v16:A1 完成 — UI规格 §1.3.1《字号 ×2 Reflow 规则》落地,8 铁律 + 验收矩阵 + 主菜单/游戏页/Mind Stats 三屏示意 + Unity TMP 契约)
+**最后更新**：2026-05-27（v17:A4 完成 — UI规格 §3.4.1《HintBubble 组件规格》3 方式关闭契约 + Demo.html 同步实装 × 按钮和整段可点 + 本地化 +2 条 a11y key)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,12 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v17 更新)
+* ✅ **A4 完成 — Hint 气泡可手动关闭(WCAG 2.2.1 Timing Adjustable 修复)**:**UI规格 §3.4.1《HintBubble 组件规格》v1.1 新增**——视觉规格(token 全引用)+ **3 方式关闭铁律**(× 按钮主要 / 整段可点辅助 / 5s 自动兜底,先到先得) + 4 项禁止项(`pointer-events: none` 旧实现已修;关闭时间 < 3s 或 > 8s 禁止;不允许多气泡)+ ARIA 契约(`role=status` / `aria-live=polite` / 不抢焦点 / Esc 关) + 状态机图 + Unity 实装契约(DOTween / Coroutine + `WaitForSecondsRealtime` / Reduced Motion 降级) + 本地化 key 2 条
+* ✅ **Demo.html 同步实装 v1.1**:`.hint-bubble` 取消 `pointer-events: none`;加 `.hint-bubble__close` × 按钮(32×32 触控区 + focus-visible 高对比环);气泡整段 `cursor: pointer` 任意处可关;5s 自动定时器(原 4s);`is-leaving` 出场动画 180ms;`role=status` + `aria-live=polite`;手动关闭立刻清定时器
+* ✅ **本地化文案表 v1.1**:§十四 新增 `a11y.hint_bubble.dismiss` + `a11y.hint_bubble.role`(EN+ZH),总条数 187 → 189
+* 📝 **§5.5 A4 打勾**,A 组进度 2/5(A1 + A4 done;A2/A3/A5 待)
 
 ### 2026-05-27(v16 更新)
 * ✅ **A1 完成 — UI规格 §1.3.1《字号 ×2 Reflow 规则》v1.1**:把 WCAG 1.4.4 + 1.4.10 落到强制契约——**8 条总原则**(无横向滚动 / 无截断 / 无重叠 / 按钮高度自适应 / 多行顺势换行 / 数字单位不分割 / 触控目标不缩水 / 棋盘独立缩放);**验收测试矩阵 5 用例**(系统 100%-200% × 应用 Normal/XLarge × 横竖屏 / 3 机型);**3 屏关键 reflow 示意**(主菜单 / 游戏页 / Mind Stats,均给出基准 vs ×2 双图对比);**Unity 实现契约**(TMP_Text / LayoutElement / VerticalLayoutGroup / ContentSizeFitter / Canvas Scaler 关键设置 + 4 项禁用反模式);**三层字号叠加模型**(设计字号 × 应用档 × 系统字号,极端组合 60sp 正文)
@@ -217,7 +223,7 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 * [x] **A1**:字号 ×2 reflow 规则补到 `docs/UI规格.md` §1.3.1(8 条铁律 + 验收测试矩阵 + 3 屏 reflow 示意 + Unity 实现契约 + 三层字号叠加模型)— 2026-05-27 完成
 * [ ] **A2**:a11y 插件选型决策写入 `docs/架构纲要.md` §12 + 新建 `docs/adr/ADR-008-a11y插件选型.md`(候选:UAP / 自研 / Unity Accessibility Plugin;评估维度:TalkBack/VoiceOver 双平台支持 / Focus order / Screen reader 标签 / 维护活跃度)
 * [ ] **A3**:`FocusManager` 设计补到 `docs/架构纲要.md` §12(键盘 Tab 序、手柄 D-pad 跳转、Modal 内焦点陷阱、回到上次焦点点的契约)
-* [ ] **A4**:Hint 气泡可手动关闭规则补到 `docs/UI规格.md` 游戏屏 + `design/prototypes/Demo.html` 同步(点击气泡空白处 / 5 秒自动消失二选一,目前 Demo 是定时消失,加上手动关闭按钮)
+* [x] **A4**:Hint 气泡可手动关闭规则补到 `docs/UI规格.md` §3.4.1 + `design/prototypes/Demo.html` 同步(× 按钮 + 整段可点 + 5s 自动三方式;ARIA + 键盘 + 状态机 + Unity 实装契约;本地化文案 +2 条 a11y key)— 2026-05-27 完成
 * [ ] **A5**:Dark 主题 5 处色值 lock-down 补到 `docs/UI规格.md` §1.2 + `docs/设计Token索引.md` §4.1(`bg.elevated.dark` / `text.secondary.dark` / `border.subtle.dark` / `shadow.dark.*` / `accent.disabled.dark`,目前都缺值)
 
 ### B. 关卡设计 — 30 关 MVP 蓝图(~1-2 天,✅)

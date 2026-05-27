@@ -406,7 +406,7 @@
   }
   .ctrl-btn:disabled .count { background: var(--text-disabled); }
 
-  /* Smart hint reasoning bubble */
+  /* Smart hint reasoning bubble — A4: 可手动关闭(× 按钮 / 点气泡任意处 / 5s 自动) */
   .hint-bubble {
     position: fixed;
     bottom: 120px;
@@ -414,16 +414,51 @@
     transform: translateX(-50%);
     background: var(--text-primary);
     color: var(--bg-primary);
-    padding: 12px 18px;
+    padding: 14px 44px 14px 18px;
     border-radius: 12px;
     font-size: 14px;
+    line-height: 1.5;
     max-width: 320px;
     box-shadow: 0 4px 16px var(--shadow-strong);
     z-index: 100;
     animation: bubbleIn 0.3s ease-out;
-    pointer-events: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  @keyframes bubbleIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .hint-bubble:active { transform: translate(-50%, 1px); }
+  .hint-bubble__close {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: var(--bg-primary);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
+    transition: opacity 0.15s, background 0.15s;
+  }
+  .hint-bubble__close:hover,
+  .hint-bubble__close:focus-visible {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.12);
+    outline: none;
+  }
+  .hint-bubble__close:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent-secondary);
+  }
+  .hint-bubble.is-leaving { animation: bubbleOut 0.18s ease-in forwards; }
+  @keyframes bubbleIn  { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes bubbleOut { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, 4px); } }
 
   /* === Modals === */
   .modal-overlay {
@@ -1554,13 +1589,36 @@ const Game = {
   },
 
   showBubble(text) {
+    // A4: 手动关闭(× / 点气泡 / 5s 自动)三选一,先到先得
     const old = document.querySelector('.hint-bubble');
     if (old) old.remove();
     const b = document.createElement('div');
     b.className = 'hint-bubble';
-    b.textContent = text;
+    b.setAttribute('role', 'status');
+    b.setAttribute('aria-live', 'polite');
+    const textNode = document.createElement('span');
+    textNode.textContent = text;
+    b.appendChild(textNode);
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'hint-bubble__close';
+    closeBtn.setAttribute('aria-label', 'Dismiss hint');
+    closeBtn.setAttribute('type', 'button');
+    closeBtn.textContent = '×';
+    b.appendChild(closeBtn);
     document.getElementById('screen-game').appendChild(b);
-    setTimeout(() => b.remove(), 4000);
+
+    let dismissed = false;
+    const dismiss = (e) => {
+      if (dismissed) return;
+      dismissed = true;
+      if (e) { e.stopPropagation(); }
+      clearTimeout(autoTimer);
+      b.classList.add('is-leaving');
+      setTimeout(() => b.remove(), 180);
+    };
+    const autoTimer = setTimeout(dismiss, 5000);
+    closeBtn.addEventListener('click', dismiss);
+    b.addEventListener('click', dismiss);
   },
 
   updateRemainingDisplay() {

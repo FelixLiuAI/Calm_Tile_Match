@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v10:新增设计 Token 索引 v1.0——统一颜色/字体/间距/圆角/触控/时长/缓动命名 + Unity C# 实现骨架)
+**最后更新**：2026-05-27（v11:新增异常状态 UI 规格 v1.0——12 种异常/空状态/边界条件统一文案 + 行动按钮 + 埋点契约)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,13 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v11 更新)
+* ✅ **异常状态 UI 规格 v1.0 交付**(`docs/异常状态UI规格.md`):覆盖 UI规格 8 屏主流程之外的 12 种异常——E01 主菜单离线 / E02 广告加载失败 / E03 关卡数据加载失败 / E04 关卡无解 / E05 Mind Stats 空 / E06 Weekly Garden 数据不足 / E07 云存档冲突 / E08 Firebase 初始化失败 / E09 存储不足 / E10 强制更新 / E11 可选更新 / E12 后台过久恢复;每条含触发条件、视觉(引用 token)、EN/ZH 文案、行动按钮、可访问性、Firebase 埋点字段
+* 📝 **6 条总原则定稿**:不暴露技术细节 / 不出现 "AI" 字样 / 永远给至少一个行动 / 不打断当前关卡进度 / 不评判用户 / 不闪烁;7 处禁用词与替代词对照表
+* 📝 **10 条 AI 实装前 Review 清单**:贴进提示词即可让 AI 自检异常 UI
+* 📝 **未覆盖项追踪**(E13-E18):内购失败 / GPGS 登录失败 / 广告位被禁国家 / 系统权限被拒 / 系统时间篡改 / 系统语言切换,按阶段补完
+* 📝 **同步索引**:README 文档导航(+1)、HANDOFF E + F 任务(+2)、PROJECT_STATUS §9 文档清单(11→12 项)
 
 ### 2026-05-27(v10 更新)
 * ✅ **设计 Token 索引 v1.0 交付**(`docs/设计Token索引.md`,约 370 行,8 章):把散落在 UI规格 §1 + 动效规格 §3 的 token 集中到单一索引,定义命名约定 `{category}.{subcategory}[.{variant}][.{state}]`(≤4 层、全小写、kebab-case);完整覆盖 8 类——color(Light+Dark 双值)、font(三档字号 Normal/Large/XLarge)、space(1-6)、radius(sm/md/lg/full)、touch(min 48dp / rec 56dp)、dur、ease、dist/scale/opacity;新增 shadow.sm/md/lg(原 UI规格 只有 1 个阴影值)、layer.*(Z 序)两类;Unity 端给出 `Tokens.Color.Bg.Primary`/`Tokens.Space._3` 等嵌套静态类骨架 + ThemeManager 模式 + 4 个反模式
@@ -224,10 +231,11 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 | 5 | **Onboarding 设计 v1.0** | `docs/Onboarding设计.md` | 首次启动 3 屏流程 + 用户细分 + 跳过逻辑 + 埋点 | 阶段 2 A/B 测试时 |
 | 6 | **动效规格 v1.0** | `docs/动效规格.md` | Token / DOTween / 牌交互 / 转场 / Reduced Motion 降级表 | Unity 实装时随调 |
 | 7 | **设计 Token 索引 v1.0** | `docs/设计Token索引.md` | 颜色/字号/间距/圆角/触控/时长/缓动/层级统一命名 + Unity `Tokens.*` C# 骨架 | Token 任何变更时同步 |
-| 8 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
-| 9 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
-| 10 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
-| 11 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
+| 8 | **异常状态 UI 规格 v1.0** | `docs/异常状态UI规格.md` | 12 种异常/空状态/边界条件的视觉 + 文案 + 行动按钮 + 埋点契约 | 加新错误场景时随调 |
+| 9 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
+| 10 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
+| 11 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
+| 12 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
 
 ---
 

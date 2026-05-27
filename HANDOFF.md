@@ -72,6 +72,7 @@ Unity MVP 开发)。
 * **Onboarding设计 全文**(首次启动的 3 屏:Welcome / Mini Tutorial / Comfort)
 * **动效规格 全文**(Token / DOTween / 牌交互 / 转场 / Reduced Motion 降级表)
 * **设计Token索引 全文**(颜色/字体/间距/圆角/触控/时长/缓动统一命名 + Unity C# 实现骨架)
+* **异常状态UI规格 全文**(12 种异常/空状态/边界条件的文案 + 行动按钮 + 埋点)
 * 架构纲要 §9(EventBus)
 * 架构纲要 §12(可访问性)
 * 架构纲要 §13(本地化)
@@ -79,6 +80,7 @@ Unity MVP 开发)。
 ### F. 调试 / 修 Bug
 * PROJECT_STATUS.md +
 * 架构纲要 §11(错误处理)
+* **异常状态UI规格**(对照出错时用户面应该看到什么)
 * AI协作开发指南 §3.6(修 Bug 提示词模板)
 * 出问题模块对应的源代码(您贴给 AI)
 

@@ -96,6 +96,7 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 * **[docs/Onboarding设计.md](./docs/Onboarding设计.md)** —— 首次启动 3 屏流程(Welcome + Mini Tutorial + Comfort) + 用户细分 + 跳过逻辑 + 埋点
 * **[docs/动效规格.md](./docs/动效规格.md)** —— 时长/缓动/距离 Token 体系 + DOTween 映射 + 牌交互/转场/呼吸动画详参 + Reduced Motion 降级表
 * **[docs/设计Token索引.md](./docs/设计Token索引.md)** —— 颜色/字号/间距/圆角/触控/时长/缓动/层级统一命名 + Unity `Tokens.*` C# 实现骨架 + Light/Dark 主题映射
+* **[docs/异常状态UI规格.md](./docs/异常状态UI规格.md)** —— 12 种异常/空状态/边界条件的视觉 + 文案 + 行动按钮 + 埋点契约 + Review 清单
 * **[docs/视觉设计生成指南.md](./docs/视觉设计生成指南.md)** —— **专给图像 AI 模型(Midjourney / DALL-E / SD)的提示词指南**
 * **[design/prototypes/UI原型.html](./design/prototypes/UI原型.html)** —— 可交互的 8 屏 UI 原型
 

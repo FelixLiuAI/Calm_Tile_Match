@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v15:新增 §5.5《Unity 安装前可并行推进的工作》A-G 七组清单,把账号审核 + Unity 装机等待期可做的 3-5 天文档/资产/规划工作全部上墙)
+**最后更新**：2026-05-27（v16:A1 完成 — UI规格 §1.3.1《字号 ×2 Reflow 规则》落地,8 铁律 + 验收矩阵 + 主菜单/游戏页/Mind Stats 三屏示意 + Unity TMP 契约)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,10 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v16 更新)
+* ✅ **A1 完成 — UI规格 §1.3.1《字号 ×2 Reflow 规则》v1.1**:把 WCAG 1.4.4 + 1.4.10 落到强制契约——**8 条总原则**(无横向滚动 / 无截断 / 无重叠 / 按钮高度自适应 / 多行顺势换行 / 数字单位不分割 / 触控目标不缩水 / 棋盘独立缩放);**验收测试矩阵 5 用例**(系统 100%-200% × 应用 Normal/XLarge × 横竖屏 / 3 机型);**3 屏关键 reflow 示意**(主菜单 / 游戏页 / Mind Stats,均给出基准 vs ×2 双图对比);**Unity 实现契约**(TMP_Text / LayoutElement / VerticalLayoutGroup / ContentSizeFitter / Canvas Scaler 关键设置 + 4 项禁用反模式);**三层字号叠加模型**(设计字号 × 应用档 × 系统字号,极端组合 60sp 正文)
+* 📝 **§5.5 A1 打勾**,搬迁到本节;UI 规格主版本号 v1.0 → v1.1
 
 ### 2026-05-27(v15 更新)
 * ✅ **新增 §5.5《Unity 安装前可并行推进的工作》**:把"账号审核 + Unity 装机"等待期可并行推进的 7 组工作上墙——A 文档收尾 WCAG 5 项 P2(~3h)/ B 30 关 MVP 蓝图(~1-2d)/ C AI 玩法算法深化(~0.5-1d)/ D 视觉资产 6 张(~0.5d)/ E Firebase 埋点全清单(~2-3h)/ F Play Store 上架素材(~0.5-1d)/ G 测试设计(~0.5d);总量 3-5 个工作日,与 1-2 周账号审核期完全并行
@@ -210,7 +214,7 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 
 > 上次审计撤回了虚构 P0 后留下 5 项实打实的 P2 待办,趁还热完成可以让 UI 文档批次彻底闭环。
 
-* [ ] **A1**:字号 ×2 reflow 规则补到 `docs/UI规格.md` §1(老年用户系统字体放大 200% 时,所有 8 屏不应有横向滚动 / 截断 / 重叠;给出 3 屏关键布局的 reflow 示意)
+* [x] **A1**:字号 ×2 reflow 规则补到 `docs/UI规格.md` §1.3.1(8 条铁律 + 验收测试矩阵 + 3 屏 reflow 示意 + Unity 实现契约 + 三层字号叠加模型)— 2026-05-27 完成
 * [ ] **A2**:a11y 插件选型决策写入 `docs/架构纲要.md` §12 + 新建 `docs/adr/ADR-008-a11y插件选型.md`(候选:UAP / 自研 / Unity Accessibility Plugin;评估维度:TalkBack/VoiceOver 双平台支持 / Focus order / Screen reader 标签 / 维护活跃度)
 * [ ] **A3**:`FocusManager` 设计补到 `docs/架构纲要.md` §12(键盘 Tab 序、手柄 D-pad 跳转、Modal 内焦点陷阱、回到上次焦点点的契约)
 * [ ] **A4**:Hint 气泡可手动关闭规则补到 `docs/UI规格.md` 游戏屏 + `design/prototypes/Demo.html` 同步(点击气泡空白处 / 5 秒自动消失二选一,目前 Demo 是定时消失,加上手动关闭按钮)

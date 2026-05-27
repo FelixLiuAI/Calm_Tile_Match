@@ -1,0 +1,388 @@
+# Calm Tile Match · 设计 Token 索引
+
+**版本**:v1.0
+**编写日期**:2026-05-27
+**适用阶段**:阶段 1 起永久维护
+**关联文档**:《UI规格》§1(色彩/字号/间距/圆角原始定义)、《动效规格》§3(动效 token 原始定义)
+**主要受众**:Unity 实装的 AI 工具 + 开发者 + 设计协作者
+
+> **本文档定位**:把分散在 UI规格 §1 与 动效规格 §3 的所有 token **集中索引**,提供:
+> ① 统一命名规范(点分式)
+> ② Unity C# 实现的代码骨架
+> ③ Light/Dark 主题映射规则
+> ④ 待定 token 追踪
+>
+> **原始值**仍由各源文档定义,本文档**冲突以源文档为准**——但日常查找以本文档为入口。
+
+---
+
+## 一、为什么需要 Token 索引
+
+Token 分散在多份文档里:
+- 颜色 / 字号 / 间距 / 圆角 → UI规格 §1.2-§1.6
+- 动效时长 / 缓动 / 距离 / 缩放 → 动效规格 §3
+- 触感反馈 → 动效规格 §5
+- 音效音量 → 动效规格 §5(分散在各动画里)
+
+实装时,开发会问:"`#7A9E7E` 是 success 还是 accent?"、"按钮按下用哪个 ease?"、"对话框圆角和按钮圆角是同一个 token 吗?" —— 没集中索引就靠记忆,易出现"同一种颜色用了 3 种名字"的漂移。
+
+**本文档解决**:一张索引表 + 命名规范 + Unity 实现骨架 = 所有 token 单点查找。
+
+---
+
+## 二、命名规范(Token Naming Convention)
+
+### 2.1 形式
+
+```
+{category}.{subcategory}[.{variant}][.{state}]
+```
+
+**示例**:
+- `color.bg.primary`
+- `color.text.disabled`
+- `color.accent.primary.dark`(深色主题下)
+- `font.body.size.default`
+- `dur.short`
+- `ease.soft-pop`
+- `space.4`
+- `radius.md`
+
+### 2.2 规则
+
+| # | 规则 | 反例 |
+|:--|:--|:--|
+| 1 | 全部小写,词与词用 `-`(连字符) | ❌ `color.bgPrimary` / ❌ `color.bg_primary` |
+| 2 | 层级用 `.` 分隔,**不超过 4 层** | ❌ `color.theme.light.bg.surface.primary` |
+| 3 | category 是名词(color/font/space/dur/ease/radius/touch/opacity/shadow) | ❌ `colors.*`(复数) |
+| 4 | 颜色/字号 token 永远跟语义,**不跟实现** | ❌ `color.green` / ✅ `color.success` |
+| 5 | 数值型 token 用 1-6 编号或 sm/md/lg/full,**不用具体像素** | ❌ `space.16px` / ✅ `space.3` |
+| 6 | 状态变体用 `.state`(disabled/hover/pressed),不用前缀 | ❌ `color.disabled.text` / ✅ `color.text.disabled` |
+
+### 2.3 Token 的"语义层"与"原值层"
+
+```
+语义层(本文档定义)       原值层(UI规格 §1.2 定义)
+color.bg.primary    →    #F7F4ED  (Light 主题)
+                    →    #1F2820  (Dark 主题)
+```
+
+实装时**只引用语义层名字**(`color.bg.primary`),不引用原值。主题切换由 ThemeManager 在原值层做映射。
+
+---
+
+## 三、Unity C# 实现约定
+
+### 3.1 推荐骨架
+
+```csharp
+// 文件:Assets/Scripts/UI/Tokens/DesignTokens.cs
+namespace FelixLiu.CalmTileMatch.UI
+{
+    public static class Tokens
+    {
+        public static class Color
+        {
+            public static class Bg
+            {
+                public static UnityEngine.Color Primary  => Theme.Get("color.bg.primary");
+                public static UnityEngine.Color Card     => Theme.Get("color.bg.card");
+                public static UnityEngine.Color Surface  => Theme.Get("color.bg.surface");
+            }
+            public static class Text
+            {
+                public static UnityEngine.Color Primary   => Theme.Get("color.text.primary");
+                public static UnityEngine.Color Secondary => Theme.Get("color.text.secondary");
+                public static UnityEngine.Color Disabled  => Theme.Get("color.text.disabled");
+            }
+            public static class Accent
+            {
+                public static UnityEngine.Color Primary   => Theme.Get("color.accent.primary");
+                public static UnityEngine.Color Secondary => Theme.Get("color.accent.secondary");
+            }
+            public static UnityEngine.Color Success => Theme.Get("color.success");
+            public static UnityEngine.Color Warning => Theme.Get("color.warning");
+            public static UnityEngine.Color Error   => Theme.Get("color.error");
+        }
+
+        public static class Font
+        {
+            public static class Size
+            {
+                // 单位:sp(已考虑系统字号缩放)
+                public static float Display => Scale.Apply(32f);
+                public static float H1      => Scale.Apply(24f);
+                public static float H2      => Scale.Apply(20f);
+                public static float Body    => Scale.Apply(18f);
+                public static float Caption => Scale.Apply(14f);
+                public static float Button  => Scale.Apply(20f);
+            }
+        }
+
+        public static class Space
+        {
+            public const float _1 = 4f;
+            public const float _2 = 8f;
+            public const float _3 = 16f;
+            public const float _4 = 24f;
+            public const float _5 = 32f;
+            public const float _6 = 48f;
+        }
+
+        public static class Radius
+        {
+            public const float Sm   = 8f;
+            public const float Md   = 12f;
+            public const float Lg   = 20f;
+            public const float Full = 999f;
+        }
+
+        public static class Touch
+        {
+            public const float MinTarget = 48f;  // dp
+            public const float MinSpacing = 8f;
+        }
+
+        public static class Dur  /* 见 动效规格 §3.1,这里只索引 */
+        {
+            public const float Instant       = 0f;
+            public const float Micro         = 0.08f;
+            public const float Short         = 0.15f;
+            public const float Base          = 0.30f;
+            public const float Relaxed       = 0.45f;
+            public const float Signature     = 0.60f;
+            public const float Ambient       = 4.00f;
+            public const float LongAmbient   = 6.00f;
+        }
+
+        public static class Ease  /* 见 动效规格 §3.2,这里只索引 */
+        {
+            public const DG.Tweening.Ease Enter    = DG.Tweening.Ease.OutCubic;
+            public const DG.Tweening.Ease Exit     = DG.Tweening.Ease.InCubic;
+            public const DG.Tweening.Ease Through  = DG.Tweening.Ease.InOutCubic;
+            public const DG.Tweening.Ease SoftPop  = DG.Tweening.Ease.OutBack;
+            public const DG.Tweening.Ease Gentle   = DG.Tweening.Ease.OutSine;
+            public const DG.Tweening.Ease Tactile  = DG.Tweening.Ease.OutQuart;
+            // ease.shake 是自定义 AnimationCurve,在 ShakeCurve.asset
+        }
+    }
+}
+```
+
+### 3.2 反模式
+
+```csharp
+// ✗ 错误 1:直接硬编码颜色
+image.color = new Color(0xF7 / 255f, 0xF4 / 255f, 0xED / 255f);
+
+// ✗ 错误 2:语义错位
+errorBanner.color = Tokens.Color.Accent.Primary;  // 错误应该用 Error
+
+// ✗ 错误 3:绕过主题系统
+image.color = Tokens.Color.Bg.Primary;
+// 后来在 Dark Theme 下不变 —— 因为缓存了 Light 值
+// 应该订阅 ThemeChanged 事件,主题变化时刷新
+
+// ✗ 错误 4:用具体像素
+RectTransform.anchoredPosition = new Vector2(16f, 0);  // 不要硬编码
+RectTransform.anchoredPosition = new Vector2(Tokens.Space._3, 0);  // ✓
+```
+
+---
+
+## 四、Token 索引总表
+
+### 4.1 颜色 Token(`color.*`)
+
+| Token 名 | Light 主题值 | Dark 主题值 | 用途 | 源文档 |
+|:--|:--|:--|:--|:--|
+| `color.bg.primary` | `#F7F4ED` | `#1F2820` | 全局背景 | UI规格 §1.2 |
+| `color.bg.card` | `#FFFFFF` | `#2A3329` | 卡片背景 | UI规格 §1.2 |
+| `color.bg.surface` | `#EDE8DC` | `#243025` | 次级表面 | UI规格 §1.2 |
+| `color.text.primary` | `#2E3A2C` | `#E5E2D6` | 主文本 | UI规格 §1.2 |
+| `color.text.secondary` | `#6B7567` | `#9DA89B` | 次级文本 | UI规格 §1.2 |
+| `color.text.disabled` | `#A9AFA7` | `#5A6259` ⚠️ | 禁用文本 | UI规格 §1.2(深色暂用估算值,**待定 #1**) |
+| `color.accent.primary` | `#7A9E7E` | `#9CC4A0` | 主强调 | UI规格 §1.2 |
+| `color.accent.secondary` | `#D9B98E` | `#C9A87E` ⚠️ | 次强调 | UI规格 §1.2(深色暂用估算值,**待定 #1**) |
+| `color.success` | `#7A9E7E` | `#9CC4A0` | 成功 = accent.primary 别名 | UI规格 §1.2 |
+| `color.warning` | `#D9B98E` | `#C9A87E` | 警告 = accent.secondary 别名 | UI规格 §1.2 |
+| `color.error` | `#C77B5B` | `#D89376` ⚠️ | 错误(柔和赭红) | UI规格 §1.2(深色待定 #1) |
+| `color.divider` | `#E0DDD4` | `#3A4439` ⚠️ | 分割线 | UI规格 §1.2(深色待定 #1) |
+| `color.shadow` | `rgba(46,58,44,0.08)` | `rgba(0,0,0,0.20)` ⚠️ | 阴影 | UI规格 §1.2(深色待定 #1) |
+| `color.tile.bg.default` | `#FFFFFF` | `#2A3329` | 牌面默认 = bg.card 别名 | 待显式定义,**待定 #2** |
+| `color.tile.bg.selected` | `#7A9E7E15` | `#9CC4A025` | 牌面选中(accent + 15% 不透明) | 待显式定义,**待定 #2** |
+| `color.tile.border.selected` | `#7A9E7E` | `#9CC4A0` | 牌面选中描边 | 待显式定义,**待定 #2** |
+| `color.overlay.modal` | `rgba(0,0,0,0.40)` | `rgba(0,0,0,0.60)` | 模态背后黑色蒙层 | 动效规格 §4.2(隐含) |
+| `color.particle.match` | `#7A9E7E` | `#9CC4A0` | 匹配粒子色 = accent.primary 别名 | 动效规格 §5.2 |
+
+**⚠️ 标记的"深色估算值"** 是本索引文档的建议值,需 UI规格 §1.2 正式补充。当前以本表为准。
+
+### 4.2 字体 Token(`font.*`)
+
+| Token 名 | 值 | 用途 | 源文档 |
+|:--|:--|:--|:--|
+| `font.family.latin` | `Inter` | 拉丁字符 | UI规格 §1.3 |
+| `font.family.cjk` | `Noto Sans CJK` | 中文/日文/韩文 | UI规格 §1.3 |
+| `font.weight.regular` | 400 | 正文 | UI规格 §1.3 |
+| `font.weight.semibold` | 600 | H2 / 按钮 | UI规格 §1.3 |
+| `font.weight.bold` | 700 | Display / H1 | UI规格 §1.3 |
+| `font.size.display` | 32sp(N)/40sp(L)/48sp(XL) | 主标题 | UI规格 §1.3 |
+| `font.size.h1` | 24sp/30sp/36sp | 屏幕标题 | UI规格 §1.3 |
+| `font.size.h2` | 20sp/25sp/30sp | 段落标题 | UI规格 §1.3 |
+| `font.size.body` | 18sp/24sp/30sp | 正文 | UI规格 §1.3 |
+| `font.size.body-sm` | 16sp/20sp/24sp | 次级正文 | UI规格 §1.3 |
+| `font.size.caption` | 14sp/18sp/22sp | 标签(底线 14sp) | UI规格 §1.3 |
+| `font.size.button` | 20sp/25sp/30sp | 按钮文字 | UI规格 §1.3 |
+| `font.size.min-absolute` | 16sp | 绝对最小字号(Caption 在 Normal 档也必须 ≥) | UI规格 §1.3 |
+
+**字号档位 N/L/XL** 对应 Comfort 设置的 Smaller/Default/Larger(实际:N=18sp 是 Default,L=24sp 是 Larger,XL=30sp 是更大档,需在 Comfort 屏增加)。**待定 #3**:档位数与文案最终对齐。
+
+### 4.3 间距 Token(`space.*`)
+
+| Token 名 | 值 | 用途 | 源文档 |
+|:--|:--|:--|:--|
+| `space.1` | 4dp | 元素内紧贴 | UI规格 §1.4 |
+| `space.2` | 8dp | 元素间小间距 | UI规格 §1.4 |
+| `space.3` | 16dp | 段落 / 卡片内 padding | UI规格 §1.4 |
+| `space.4` | 24dp | 卡片间 / 页面 padding | UI规格 §1.4 |
+| `space.5` | 32dp | 大段间隔 | UI规格 §1.4 |
+| `space.6` | 48dp | 屏幕级分区 | UI规格 §1.4 |
+
+### 4.4 圆角 Token(`radius.*`)
+
+| Token 名 | 值 | 用途 | 源文档 |
+|:--|:--|:--|:--|
+| `radius.sm` | 8dp | 小按钮 / 标签 | UI规格 §1.5 |
+| `radius.md` | 12dp | 卡片 / 输入框 / 牌面 | UI规格 §1.5 |
+| `radius.lg` | 20dp | 大按钮 / 弹窗 | UI规格 §1.5 |
+| `radius.full` | 999dp | 圆形按钮 | UI规格 §1.5 |
+
+**禁用 `radius.none`(0dp)** —— 详见 UI规格 §1.5。
+
+### 4.5 触控 Token(`touch.*`)
+
+| Token 名 | 值 | 用途 | 源文档 |
+|:--|:--|:--|:--|
+| `touch.min-target` | 48dp | 所有可点击元素最小尺寸 | UI规格 §1.6 |
+| `touch.recommended` | 56dp | 主 CTA 按钮推荐尺寸 | Onboarding §五屏 0a |
+| `touch.min-spacing` | 8dp | 相邻可点击元素最小间距 | UI规格 §1.6 |
+
+### 4.6 时长 Token(`dur.*`) — **完整定义见动效规格 §3.1**
+
+| Token | 值 | 索引 |
+|:--|:--|:--|
+| `dur.instant` | 0ms | Reduced Motion |
+| `dur.micro` | 80ms | 按钮按下 |
+| `dur.short` | 150ms | 牌选中、Toggle |
+| `dur.base` | 300ms | 屏幕转场 |
+| `dur.relaxed` | 450ms | 牌消除、卡片浮现 |
+| `dur.signature` | 600ms | 通关、Welcome |
+| `dur.ambient` | 4000ms | 呼吸光晕周期 |
+| `dur.long-ambient` | 6000ms | 背景渐变呼吸 |
+
+### 4.7 缓动 Token(`ease.*`) — **完整定义见动效规格 §3.2**
+
+| Token | DOTween Ease | 索引 |
+|:--|:--|:--|
+| `ease.enter` | `OutCubic` | 入场 |
+| `ease.exit` | `InCubic` | 退场 |
+| `ease.through` | `InOutCubic` | 状态切换 |
+| `ease.soft-pop` | `OutBack`(overshoot=1.05) | 模态/通关 |
+| `ease.gentle` | `OutSine` | 呼吸/脉动 |
+| `ease.tactile` | `OutQuart` | 按钮触感 |
+| `ease.shake` | 自定义 AnimationCurve | 错误抖动 |
+
+### 4.8 距离 / 缩放 / 不透明度 Token — **完整定义见动效规格 §3.3**
+
+| Token | 值 | 索引 |
+|:--|:--|:--|
+| `dist.nudge-x` | ±6dp | 抖动横向 |
+| `dist.lift-y` | -4dp | 牌选中上浮 |
+| `dist.drop-y` | +20dp → 0 | 卡片入场 |
+| `scale.press` | 0.96 | 按钮按下 |
+| `scale.pop` | 1.05 | 入场 overshoot |
+| `scale.breath-min` | 1.00 | 呼吸下限 |
+| `scale.breath-max` | 1.03 | 呼吸上限 |
+| `opacity.idle-pulse-min` | 0.55 | 脉动最暗 |
+| `opacity.disabled` | 0.40 | 不可用元素 |
+
+### 4.9 阴影 Token(`shadow.*`) — **新增**
+
+UI规格 §1.2 只有一个 `--shadow` 值,实装时不够用。本索引扩展:
+
+| Token 名 | Light 值 | Dark 值 | 用途 |
+|:--|:--|:--|:--|
+| `shadow.sm` | `0 1px 2px rgba(46,58,44,0.06)` | `0 1px 2px rgba(0,0,0,0.30)` | 牌面、小按钮 |
+| `shadow.md` | `0 2px 8px rgba(46,58,44,0.08)` | `0 2px 8px rgba(0,0,0,0.40)` | 卡片(原 `--shadow`) |
+| `shadow.lg` | `0 8px 24px rgba(46,58,44,0.12)` | `0 8px 24px rgba(0,0,0,0.50)` | 弹窗、模态 |
+
+**待定 #4**:UI规格 §1.2 需正式收录这 3 级。
+
+### 4.10 层级 Z-Order Token(`layer.*`) — **新增**
+
+Unity Canvas 排序约定:
+
+| Token 名 | 值 | 用途 |
+|:--|:--|:--|
+| `layer.background` | 0 | 棋盘背景、主题渐变 |
+| `layer.board` | 10 | 牌面 |
+| `layer.tile-effects` | 20 | 牌选中描边、粒子 |
+| `layer.hud` | 30 | 顶部分数、Hint 按钮 |
+| `layer.overlay` | 40 | 暂停 / 通关蒙层 |
+| `layer.modal` | 50 | 暂停 / 通关面板 |
+| `layer.toast` | 60 | 全局提示 |
+| `layer.tutorial-guide` | 70 | Onboarding 引导脉动 |
+
+**待定 #5**:架构纲要 §9 Render 章节落实。
+
+---
+
+## 五、Light → Dark 主题映射规则
+
+实装时,ThemeManager 监听系统主题 + 用户偏好,变化时:
+
+1. 遍历所有用 `Tokens.Color.*` 引用的组件
+2. 触发 `OnThemeChanged` 事件
+3. 各 UI 组件订阅事件,刷新颜色属性
+4. 加 `dur.base`(300ms) `ease.through` 过渡
+
+**禁止**:直接读取主题值后缓存(导致主题切换不响应)。
+
+---
+
+## 六、待定 Token 追踪
+
+| # | 待定项 | 源 | 建议时机 |
+|:--|:--|:--|:--|
+| 1 | Dark 主题 5 个颜色(`text.disabled` / `accent.secondary` / `error` / `divider` / `shadow`)正式定值 | UI规格 §1.2 | 阶段 1 启动前 |
+| 2 | `color.tile.bg.selected` 与 `color.tile.border.selected` 显式 token 化 | UI规格 §1.2 + §1.6 | 阶段 1 启动前 |
+| 3 | 字号档位数(2 档 N/L 还是 3 档 N/L/XL),与 Onboarding §五屏 0c 文案对齐 | UI规格 §1.3 + Onboarding §五 | 阶段 1 Week 1 |
+| 4 | 阴影 3 级(sm/md/lg)正式收录 | UI规格 §1.2 | 阶段 1 启动前 |
+| 5 | Layer Z-Order 在架构纲要 §9 Render 章节落实 | 架构纲要 §9 | 阶段 1 启动前 |
+| 6 | 局部色调子系统(关卡难度色阶 / 主题包扩展色板) | 阶段 2 主题包功能时 | 阶段 2 启动时 |
+
+---
+
+## 七、与其他文档的关系
+
+| 文档 | 关系 |
+|:--|:--|
+| `docs/UI规格.md` §1.2-§1.6 | 颜色 / 字号 / 间距 / 圆角 / 触控 **原值定义**;本索引引用 |
+| `docs/动效规格.md` §3 | 动效 token **原值定义**;本索引索引 |
+| `docs/Onboarding设计.md` | 直接引用本索引,不重复定义 token |
+| `docs/架构纲要.md` §13 本地化 | LocalizationCatalog 与 `font.family.*` 配合(CJK/Latin 字体切换) |
+| `Assets/Scripts/UI/Tokens/DesignTokens.cs`(未来) | 本索引第三节是该文件的骨架 |
+
+---
+
+## 八、版本历史
+
+| 版本 | 日期 | 变更 |
+|:--|:--|:--|
+| v1.0 | 2026-05-27 | 初版:命名规范、Unity C# 骨架、9 类 token(color/font/space/radius/touch/dur/ease/dist + shadow + layer)完整索引、Light/Dark 映射规则、6 项待定追踪 |
+
+---
+
+**文档结束**
+
+实装时:用 token 名查本索引第四节 → 知道当前值 → 知道源文档(若需修改) → 在源文档改 → 本索引同步;**禁止在代码里硬编码原值**。

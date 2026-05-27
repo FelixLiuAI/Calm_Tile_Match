@@ -71,6 +71,7 @@ Unity MVP 开发)。
 * UI规格 全文(8 屏 + 组件库)
 * **Onboarding设计 全文**(首次启动的 3 屏:Welcome / Mini Tutorial / Comfort)
 * **动效规格 全文**(Token / DOTween / 牌交互 / 转场 / Reduced Motion 降级表)
+* **设计Token索引 全文**(颜色/字体/间距/圆角/触控/时长/缓动统一命名 + Unity C# 实现骨架)
 * 架构纲要 §9(EventBus)
 * 架构纲要 §12(可访问性)
 * 架构纲要 §13(本地化)

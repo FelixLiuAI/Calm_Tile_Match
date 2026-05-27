@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v9:新增动效规格 v1.0——动画 Token 体系 + 全场景动画详参)
+**最后更新**：2026-05-27（v10:新增设计 Token 索引 v1.0——统一颜色/字体/间距/圆角/触控/时长/缓动命名 + Unity C# 实现骨架)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,11 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v10 更新)
+* ✅ **设计 Token 索引 v1.0 交付**(`docs/设计Token索引.md`,约 370 行,8 章):把散落在 UI规格 §1 + 动效规格 §3 的 token 集中到单一索引,定义命名约定 `{category}.{subcategory}[.{variant}][.{state}]`(≤4 层、全小写、kebab-case);完整覆盖 8 类——color(Light+Dark 双值)、font(三档字号 Normal/Large/XLarge)、space(1-6)、radius(sm/md/lg/full)、touch(min 48dp / rec 56dp)、dur、ease、dist/scale/opacity;新增 shadow.sm/md/lg(原 UI规格 只有 1 个阴影值)、layer.*(Z 序)两类;Unity 端给出 `Tokens.Color.Bg.Primary`/`Tokens.Space._3` 等嵌套静态类骨架 + ThemeManager 模式 + 4 个反模式
+* 📝 **跟踪 6 项 token 待补完事项**:5 个暗色模式值缺失、tile 专属颜色未独立、字号档与 Onboarding 对齐、阴影与层级正式化
+* 📝 **同步索引**:README 文档导航(+1)、HANDOFF 任务 E(+1)、PROJECT_STATUS §9 文档清单(10→11 项)
 
 ### 2026-05-27(v9 更新)
 * ✅ **动效规格 v1.0 交付**(`docs/动效规格.md`,约 500 行,16 章):把 UI规格 §1.7 + §4 的概要表升级为完整实装规格——8 个时长 token、7 个缓动 token(含 DOTween Ease 映射)、自定义曲线关键帧、距离/缩放 token;覆盖屏幕转场 / 模态 / 牌交互(选中/匹配/失败/阻塞/Hint)/ 棋盘 / UI 组件 / Onboarding / Ambient / Mind Stats 全场景;每条含时序图、音效时点、触感、粒子参数;附性能预算、Reduced Motion 降级表(11 项)、DOTween 反模式
@@ -218,10 +223,11 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 | 4 | UI 规格 v1.0 | `docs/UI规格.md` | UI 元素清单、布局、行为(动效部分为速查概要) | 阶段切换时 |
 | 5 | **Onboarding 设计 v1.0** | `docs/Onboarding设计.md` | 首次启动 3 屏流程 + 用户细分 + 跳过逻辑 + 埋点 | 阶段 2 A/B 测试时 |
 | 6 | **动效规格 v1.0** | `docs/动效规格.md` | Token / DOTween / 牌交互 / 转场 / Reduced Motion 降级表 | Unity 实装时随调 |
-| 7 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
-| 8 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
-| 9 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
-| 10 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
+| 7 | **设计 Token 索引 v1.0** | `docs/设计Token索引.md` | 颜色/字号/间距/圆角/触控/时长/缓动/层级统一命名 + Unity `Tokens.*` C# 骨架 | Token 任何变更时同步 |
+| 8 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
+| 9 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
+| 10 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
+| 11 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
 
 ---
 

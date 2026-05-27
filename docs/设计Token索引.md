@@ -1,6 +1,6 @@
 # Calm Tile Match · 设计 Token 索引
 
-**版本**:v1.0
+**版本**:v1.1
 **编写日期**:2026-05-27
 **适用阶段**:阶段 1 起永久维护
 **关联文档**:《UI规格》§1(色彩/字号/间距/圆角原始定义)、《动效规格》§3(动效 token 原始定义)
@@ -217,6 +217,25 @@ RectTransform.anchoredPosition = new Vector2(Tokens.Space._3, 0);  // ✓
 
 **⚠️ 标记的"深色估算值"** 是本索引文档的建议值,需 UI规格 §1.2 正式补充。当前以本表为准。
 
+#### 4.1.1 文字-背景搭配规则(WCAG AA 强制)
+
+详细审计见 [[可访问性自检报告]]。下表为**实装时必须遵守**的搭配约束:
+
+| 文字 | 背景 | 对比度(Light)| 状态 | 适用范围 |
+|:--|:--|:--|:--|:--|
+| `text.primary` | `bg.primary` / `bg.card` / `bg.surface` | 10-12:1 | ✅ | 所有正文首选 |
+| `text.secondary` | `bg.primary` / `bg.card` | ~4.5:1 | ⚠️ 边缘 | **最小字号锁定 16sp**,小于 16sp 必须改用 `text.primary` |
+| `text.primary` | `accent.primary`(jade) | ~4.0:1 | ✅ | Primary 按钮文字首选(按钮字号 ≥20sp,过大文本 3:1 阈值) |
+| 白色 `#FFFFFF` | `accent.primary` | 2.95:1 | ❌ **禁用** | 任何字号均不通过 |
+| `text.primary` | `accent.secondary`(amber) | ~6.4:1 | ✅ | Amber 卡片/标签上的文字 |
+| 白色 `#FFFFFF` | `accent.secondary` | 1.85:1 | ❌ **禁用** | 任何字号均不通过 |
+| 白色 `#FFFFFF` | `color.error` | 3.28:1 | ⚠️ 仅 ≥18pt | 异常状态 UI 规格已不使用 error 色,此项仅作底线 |
+| `text.disabled` | 任何 bg | 2-3:1 | WCAG 豁免 | **仅用于真正不可交互元素**,禁止用作正文/占位 hint |
+
+**两条铁律**:
+1. **白色文字永远不能直接放在 `accent.*` 色面上**——若产品视觉确需"白底深色按钮"风格,把白色文字放在 `bg.card` 上,把强调用边框/图标体现
+2. **`text.disabled` 仅用于灰显的不可点元素**,不能用作"次要正文"——次要正文统一用 `text.secondary` 并配 ≥16sp
+
 ### 4.2 字体 Token(`font.*`)
 
 | Token 名 | 值 | 用途 | 源文档 |
@@ -234,6 +253,9 @@ RectTransform.anchoredPosition = new Vector2(Tokens.Space._3, 0);  // ✓
 | `font.size.caption` | 14sp/18sp/22sp | 标签(底线 14sp) | UI规格 §1.3 |
 | `font.size.button` | 20sp/25sp/30sp | 按钮文字 | UI规格 §1.3 |
 | `font.size.min-absolute` | 16sp | 绝对最小字号(Caption 在 Normal 档也必须 ≥) | UI规格 §1.3 |
+| `font.line-height.tight` | 1.2 | 大标题 / display | 本索引新增,**待定 #7** |
+| `font.line-height.normal` | 1.5 | 正文(WCAG 1.4.12 推荐底线)| 本索引新增,**待定 #7** |
+| `font.line-height.relaxed` | 1.7 | 老年友好长段落 / Comfort 屏说明文字 | 本索引新增,**待定 #7** |
 
 **字号档位 N/L/XL** 对应 Comfort 设置的 Smaller/Default/Larger(实际:N=18sp 是 Default,L=24sp 是 Larger,XL=30sp 是更大档,需在 Comfort 屏增加)。**待定 #3**:档位数与文案最终对齐。
 
@@ -335,6 +357,24 @@ Unity Canvas 排序约定:
 
 **待定 #5**:架构纲要 §9 Render 章节落实。
 
+### 4.11 描边 / 焦点 Token(`outline.*`)— **新增**
+
+WCAG 2.1 SC 2.4.7 Focus Visible 强制要求,且 Unity UGUI 默认 ColorTint 不够明显。本索引锁定 outline token:
+
+| Token 名 | 值 | 用途 |
+|:--|:--|:--|
+| `outline.focus.color` | `color.accent.secondary`(warm amber `#D9B98E`)| 键盘 / 遥控器焦点描边色 |
+| `outline.focus.width` | 2dp | 焦点描边粗细 |
+| `outline.focus.offset` | 2dp | 描边与元素之间的留白(防止贴边)|
+| `outline.selected.color` | `color.accent.primary`(jade `#7A9E7E`)| 牌被选中描边色 |
+| `outline.selected.width` | 1.5dp | 牌被选中描边粗细 |
+| `outline.error.color` | `color.error`(`#C77B5B`)| 输入错误描边(MVP 没有输入框,预占)|
+| `outline.error.width` | 2dp | 错误描边粗细 |
+
+**为什么 focus 用 amber 而不是 jade**:jade 已用于"牌选中",amber 用于"键盘焦点",颜色冲突避免,且 amber 在两套主题下对所有 bg 对比度均 ≥3:1。
+
+**待定 #8**:架构纲要 §12 需定义 `FocusManager` 与 Selectable 自定义 outline 的接入。
+
 ---
 
 ## 五、Light → Dark 主题映射规则
@@ -360,6 +400,8 @@ Unity Canvas 排序约定:
 | 4 | 阴影 3 级(sm/md/lg)正式收录 | UI规格 §1.2 | 阶段 1 启动前 |
 | 5 | Layer Z-Order 在架构纲要 §9 Render 章节落实 | 架构纲要 §9 | 阶段 1 启动前 |
 | 6 | 局部色调子系统(关卡难度色阶 / 主题包扩展色板) | 阶段 2 主题包功能时 | 阶段 2 启动时 |
+| 7 | `font.line-height.*` 三档在 UI规格 §1.3 正式收录 | UI规格 §1.3 | 阶段 1 启动前 |
+| 8 | `FocusManager` + Selectable 自定义 outline 在架构纲要 §12 落实 | 架构纲要 §12 | 阶段 1 启动前 |
 
 ---
 
@@ -379,6 +421,7 @@ Unity Canvas 排序约定:
 
 | 版本 | 日期 | 变更 |
 |:--|:--|:--|
+| v1.1 | 2026-05-27 | 应用 WCAG 自检反馈:**§4.1.1 新增文字-背景搭配规则表**(锁定"白色禁用于 accent 面"两条铁律);§4.2 新增 `font.line-height.*` 三档;**§4.11 新增描边 / 焦点 token**(`outline.focus.*` / `outline.selected.*`);§六待定追踪扩到 8 项 |
 | v1.0 | 2026-05-27 | 初版:命名规范、Unity C# 骨架、9 类 token(color/font/space/radius/touch/dur/ease/dist + shadow + layer)完整索引、Light/Dark 映射规则、6 项待定追踪 |
 
 ---

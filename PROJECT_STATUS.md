@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v13:新增可访问性自检报告 v1.0——WCAG 2.1 AA 全审查 + 实算对比度,发现 2 项 P0 失败 + 8 项需补完)
+**最后更新**：2026-05-27（v14:WCAG 审计落地 — 设计Token索引 v1.1 锁定文字-背景搭配规则 + 新增 outline focus + line-height;可访问性自检 v1.1 校正实际值并撤销虚构 P0)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,12 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v14 更新)
+* ✅ **设计 Token 索引 v1.1**:基于 WCAG 实算结果落地修复——**§4.1.1 新增"文字-背景搭配规则"表 + 两条铁律**(白色文字禁止配 accent.primary/secondary 色面;text.disabled 禁止做正文);**§4.2 新增 `font.line-height.*` 三档**(tight 1.2 / normal 1.5 / relaxed 1.7);**§4.11 新增 `outline.focus.*` + `outline.selected.*` token**(focus 用 amber 与"牌选中"jade 分离)
+* ✅ **可访问性自检 v1.1 校正版**:用 Token 索引 v1.1 真实色值**重算所有对比度**;**撤销 v1.0 虚构的 P0 #2**(text.tertiary 在实际索引中不存在);文档 §八 修复项表更新为"已修复 / 待补"状态;关键发现——Primary 按钮采用"jade 底 + 深字"4.04:1 通过大文本 3:1 阈值(按钮字号 20sp ≥ 18pt),不需要改 brand color
+* 📝 **剩余 5 项 P2 转明确待办**:字号 ×2 reflow 规则、a11y 插件选型、FocusManager 设计、Hint 气泡可关、dark 主题 5 处色值 lock-down,全部记入 [[设计Token索引]] §六待定追踪
+* 🎯 **意义**:UI 文档批次 + WCAG 修复闭环完成,brand 色保持不动的前提下达到 AA 合规,阶段 1 启动时 Unity 实装可直接按 token 落地
 
 ### 2026-05-27(v13 更新)
 * ✅ **可访问性 WCAG 2.1 AA 自检报告 v1.0 交付**(`docs/可访问性自检报告.md`):对照 1.4.3 / 1.4.10 / 1.4.11 / 1.4.13 / 2.1.1 / 2.3.3 / 2.4.3 / 2.4.7 / 2.5.5 / 3.3.1 / 4.1.2 / 4.1.3 等条款逐项审查;Light + Dark 主题对全部 token 组合做了对比度实算

@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v11:新增异常状态 UI 规格 v1.0——12 种异常/空状态/边界条件统一文案 + 行动按钮 + 埋点契约)
+**最后更新**：2026-05-27（v12:新增本地化文案表 v1.0——187 条 EN+ZH 字符串 + 命名规范 + Unity Localization 实装契约)
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -54,6 +54,13 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-27(v12 更新)
+* ✅ **本地化文案表 v1.0 交付**(`docs/本地化文案表.md`):聚合 13 个 scope 共 **187 条**用户面字符串(common 25 / onboarding 22 / splash 1 / menu 13 / level_select 11 / game 12 / pause 6 / level_complete 11 / stats 13 / weekly_garden 8 / settings 28 / error 30 / a11y 7);全部 EN+ZH 完工,JA/ES/PT 列预占阶段 3 上架前补完(共 ≈561 条待译)
+* 📝 **Key 命名约定锁定**:`{scope}.{element}[.{state|variant}]`,全小写 snake_case,≤4 段,动词按钮统一 `action_{primary|secondary|tertiary}`;占位符用命名式 `{name}/{count}/{minutes}` 而非位置式
+* 📝 **文案语气总规范**:5 项必须遵守(无 "AI" 字样 / 无医学声明 / 无评判词 / 句长上限 / 保留占位符)+ 各语言期望语调表
+* 📝 **Unity 实装契约**:推荐 Unity Localization Package,CSV 列定义,调用模式示例,Linter 检查项,Fallback 链(zh-Hant → zh-CN 等)
+* 📝 **同步索引**:README 文档导航(+1)、HANDOFF 任务 E(+1)、PROJECT_STATUS §9 文档清单(12→13 项)
 
 ### 2026-05-27(v11 更新)
 * ✅ **异常状态 UI 规格 v1.0 交付**(`docs/异常状态UI规格.md`):覆盖 UI规格 8 屏主流程之外的 12 种异常——E01 主菜单离线 / E02 广告加载失败 / E03 关卡数据加载失败 / E04 关卡无解 / E05 Mind Stats 空 / E06 Weekly Garden 数据不足 / E07 云存档冲突 / E08 Firebase 初始化失败 / E09 存储不足 / E10 强制更新 / E11 可选更新 / E12 后台过久恢复;每条含触发条件、视觉(引用 token)、EN/ZH 文案、行动按钮、可访问性、Firebase 埋点字段
@@ -232,10 +239,11 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 | 6 | **动效规格 v1.0** | `docs/动效规格.md` | Token / DOTween / 牌交互 / 转场 / Reduced Motion 降级表 | Unity 实装时随调 |
 | 7 | **设计 Token 索引 v1.0** | `docs/设计Token索引.md` | 颜色/字号/间距/圆角/触控/时长/缓动/层级统一命名 + Unity `Tokens.*` C# 骨架 | Token 任何变更时同步 |
 | 8 | **异常状态 UI 规格 v1.0** | `docs/异常状态UI规格.md` | 12 种异常/空状态/边界条件的视觉 + 文案 + 行动按钮 + 埋点契约 | 加新错误场景时随调 |
-| 9 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
-| 10 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
-| 11 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
-| 12 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
+| 9 | **本地化文案表 v1.0** | `docs/本地化文案表.md` | 187 条 EN+ZH 字符串(JA/ES/PT 预占)+ key 命名规范 + Unity Localization 契约 | 加新文案时同步 |
+| 10 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
+| 11 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
+| 12 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
+| 13 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
 
 ---
 

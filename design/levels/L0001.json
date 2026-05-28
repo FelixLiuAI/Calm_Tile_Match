@@ -1,0 +1,38 @@
+{
+  "id": "L0001",
+  "nameKey": "level.name.0001",
+  "displayName": "Quiet Start",
+  "layoutType": "Line",
+  "shapeWord": "line",
+  "difficulty": "Easy",
+  "adaptiveWeightBand": "R1",
+  "tileCount": 8,
+  "layers": 1,
+  "recommendedSeconds": 30,
+  "targetMoves": 4,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    { "x": 0, "y": 0, "z": 0, "type": "bamboo_1" },
+    { "x": 1, "y": 0, "z": 0, "type": "bamboo_2" },
+    { "x": 2, "y": 0, "z": 0, "type": "bamboo_2" },
+    { "x": 3, "y": 0, "z": 0, "type": "bamboo_3" },
+    { "x": 4, "y": 0, "z": 0, "type": "bamboo_3" },
+    { "x": 5, "y": 0, "z": 0, "type": "bamboo_4" },
+    { "x": 6, "y": 0, "z": 0, "type": "bamboo_4" },
+    { "x": 7, "y": 0, "z": 0, "type": "bamboo_1" }
+  ],
+  "metadata": {
+    "source": "demo_v0_1",
+    "author": "Felix",
+    "createdAt": "2026-05-28T00:00:00Z",
+    "notes": "Opening tutorial-safe level with multiple exposed matches."
+  }
+}

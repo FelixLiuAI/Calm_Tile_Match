@@ -1,0 +1,34 @@
+{
+  "id": "L0000",
+  "nameKey": "level.name.0000",
+  "displayName": "Template Level",
+  "layoutType": "CustomFlat",
+  "shapeWord": "template",
+  "difficulty": "Easy",
+  "adaptiveWeightBand": "R1",
+  "tileCount": 8,
+  "layers": 1,
+  "recommendedSeconds": 60,
+  "targetMoves": 4,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    { "x": 0, "y": 0, "z": 0, "type": "bamboo_1" },
+    { "x": 1, "y": 0, "z": 0, "type": "bamboo_2" },
+    { "x": 2, "y": 0, "z": 0, "type": "bamboo_2" },
+    { "x": 3, "y": 0, "z": 0, "type": "bamboo_1" }
+  ],
+  "metadata": {
+    "source": "design_doc",
+    "author": "Felix",
+    "createdAt": "2026-05-28T00:00:00Z",
+    "notes": "Template only. Replace all fields before production use."
+  }
+}

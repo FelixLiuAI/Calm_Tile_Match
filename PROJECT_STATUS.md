@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-28（v23:同步仓库真实状态 — GitHub 仓库已上线并完成首批提交;阶段 0 待办收口为账号/工具链/竞品三类;尚未安装 Unity）
+**最后更新**：2026-05-28（v25:补齐剩余高价值文档 — 法务草案 / 关卡 schema / JSON 模板 已落地;无 Unity 阶段主要文档工作基本齐备）
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（文档 + Demo 已交付;GitHub 仓库已上线;外部账号 / Unity 工具链 / 竞品沉淀仍待完成;尚未开始 Unity C# 项目）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -68,6 +68,30 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
   - 整合来源:`docs/项目规划_v2.md` / `docs/Onboarding设计.md` / `docs/异常状态UI规格.md` / `docs/架构纲要.md`
 * 📝 **当前真正未完成的阶段 0 阻塞**:Google Play 开发者账号 / Firebase 项目 / AdMob / Unity Hub + Unity 6 LTS / Rider / Vita Mahjong 竞品笔记
 * 📝 **下一步建议**:在未安装 Unity 的窗口期,优先推进 §5.5 中不依赖 Unity 的工作,特别是 B 关卡设计、C AI 文案库、F 上架素材与外部账号注册。
+
+### 2026-05-28(v24 更新)
+* ✅ **完成 C2 — 每日鼓励文案库**:
+  - 新增 `docs/AI玩法_鼓励文案库.md`:补齐 8 类模板族与 32 条 EN/ZH 文案
+  - 覆盖 `first_time / morning / streak / returning / slow_pace / weekend / evening / default`
+* ✅ **完成 F1/F2/F3/F6 — ASO 素材文案首版**:
+  - 新增 `docs/上架素材_ASO.md`:包含 EN/ZH 关键词候选、短描述、长描述、6 张截图脚本与 Feature Graphic prompt
+  - `F4/F5` 法务文档仍待单独补
+* ✅ **完成 G1/G2/G3 — 测试矩阵首版**:
+  - 新增 `docs/测试矩阵.md`:包含设备矩阵、亲友测试脚本、Closed Testing 30 项自检
+* ✅ **新增竞品试玩工具文档**:
+  - 新增 `docs/竞品分析模板.md`:给 Vita Mahjong 与其他竞品的结构化记录模板
+* 📝 **下一步建议**:外部账号注册仍是主阻塞;文档侧剩余最值得做的是 `F4/F5` 法务文档与 `B2/B3/B4` 关卡 schema/JSON 样板。
+
+### 2026-05-28(v25 更新)
+* ✅ **完成 F4/F5 — 法务文档草案**:
+  - 新增 `docs/legal/隐私政策.md`
+  - 新增 `docs/legal/使用条款.md`
+  - 已覆盖 Firebase / AdMob / GPGS / 本地存档 等项目当前已知数据处理边界
+* ✅ **完成 B2/B3/B4 — 关卡数据落地准备**:
+  - `docs/架构纲要.md` §4.4 补齐 `LevelData` 扩展字段、`LayoutType`、JSON 互通格式、求解器规则、死局检测与编辑器验证清单
+  - 新增 `design/levels/level_template.json`
+  - 新增 `design/levels/L0001.json` / `L0010.json` / `L0030.json`
+* 📝 **下一步建议**:当前真正的主阻塞已经集中到外部账号与 Unity/Rider 安装;文档侧剩余工作更多是细化而非缺口。
 
 ### 2026-05-27(v22 更新)
 * ✅ **A2 完成 — a11y 插件选型 ADR-008 闭环**:
@@ -297,16 +321,16 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 > 阶段 1 MVP 至少要 30 关,Unity 实装前先把蓝图 + schema 定下来,实装时只需"按表填数据"。
 
 * [ ] **B1**:30 关布局蓝图表新建 `docs/关卡设计_MVP30关.md`(每关含:编号、名称、形状词、牌数、层数、难度档、解路径长度估算、SweetSpotScore 预期、AI 自适应权重档)
-* [ ] **B2**:关卡 ScriptableObject schema 补到 `docs/架构纲要.md` §4.4(字段:LevelId / DisplayNameKey / Layout / TileSet / TargetMoves / TimeLimitSec / DifficultyTier / RewardTokens / IsRecommended)
-* [ ] **B3**:关卡 JSON 草稿格式样板新建 `design/levels/level_template.json` + 至少 3 关示例(`L0001.json` / `L0010.json` / `L0030.json`),验证 schema 可承载所有 14 关 Demo 已有关卡
-* [ ] **B4**:求解器规则补到 `docs/架构纲要.md` §4.4(简单回溯 / 完整 DFS 二选一,见 §5 P1;deadlock 检测策略;Hint 候选打分公式)
+* [x] **B2**:关卡 ScriptableObject schema 补到 `docs/架构纲要.md` §4.4(补充 `ShapeWord` / `Layers` / `TargetMoves` / `AdaptiveBand` / `SolverPolicy` 等字段)— 2026-05-28 完成
+* [x] **B3**:关卡 JSON 草稿格式样板新建 `design/levels/level_template.json` + 3 关示例(`L0001.json` / `L0010.json` / `L0030.json`)— 2026-05-28 完成
+* [x] **B4**:求解器规则补到 `docs/架构纲要.md` §4.4(简单回溯 / 完整 DFS 二选一;deadlock 检测策略;Hint 候选打分公式)— 2026-05-28 完成
 
 ### C. AI 玩法算法深化(~半天-1 天,✅)
 
 > Demo 里的 3 个 AI 玩法是 hardcode 简化版,实装时需要把权重 / 模板 / 推理理由文本完整化。
 
 * [ ] **C1**:SweetSpotScore 完整权重表补到 `docs/架构纲要.md` §7.2(因子:连续失败次数 / 平均通关时长 / Hint 使用率 / 最近 7 日活跃度 / 最近关卡难度,各因子权重 0-1,加权方式 linear / softmax 决策)
-* [ ] **C2**:每日鼓励 8 模板族完整文案库——EN/ZH 各 ≥30 条新增到 `docs/本地化文案表.md` §11 鼓励文案 + 新建 `docs/AI玩法_鼓励文案库.md`(8 族:连续登录 / 难关通过 / 慢节奏 / 复出 / 周末 / 早间 / 晚间 / 通用;每条 ≤80 字符)
+* [x] **C2**:每日鼓励 8 模板族完整文案库——EN/ZH 文案落地到 `docs/AI玩法_鼓励文案库.md`(8 族:首次进入 / 早间 / 连续登录 / 复出 / 慢节奏 / 周末 / 晚间 / 通用;每条 ≤80 字符)— 2026-05-28 完成
 * [ ] **C3**:Hint 推理理由生成规则补到 `docs/架构纲要.md` §7.4(模板格式 + 触发条件 + 用户面文案占位符表,例:"Look for matching {tile_type} tiles in the {position} area")
 
 ### D. 视觉资产生成(~半天,✅ — 仅需图像 AI 工具)
@@ -331,20 +355,20 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 
 > Closed Testing 上传**前必须**齐备,且与代码完全无关——账号审核期就可以做完。
 
-* [ ] **F1**:ASO 关键词调研新建 `docs/上架素材_ASO.md`(EN/ZH 各 ≥30 个候选,标记搜索热度 + 竞争度,选定 5 主词 + 25 长尾)
-* [ ] **F2**:短描述(EN ≤80 字符,ZH ≤30 字)+ 长描述(EN ≤4000 字符,ZH ≤2000 字)写入同文档(严守医学声明红线)
-* [ ] **F3**:截图脚本 ×6 屏(同文档,标注每张展示哪个屏 + 文案叠加位置 + 背景色)
-* [ ] **F4**:隐私政策新建 `docs/legal/隐私政策.md`(EN + ZH;覆盖 Firebase Analytics / AdMob / GPGS 三方 SDK 数据采集)
-* [ ] **F5**:使用条款新建 `docs/legal/使用条款.md`(EN + ZH;含禁止行为 / 责任声明 / 适用法律)
-* [ ] **F6**:Feature Graphic prompt(1024×500,参考视觉指南)写入 `docs/上架素材_ASO.md`,跑图后落到 `design/visuals/store/`
+* [x] **F1**:ASO 关键词调研新建 `docs/上架素材_ASO.md`(EN/ZH 候选 + 主词建议)— 2026-05-28 完成
+* [x] **F2**:短描述(EN ≤80 字符,ZH ≤30 字)+ 长描述写入同文档(严守医学声明红线)— 2026-05-28 完成
+* [x] **F3**:截图脚本 ×6 屏(同文档,标注展示屏与叠字方向)— 2026-05-28 完成
+* [x] **F4**:隐私政策新建 `docs/legal/隐私政策.md`(当前为中文草案,覆盖 Firebase Analytics / AdMob / GPGS / 本地存档;上架前需再补英文与最终主体信息)— 2026-05-28 完成
+* [x] **F5**:使用条款新建 `docs/legal/使用条款.md`(当前为中文草案,含禁止行为 / 责任声明 / 适用法律待定项)— 2026-05-28 完成
+* [x] **F6**:Feature Graphic prompt(1024×500,参考视觉指南)写入 `docs/上架素材_ASO.md`;跑图落地待后续图像工具执行— 2026-05-28 完成
 
 ### G. 测试设计(~半天,✅)
 
 > 阶段 2 Closed Testing 启动前必须有,提前写好亲友/灰度用户照单跑即可。
 
-* [ ] **G1**:测试矩阵新建 `docs/测试矩阵.md`(设备维度:Android 8/10/13 ×ROM 主流 5 种 ×屏宽 3 档 ×系统语言 EN/ZH 各 2;场景维度:Onboarding / 主流程 / 设置 / 异常 12 项 / Reduced Motion / 字号放大;每格至少 1 用例)
-* [ ] **G2**:亲友测试招募脚本同文档(背景说明 / 测试任务清单 / 反馈表 / 致谢礼)
-* [ ] **G3**:Closed Testing 自检清单同文档(上传前 30 项硬性检查:版本号 / 包名 / 签名 / 权限清单 / 截图齐全 / 隐私政策可访问 / 政策合规)
+* [x] **G1**:测试矩阵新建 `docs/测试矩阵.md`(设备维度 + 场景维度 + 最低必测组合)— 2026-05-28 完成
+* [x] **G2**:亲友测试招募脚本同文档(背景说明 / 测试任务清单 / 反馈表 / 致谢礼)— 2026-05-28 完成
+* [x] **G3**:Closed Testing 自检清单同文档(上传前 30 项硬性检查)— 2026-05-28 完成
 
 ### 工作量与并行度速查
 

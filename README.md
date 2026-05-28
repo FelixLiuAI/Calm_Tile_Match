@@ -87,6 +87,12 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 * **[docs/项目规划_v2.md](./docs/项目规划_v2.md)** —— 阶段切分 / 目标用户 / 健康感差异化 / Firebase 埋点 / 风险合规
 * **[docs/外部准备执行清单.md](./docs/外部准备执行清单.md)** —— Google Play / Firebase / AdMob / Unity / Rider / 竞品试玩的阶段 0 执行清单
 * **[docs/埋点事件清单.md](./docs/埋点事件清单.md)** —— 阶段 1-2 Firebase Analytics 事件、用户属性与 KPI 统一契约
+* **[docs/AI玩法_鼓励文案库.md](./docs/AI玩法_%E9%BC%93%E5%8A%B1%E6%96%87%E6%A1%88%E5%BA%93.md)** —— 8 类每日鼓励模板库,给本地 AI 模板系统和本地化用
+* **[docs/上架素材_ASO.md](./docs/%E4%B8%8A%E6%9E%B6%E7%B4%A0%E6%9D%90_ASO.md)** —— 关键词、商店描述、截图脚本、Feature Graphic prompt
+* **[docs/测试矩阵.md](./docs/%E6%B5%8B%E8%AF%95%E7%9F%A9%E9%98%B5.md)** —— 亲友测试与 Closed Testing 的设备矩阵和自检清单
+* **[docs/竞品分析模板.md](./docs/%E7%AB%9E%E5%93%81%E5%88%86%E6%9E%90%E6%A8%A1%E6%9D%BF.md)** —— Vita Mahjong 与其他竞品的结构化试玩模板
+* **[docs/legal/隐私政策.md](./docs/legal/%E9%9A%90%E7%A7%81%E6%94%BF%E7%AD%96.md)** —— 上架前可继续细化的隐私政策草案
+* **[docs/legal/使用条款.md](./docs/legal/%E4%BD%BF%E7%94%A8%E6%9D%A1%E6%AC%BE.md)** —— 上架前可继续细化的使用条款草案
 * **[docs/AI协作开发指南.md](./docs/AI协作开发指南.md)** —— 9 个提示词模板 + Review 清单 + AI 红线 + 实战开发顺序
 
 ### ⚙️ 技术架构

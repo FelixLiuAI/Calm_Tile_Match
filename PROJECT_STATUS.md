@@ -82,6 +82,15 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
   - 新增 `docs/竞品分析模板.md`:给 Vita Mahjong 与其他竞品的结构化记录模板
 * 📝 **下一步建议**:外部账号注册仍是主阻塞;文档侧剩余最值得做的是 `F4/F5` 法务文档与 `B2/B3/B4` 关卡 schema/JSON 样板。
 
+### 2026-05-28(v27 更新)
+* ✅ **B1 状态正式打勾**(`docs/关卡设计_MVP30关.md` + §5.5 B1 checkbox 同步):
+  - B1 文档其实在 d57c093 commit(19:18)已经交付,只是当时 §3 changelog 与 §5.5 checkbox 漏改;v26 commit(dfe236f)又补充了 13 种 LayoutType 模板与可视化预览器,把 B1 的"选模板 → 改坐标 → 套 tile.type"闭环
+  - 现状盘点:30 关全部 10 字段填齐(LevelId/Name/ShapeWord/TileCount/Layers/Difficulty/PathLen/SweetSpot/AdaptiveBand/Notes)+ 难度三档 + SweetSpotScore 映射 + 分段曲线说明 + Demo14 关映射 + 实装约束 6 条
+  - **意义**:阶段 1 启动时 Unity 求解器与关卡编辑器可直接按表喂数据;§5.5 B 组已全部完成(B1/B2/B3/B4 ✅)
+* 📝 **Unity 安装启动**:本会话同步启动 `brew install --cask unity-hub` + Hub GUI 登录(Google Sign-In)+ Personal License 激活(2026-05-28),Unity 6.4 (6000.4.8f1) Silicon Editor 正在 Hub 内下载;Android Build Support 模块待 Editor 完成后用 `unityhub` CLI 补装
+* 📝 **§5.5 当前真实剩余清单**:C1(SweetSpotScore 权重表差异化)/ C3(Hint 文案占位符表)/ D1-D6(图像 AI 跑的位图资产);A/B/E/F/G 五组已全部 ✅
+* 📝 **下一步建议**:Unity 装完后按架构纲要 §2 创建 Unity 项目骨架,跑通"阶段 0 → 阶段 1 切换检查清单"5 项
+
 ### 2026-05-28(v26 更新)
 * ✅ **新增 UI 功能图标集 v1**(`design/icons/ui/`):
   - 12 个 SVG 单色矢量图标:`hint` / `undo` / `shuffle` / `pause` / `play` / `settings` / `sound-on` / `sound-off` / `theme` / `back` / `close` / `stats`
@@ -340,7 +349,7 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 
 > 阶段 1 MVP 至少要 30 关,Unity 实装前先把蓝图 + schema 定下来,实装时只需"按表填数据"。
 
-* [ ] **B1**:30 关布局蓝图表新建 `docs/关卡设计_MVP30关.md`(每关含:编号、名称、形状词、牌数、层数、难度档、解路径长度估算、SweetSpotScore 预期、AI 自适应权重档)
+* [x] **B1**:30 关布局蓝图表新建 `docs/关卡设计_MVP30关.md`(30 关全表 10 字段:LevelId/Name/ShapeWord/TileCount/Layers/Difficulty/PathLen/SweetSpot/AdaptiveBand/Notes + 分段曲线说明 L01-10 建立信任 / L11-20 主体验 / L21-30 签名节奏 + Demo14 关映射 + 实装约束 6 条;配套 v26 已交付的 13 种 LayoutType 坐标模板与可视化预览器)— 2026-05-28 完成
 * [x] **B2**:关卡 ScriptableObject schema 补到 `docs/架构纲要.md` §4.4(补充 `ShapeWord` / `Layers` / `TargetMoves` / `AdaptiveBand` / `SolverPolicy` 等字段)— 2026-05-28 完成
 * [x] **B3**:关卡 JSON 草稿格式样板新建 `design/levels/level_template.json` + 3 关示例(`L0001.json` / `L0010.json` / `L0030.json`)— 2026-05-28 完成
 * [x] **B4**:求解器规则补到 `docs/架构纲要.md` §4.4(简单回溯 / 完整 DFS 二选一;deadlock 检测策略;Hint 候选打分公式)— 2026-05-28 完成

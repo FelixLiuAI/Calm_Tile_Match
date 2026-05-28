@@ -76,7 +76,7 @@ color.bg.primary    →    #F7F4ED  (Light 主题)
 ### 3.1 推荐骨架
 
 ```csharp
-// 文件:Assets/Scripts/UI/Tokens/DesignTokens.cs
+// 文件:Assets/_Project/Scripts/UI/Tokens/DesignTokens.cs
 namespace FelixLiu.CalmTileMatch.UI
 {
     public static class Tokens
@@ -439,7 +439,7 @@ WCAG 2.1 SC 2.4.7 Focus Visible 强制要求,且 Unity UGUI 默认 ColorTint 不
 | `docs/动效规格.md` §3 | 动效 token **原值定义**;本索引索引 |
 | `docs/Onboarding设计.md` | 直接引用本索引,不重复定义 token |
 | `docs/架构纲要.md` §13 本地化 | LocalizationCatalog 与 `font.family.*` 配合(CJK/Latin 字体切换) |
-| `Assets/Scripts/UI/Tokens/DesignTokens.cs`(未来) | 本索引第三节是该文件的骨架 |
+| `Assets/_Project/Scripts/UI/Tokens/DesignTokens.cs`(未来) | 本索引第三节是该文件的骨架 |
 
 ---
 

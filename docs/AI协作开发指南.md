@@ -989,8 +989,9 @@ google-services.json kept tracked for now; guard rule is in place
 
 * [ ] 选定主力 AI 工具（Cursor / Claude Code / Windsurf 二选一）
 * [ ] 完整读过《项目规划 v2》和《架构纲要 v2.0》至少一遍
-* [ ] 在 GitHub 仓库准备好 `CONTEXT.md` 模板
-* [ ] 准备好 `docs/snapshots/` 和 `docs/adr/` 目录
+* [x] 在 GitHub 仓库准备好 `CONTEXT.md` 模板（2026-05-27 已完成）
+* [x] 准备好 `docs/adr/` 目录（2026-05-27 已完成,ADR-001~006、ADR-008 已落地）
+* [ ] 准备好 `docs/snapshots/` 目录（阶段 1 模块接口稳定后再建）
 * [ ] 把本指南的"提示词模板"加入您常用的代码片段管理工具（如 Raycast Snippets、Alfred）
 * [ ] 在主力 AI 工具的系统提示里设置项目级约束（强制使用约定的命名规范等）
 

@@ -78,17 +78,21 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 
 ### 📋 给项目所有人(每次切换 AI 工具前必读)
 
+* **[CONTEXT.md](./CONTEXT.md)** —— 新 AI / agent 接手项目的第一入口,先读它再看详细文档
 * **[PROJECT_STATUS.md](./PROJECT_STATUS.md)** —— 实时进度快照,**切换 AI 工具时第一份要喂的文档**
 * **[HANDOFF.md](./HANDOFF.md)** —— 切换 AI 工具的标准开场白模板
 
 ### 🎯 业务规划
 
 * **[docs/项目规划_v2.md](./docs/项目规划_v2.md)** —— 阶段切分 / 目标用户 / 健康感差异化 / Firebase 埋点 / 风险合规
+* **[docs/外部准备执行清单.md](./docs/外部准备执行清单.md)** —— Google Play / Firebase / AdMob / Unity / Rider / 竞品试玩的阶段 0 执行清单
+* **[docs/埋点事件清单.md](./docs/埋点事件清单.md)** —— 阶段 1-2 Firebase Analytics 事件、用户属性与 KPI 统一契约
 * **[docs/AI协作开发指南.md](./docs/AI协作开发指南.md)** —— 9 个提示词模板 + Review 清单 + AI 红线 + 实战开发顺序
 
 ### ⚙️ 技术架构
 
 * **[docs/架构纲要.md](./docs/架构纲要.md)** —— Unity 6 + C# 选型 / 目录结构 / 数据结构 / SDK 接入 / AI 玩法路线图 / 百万日活规模化
+* **[docs/adr/](./docs/adr/)** —— 关键技术/产品决策日志(ADR-001~006、ADR-008 已落地)
 
 ### 🎨 视觉与 UI
 
@@ -124,10 +128,10 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ 阶段 0  准备工作(0.5-1 周) ✅ 完成                              │
-│ 文档体系 + Web Demo + 视觉设计指南 + 图标候选                    │
+│ 阶段 0  准备工作(0.5-1 周) 进行中                               │
+│ 文档体系 + Web Demo + ADR 已就绪;外部账号/工具链待完成            │
 ├─────────────────────────────────────────────────────────────────┤
-│ 阶段 1  内部可玩 MVP(4-6 周) ⬜ 即将启动                        │
+│ 阶段 1  内部可玩 MVP(4-6 周) ⬜ 外部准备完成后启动                │
 │ Unity 项目 + 30 关 + 3 个本地 AI + Firebase 埋点 + 亲友测试      │
 ├─────────────────────────────────────────────────────────────────┤
 │ 阶段 2  Closed Testing(4-6 周)                                  │
@@ -147,13 +151,14 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 
 ---
 
-## 当前阶段:刚完成阶段 0
+## 当前阶段:阶段 0 文档/Demo 完成,外部准备待完成
 
-* ✅ 文档体系完整(7 份核心文档,共 100+ 页)
+* ✅ 文档体系完整(含 `CONTEXT.md`、ADR、UI/Token/动效/本地化/异常/可访问性规格)
 * ✅ Web Demo 完整可玩(14 关,3 个 AI 玩法,Weekly Garden)
 * ✅ 图标设计稿就绪(SVG + 多尺寸 PNG)
 * ✅ Midjourney prompt 就绪(可一键生成生产版图标)
-* ⬜ 待启动:Unity 安装 + Firebase 项目 + Google Play 开发者账号注册
+* ✅ GitHub 仓库已上线并完成首批提交
+* ⬜ 待完成:Google Play / Firebase / AdMob / Unity + Rider / 竞品试玩
 
 详见 [PROJECT_STATUS.md](./PROJECT_STATUS.md)。
 
@@ -164,6 +169,7 @@ Calm Tile Match 不和 Vita Mahjong 比谁更"游戏化",而是用**禅意美学
 ```
 Calm_Tile_Match/
 ├── .gitignore                                 ← Unity / Rider / macOS / 密钥 忽略规则
+├── CONTEXT.md                                 ← AI / agent 接手项目的第一入口
 ├── README.md                                  ← 您正在看
 ├── PROJECT_STATUS.md                          ← 实时进度
 ├── HANDOFF.md                                 ← AI 工具切换指南
@@ -174,7 +180,7 @@ Calm_Tile_Match/
 │   ├── AI协作开发指南.md/.docx                ← AI 协作工作流
 │   ├── UI规格.md/.docx                        ← UI 设计规格
 │   ├── 视觉设计生成指南.md/.docx              ← 图像 AI prompt 指南
-│   └── adr/                                   ← (未来)架构决策日志
+│   └── adr/                                   ← 架构决策日志(ADR-001~006、ADR-008)
 │
 ├── design/                                    ← UX / 视觉相关(给设计师 / Midjourney 用)
 │   ├── prototypes/
@@ -192,7 +198,7 @@ Calm_Tile_Match/
 └── Assets/                                    ← (阶段 1 才有)Unity 项目目录
 ```
 
-阶段 1 启动后会增加 `Assets/`(Unity 项目)、`docs/adr/`(决策日志)等目录。
+阶段 1 启动后会增加 `Assets/`(Unity 项目);`docs/adr/` 已建立,后续关键决策继续追加。
 
 ---
 

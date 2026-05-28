@@ -1,8 +1,8 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-27（v20:B 任务完成 — 棋盘 safe-area + 被压牌灰度规范;Demo 自检发现牌面边角被遮挡 + Dark 主题下被压牌不可读,UI规格 §3.4 新增"棋盘 Safe Area 与布局约束"段 + §2.7.1 多档被遮挡规范 + Light/Dark 双主题 opacity 数值;Token 索引新增 6 个 `space.board.*` + 5 个 `opacity.tile.*`;Demo.html 同步修补 inner gutter 8 → 12dp + 容器 safe-area-inset)
+**最后更新**：2026-05-28（v23:同步仓库真实状态 — GitHub 仓库已上线并完成首批提交;阶段 0 待办收口为账号/工具链/竞品三类;尚未安装 Unity）
 **更新人**：Felix
-**当前阶段**：阶段 0 → 阶段 1 过渡（Demo 加 Weekly Garden + 视觉指南已交付 / 即将启动 Unity MVP 开发）
+**当前阶段**：阶段 0 → 阶段 1 过渡（文档 + Demo 已交付;GitHub 仓库已上线;外部账号 / Unity 工具链 / 竞品沉淀仍待完成;尚未开始 Unity C# 项目）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
 **GitHub 仓库建议名**：`calm-tile-match`（用连字符,符合 Git 仓库命名惯例）
 
@@ -12,7 +12,7 @@
 
 ## 1. 一句话快照
 
-阶段 0 完成:6 份文档 + 可玩 Web Demo(含 Weekly Garden) + 视觉设计指南(图像 AI 用)全部就绪;尚未开始 Unity 代码编写;下一步注册账号 + 安装 Unity + 用视觉指南生成第一批视觉素材 + 基于 Demo 让 AI 翻译为 Unity C# 代码。
+阶段 0 的文档与 Web Demo 已基本完成:核心规格、可玩 Demo(含 Weekly Garden)、视觉设计指南、AI 入口 `CONTEXT.md` 与 ADR 决策文件已就绪;GitHub 仓库也已创建并推送首批内容。当前剩余阻塞主要是外部账号(Play/Firebase/AdMob)、Unity/Rider 工具链与竞品试玩笔记,尚未开始 Unity C# 项目代码。
 
 **核心策略已确认(2026-05-26 v3)**:
 - App 内永远不出现"AI"字眼,改为隐形体验式呈现
@@ -38,7 +38,7 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 * [ ] Google Play 开发者账号已注册（$25，审核 1-2 周）
 * [ ] Firebase 项目已创建（包名 `com.felixliu.calmtilematch`）
 * [ ] AdMob 账号已开通
-* [ ] GitHub 仓库 `calm-tile-match` 已创建，含 README / .gitignore / LICENSE
+* [x] GitHub 仓库已创建并完成首批提交（当前实际仓库：`FelixLiuAI/Calm_Tile_Match`；README / `.gitignore` 已入库，LICENSE 待定）
 * [ ] Unity Hub + Unity 6 LTS 已安装
 * [ ] JetBrains Rider 已安装
 * [ ] Vita Mahjong 累计游玩 ≥ 10 小时，竞品笔记已写
@@ -49,11 +49,40 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 * [x] 可玩 Web Demo 已交付(验证 AI 玩法 + 14 关 + 全部 UI + Weekly Garden)
 * [x] 视觉设计生成指南已交付(给图像 AI 模型用)
 * [x] AI 玩法 4 阶段路线图已锁定
-* [ ] PROJECT_STATUS.md 已上传到 GitHub 仓库
+* [x] `PROJECT_STATUS.md` 已上传到 GitHub 仓库
 
 ---
 
 ## 3. 已完成清单（按时间倒序）
+
+### 2026-05-28(v23 更新)
+* ✅ **同步仓库真实状态**:
+  - GitHub 个人仓库已上线:`https://github.com/FelixLiuAI/Calm_Tile_Match`
+  - 本地 SSH 身份分离已完成;本仓库 remote 指向个人 alias `github-personal`
+  - 首批内容已推送,`README.md` / `PROJECT_STATUS.md` / `HANDOFF.md` / `docs/` / `design/` 均已在远端
+* ✅ **新增 `docs/外部准备执行清单.md`**:
+  - 把 Google Play / Firebase / AdMob / Unity / Rider / Vita Mahjong 竞品试玩整理成一张阶段 0 执行清单
+  - 明确哪些能由 AI 继续推进,哪些必须用户手动点平台后台完成
+* ✅ **完成 §5.5 E1/E2 — 埋点契约收口**:
+  - 新增 `docs/埋点事件清单.md`:统一阶段 1-2 Firebase Analytics 事件、Onboarding 事件、AI 玩法事件、异常事件、阶段 2 商业化事件、User Properties 与 KPI
+  - 整合来源:`docs/项目规划_v2.md` / `docs/Onboarding设计.md` / `docs/异常状态UI规格.md` / `docs/架构纲要.md`
+* 📝 **当前真正未完成的阶段 0 阻塞**:Google Play 开发者账号 / Firebase 项目 / AdMob / Unity Hub + Unity 6 LTS / Rider / Vita Mahjong 竞品笔记
+* 📝 **下一步建议**:在未安装 Unity 的窗口期,优先推进 §5.5 中不依赖 Unity 的工作,特别是 B 关卡设计、C AI 文案库、F 上架素材与外部账号注册。
+
+### 2026-05-27(v22 更新)
+* ✅ **A2 完成 — a11y 插件选型 ADR-008 闭环**:
+  - 新增 `docs/adr/ADR-008-a11y-plugin-selection.md`:阶段 1-2 使用 Unity 官方 `com.unity.accessibility`,UAP 作为阶段 3 备选;不自研原生 TalkBack / VoiceOver bridge
+  - 架构纲要 §12 新增 §12.7:记录 `IAccessibilityBridge` / `UnityOfficialA11yBridge` / `A11yAnnouncer` 三件套,以及 Tile/Button/Toggle/LevelCard 的 `a11yLabel` / `a11yRole` / `a11yStateKey` 预留字段
+  - §5.5 A2 打勾;A 组文档收尾 **5/5 完成**(A1/A2/A3/A4/A5 全部闭环)
+* 📝 **下一步建议**:继续推进 §5.5 B 关卡设计、C AI 玩法算法深化、E Firebase 埋点清单;外部准备仍是 Google Play / Firebase / AdMob / Unity/Rider / 竞品试玩。
+
+### 2026-05-27(v21 更新)
+* ✅ **Cursor 文档落地整理完成**:
+  - 新增根目录 `CONTEXT.md`:作为以后所有 AI / agent 的入口,包含项目一句话、当前阶段、关键约束、阅读顺序、ADR 指针、下一步建议与 agent 工作方式
+  - 新建 `docs/adr/` 并补齐 6 个已确认决策实体:`ADR-001-unity-6-lts.md` / `ADR-002-local-ai-no-cloud-llm-mvp.md` / `ADR-003-firebase-gpgs-no-custom-backend.md` / `ADR-004-savedata-no-encryption-mvp.md` / `ADR-005-health-feel-not-medical-claims.md` / `ADR-006-unity-over-godot-cocos-native.md`
+  - 更新本文档 §7 / §8 / §9:ADR 指针改为真实文件路径;新会话阅读顺序改为 `CONTEXT.md` → `PROJECT_STATUS.md` → `README.md` / `HANDOFF.md`;文档清单新增 `CONTEXT.md` 和 ADR 目录
+  - 修正文档过时点:Token 索引中的 Unity 路径统一为 `Assets/_Project/Scripts/UI/Tokens/DesignTokens.cs`;可访问性自检报告升级为 v1.2,把 A1/A3/A4/A5 已完成项标为已修复,仅保留 a11y 插件选型为未完成
+* 📝 **下一步给其他 AI/agent 的入口已明确**:先读 `CONTEXT.md`,再读 `PROJECT_STATUS.md`,之后按任务进入架构/UI/本地化/ADR 等细文档。
 
 ### 2026-05-27(v20 更新)
 * ✅ **B 任务完成 — 棋盘 safe-area + 被压牌灰度规范**(UI规格 v1.2 → v1.3 + 设计Token索引 v1.3 → v1.4 + Demo.html):
@@ -258,7 +287,7 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 > 上次审计撤回了虚构 P0 后留下 5 项实打实的 P2 待办,趁还热完成可以让 UI 文档批次彻底闭环。
 
 * [x] **A1**:字号 ×2 reflow 规则补到 `docs/UI规格.md` §1.3.1(8 条铁律 + 验收测试矩阵 + 3 屏 reflow 示意 + Unity 实现契约 + 三层字号叠加模型)— 2026-05-27 完成
-* [ ] **A2**:a11y 插件选型决策写入 `docs/架构纲要.md` §12 + 新建 `docs/adr/ADR-008-a11y插件选型.md`(候选:UAP / 自研 / Unity Accessibility Plugin;评估维度:TalkBack/VoiceOver 双平台支持 / Focus order / Screen reader 标签 / 维护活跃度)
+* [x] **A2**:a11y 插件选型决策写入 `docs/架构纲要.md` §12.7 + 新建 `docs/adr/ADR-008-a11y-plugin-selection.md`(选定 Unity 官方 `com.unity.accessibility`,UAP 作为阶段 3 备选;通过 `IAccessibilityBridge` 隔离实现)— 2026-05-27 完成
 * [x] **A3**:`FocusManager` 设计补到 `docs/架构纲要.md` §12.6(约 200 行)— G1-G5 五项设计目标 + FocusSource 枚举("仅键盘/手柄显示焦点环"铁律)+ FocusGroup/FocusTrap/RememberFocus 三件套契约 + 全部 8 屏 Tab 顺序 + 5 条 Modal 陷阱规则 + 焦点恢复机制 + Focus Ring 视觉契约(引用 outline.focus.* 琥珀色)+ Unity 实现骨架 + 5 条反模式 + F01-F10 测试矩阵;Token 索引 #8 闭环 — 2026-05-27 完成
 * [x] **A4**:Hint 气泡可手动关闭规则补到 `docs/UI规格.md` §3.4.1 + `design/prototypes/Demo.html` 同步(× 按钮 + 整段可点 + 5s 自动三方式;ARIA + 键盘 + 状态机 + Unity 实装契约;本地化文案 +2 条 a11y key)— 2026-05-27 完成
 * [x] **A5**:Dark 主题 5 处色值 lock-down 完成 — UI规格 §1.2 v1.2 + 设计Token索引 §4.1 v1.2(全部 ⚠️ 估算值清除;锁定 text.disabled / accent.secondary / error / border.subtle(原 divider 改名)/ shadow.* 3 级;新增 bg.elevated.dark;加 §1.2.1 色阶层级图 + §1.2.2 状态色映射表;无需独立 accent.disabled.dark token)— 2026-05-27 完成
@@ -295,8 +324,8 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 
 > 埋点契约越早冻结,Unity 实装时埋点代码不会反复改;同时 KPI 仪表盘可以在 Firebase Console 直接配。
 
-* [ ] **E1**:事件全清单新建 `docs/埋点事件清单.md`(整合散落在 异常状态UI规格 / Onboarding设计 / 架构纲要 §8 中的所有事件;字段:事件名 / 触发时机 / 参数表 / 参数类型 / 取值范围 / 上报频率上限)
-* [ ] **E2**:KPI 清单同文档(D1 留存 / D7 留存 / 平均会话时长 / 平均通关数 / Hint 使用率 / 广告展示填充率 / 崩溃率 / 各 AI 玩法触发率)
+* [x] **E1**:事件全清单新建 `docs/埋点事件清单.md`(整合散落在 异常状态UI规格 / Onboarding设计 / 架构纲要 §8 中的所有事件;字段:事件名 / 触发时机 / 参数表 / 参数类型 / 取值范围 / 上报频率上限)— 2026-05-28 完成
+* [x] **E2**:KPI 清单同文档(D1 留存 / D7 留存 / 平均会话时长 / 平均通关数 / Hint 使用率 / 广告展示填充率 / 崩溃率 / 各 AI 玩法触发率)— 2026-05-28 完成
 
 ### F. Play Store 上架素材(~半天-1 天,✅)
 
@@ -346,12 +375,13 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 
 > 决策放在 `docs/adr/ADR-XXX-{slug}.md`，本节只列指针。决策模板：背景 / 决策 / 备选方案 / 理由 / 影响。
 
-* ADR-001 选择 Unity 6 LTS + C#（已在《架构纲要》第一章决策）
-* ADR-002 MVP 不接云端 LLM，所有 AI 玩法本地实现（已在《架构纲要》第七章决策）
-* ADR-003 不自建服务器，全部用 Firebase + GPGS 免费方案（已在《项目规划》和《架构纲要》决策）
-* ADR-004 SaveData 不加密（架构纲要 4.2 节决策）
-* ADR-005 走"健康感"路线而非"健康声明"路线（项目规划 v2 决策）
-* ADR-006 引擎选型 Unity 而非 Godot / Cocos / 原生（架构纲要 1.1 + 之前讨论）
+* `docs/adr/ADR-001-unity-6-lts.md` — 选择 Unity 6 LTS + C#
+* `docs/adr/ADR-002-local-ai-no-cloud-llm-mvp.md` — MVP AI 玩法本地实现,不接云端 LLM
+* `docs/adr/ADR-003-firebase-gpgs-no-custom-backend.md` — 不自建复杂后端,使用 Firebase + GPGS
+* `docs/adr/ADR-004-savedata-no-encryption-mvp.md` — MVP 本地存档不加密
+* `docs/adr/ADR-005-health-feel-not-medical-claims.md` — 走健康感路线,不做医学声明
+* `docs/adr/ADR-006-unity-over-godot-cocos-native.md` — 引擎选型 Unity 而非 Godot / Cocos / 原生
+* `docs/adr/ADR-008-a11y-plugin-selection.md` — a11y 插件选型:Unity 官方包优先,UAP 备选
 
 **待新增**：
 * ADR-007 主力 AI 协作工具选型（Cursor / Claude Code / Windsurf 三选一）—— 阶段 0 末决定
@@ -362,11 +392,14 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 
 > **任何 AI 工具开新对话时，喂养以下顺序的上下文**：
 
-1. 本文档 `PROJECT_STATUS.md`（先喂这份）
-2. 根据下一步任务选择性喂养：
+1. `CONTEXT.md`（先读这份,快速了解项目与下一步）
+2. 本文档 `PROJECT_STATUS.md`（实时进度、待办、阻塞）
+3. `README.md` + `HANDOFF.md`（文档导航与标准交接模板）
+4. 根据下一步任务选择性喂养：
    * 需要写代码 → 同时喂《架构纲要》对应章节 + 《AI 协作开发指南》第三章提示词模板
    * 需要写 UI → 喂《UI 规格》对应屏幕章节 + 《架构纲要》第十二章可访问性
    * 需要做产品决策 → 喂《项目规划 v2》
+   * 需要查关键决策 → 喂 `docs/adr/` 中对应 ADR
 
 ### 当前会话结束时的下一步
 
@@ -387,20 +420,22 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 
 | # | 文档 | 路径 | 用途 | 更新频率 |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | 项目规划 v2 | `docs/项目规划_v2.md` | 业务规划、阶段、合规 | 每月 |
-| 2 | 架构纲要 v2.0 | `docs/架构纲要.md` | 技术架构、接口契约 | 每两周 |
-| 3 | AI 协作开发指南 v1.0 | `docs/AI协作开发指南.md` | 提示词模板、Review 清单 | 每月 |
-| 4 | UI 规格 v1.0 | `docs/UI规格.md` | UI 元素清单、布局、行为(动效部分为速查概要) | 阶段切换时 |
-| 5 | **Onboarding 设计 v1.0** | `docs/Onboarding设计.md` | 首次启动 3 屏流程 + 用户细分 + 跳过逻辑 + 埋点 | 阶段 2 A/B 测试时 |
-| 6 | **动效规格 v1.0** | `docs/动效规格.md` | Token / DOTween / 牌交互 / 转场 / Reduced Motion 降级表 | Unity 实装时随调 |
-| 7 | **设计 Token 索引 v1.0** | `docs/设计Token索引.md` | 颜色/字号/间距/圆角/触控/时长/缓动/层级统一命名 + Unity `Tokens.*` C# 骨架 | Token 任何变更时同步 |
-| 8 | **异常状态 UI 规格 v1.0** | `docs/异常状态UI规格.md` | 12 种异常/空状态/边界条件的视觉 + 文案 + 行动按钮 + 埋点契约 | 加新错误场景时随调 |
-| 9 | **本地化文案表 v1.0** | `docs/本地化文案表.md` | 187 条 EN+ZH 字符串(JA/ES/PT 预占)+ key 命名规范 + Unity Localization 契约 | 加新文案时同步 |
-| 10 | **可访问性自检报告 v1.0** | `docs/可访问性自检报告.md` | WCAG 2.1 AA 实算审查 + 老年友好扩展 + 10 条 PR Review 清单 | 每阶段切换 + 新 UI 元素 PR 时核 |
-| 11 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
-| 12 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
-| 13 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md/.docx` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
-| 14 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
+| 1 | **AI 上下文入口** | `CONTEXT.md` | 新 AI / agent 接手项目的第一入口 | 每次切换阶段或重要方向时 |
+| 2 | 项目规划 v2 | `docs/项目规划_v2.md` | 业务规划、阶段、合规 | 每月 |
+| 3 | 架构纲要 v2.3 | `docs/架构纲要.md` | 技术架构、接口契约 | 每两周 |
+| 4 | AI 协作开发指南 v1.2 | `docs/AI协作开发指南.md` | 提示词模板、Review 清单 | 每月 |
+| 5 | UI 规格 v1.3 | `docs/UI规格.md` | UI 元素清单、布局、行为(动效部分为速查概要) | 阶段切换时 |
+| 6 | **Onboarding 设计 v1.0** | `docs/Onboarding设计.md` | 首次启动 3 屏流程 + 用户细分 + 跳过逻辑 + 埋点 | 阶段 2 A/B 测试时 |
+| 7 | **动效规格 v1.0** | `docs/动效规格.md` | Token / DOTween / 牌交互 / 转场 / Reduced Motion 降级表 | Unity 实装时随调 |
+| 8 | **设计 Token 索引 v1.4** | `docs/设计Token索引.md` | 颜色/字号/间距/圆角/触控/时长/缓动/层级统一命名 + Unity `Tokens.*` C# 骨架 | Token 任何变更时同步 |
+| 9 | **异常状态 UI 规格 v1.0** | `docs/异常状态UI规格.md` | 12 种异常/空状态/边界条件的视觉 + 文案 + 行动按钮 + 埋点契约 | 加新错误场景时随调 |
+| 10 | **本地化文案表 v1.1** | `docs/本地化文案表.md` | EN+ZH 字符串(JA/ES/PT 预占)+ key 命名规范 + Unity Localization 契约 | 加新文案时同步 |
+| 11 | **可访问性自检报告 v1.2** | `docs/可访问性自检报告.md` | WCAG 2.1 AA 实算审查 + 老年友好扩展 + 10 条 PR Review 清单 | 每阶段切换 + 新 UI 元素 PR 时核 |
+| 12 | **ADR 决策日志** | `docs/adr/` | 关键技术/产品决策的短文档实体 | 每次做关键决策时 |
+| 13 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
+| 14 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
+| 15 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
+| 16 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
 
 ---
 

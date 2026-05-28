@@ -1,0 +1,20 @@
+{
+  "layoutType": "Diamond",
+  "displayName": "Diamond · 菱形",
+  "description": "菱形对称布局，对角线扩散。第一种"形状词"型布局，开始引入审美意味。",
+  "tileCount": 18,
+  "layers": 1,
+  "boundingBox": { "minX": 2, "maxX": 7, "minY": 0, "maxY": 4, "maxZ": 0 },
+  "suggestedDifficulty": "Easy",
+  "suggestedAdaptiveBand": "R1",
+  "suggestedSecondsRange": [60, 120],
+  "tiles": [
+    { "x": 4, "y": 0, "z": 0 }, { "x": 5, "y": 0, "z": 0 },
+    { "x": 3, "y": 1, "z": 0 }, { "x": 4, "y": 1, "z": 0 }, { "x": 5, "y": 1, "z": 0 }, { "x": 6, "y": 1, "z": 0 },
+    { "x": 2, "y": 2, "z": 0 }, { "x": 3, "y": 2, "z": 0 }, { "x": 4, "y": 2, "z": 0 }, { "x": 5, "y": 2, "z": 0 }, { "x": 6, "y": 2, "z": 0 }, { "x": 7, "y": 2, "z": 0 },
+    { "x": 3, "y": 3, "z": 0 }, { "x": 4, "y": 3, "z": 0 }, { "x": 5, "y": 3, "z": 0 }, { "x": 6, "y": 3, "z": 0 },
+    { "x": 4, "y": 4, "z": 0 }, { "x": 5, "y": 4, "z": 0 }
+  ],
+  "exampleLevels": [],
+  "notes": "可在中心层加 z=1 双子叠加 2 个 tile 升级为 20 张多层菱形。"
+}

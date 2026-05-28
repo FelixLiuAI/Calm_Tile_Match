@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calm Tile Match · UI 功能图标集预览</title>
+  <style>
+    :root {
+      --bg-light: #F7F4ED;
+      --fg-light: #2E3A2C;
+      --bg-dark: #1F2820;
+      --fg-dark: #E8E4D8;
+      --jade: #5D7E63;
+      --amber: #D9B98E;
+      --rust: #C77B5B;
+      --sage: #7A9E7E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px;
+      font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      background: #F0EBD8;
+      color: #2E3A2C;
+    }
+    h1 { font-weight: 600; margin: 0 0 8px; font-size: 24px; }
+    .sub { color: #6B7567; margin: 0 0 32px; font-size: 14px; }
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+    .panel {
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .panel.light { background: var(--bg-light); color: var(--fg-light); }
+    .panel.dark { background: var(--bg-dark); color: var(--fg-dark); }
+    .panel h2 { margin: 0 0 16px; font-size: 16px; font-weight: 500; opacity: 0.7; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+    .icon-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 4px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .panel.light .icon-cell:hover { background: rgba(0,0,0,0.04); }
+    .panel.dark .icon-cell:hover { background: rgba(255,255,255,0.05); }
+    .icon-cell .icon-wrap {
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-cell svg { width: 32px; height: 32px; }
+    .icon-cell .name { font-size: 11px; opacity: 0.7; }
+
+    .palette-row {
+      display: flex; gap: 16px; align-items: center;
+      margin-top: 24px; padding: 16px;
+      background: rgba(0,0,0,0.04); border-radius: 12px;
+    }
+    .palette-row .label { font-size: 13px; color: #6B7567; }
+    .palette-row .swatch {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #6B7567;
+    }
+    .palette-row .dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .palette-row .dot svg { width: 16px; height: 16px; }
+
+    .usage {
+      padding: 24px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .usage h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+    .usage code {
+      background: #F0EBD8; padding: 2px 6px; border-radius: 4px;
+      font-family: "SF Mono", Consolas, monospace; font-size: 12px;
+    }
+    .usage ul { margin: 8px 0; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>UI 功能图标集 · v1</h1>
+  <p class="sub">12 个核心图标 · 24×24 viewBox · stroke-width 1.5 · 圆角线性风格 · 单色 currentColor</p>
+
+  <div class="panels">
+    <div class="panel light">
+      <h2>Light 主题（text.primary: #2E3A2C）</h2>
+      <div class="grid" id="grid-light"></div>
+    </div>
+    <div class="panel dark">
+      <h2>Dark 主题（text.primary: #E8E4D8）</h2>
+      <div class="grid" id="grid-dark"></div>
+    </div>
+  </div>
+
+  <div class="panel light" style="margin-bottom: 32px;">
+    <h2>常见配色变体（用 CSS color 控制）</h2>
+    <div class="palette-row">
+      <span class="label">同一图标 hint：</span>
+      <span class="swatch"><span class="dot" style="background:#5D7E63;color:#fff" id="dot-jade"></span>jade(主)</span>
+      <span class="swatch"><span class="dot" style="background:#D9B98E;color:#2E3A2C" id="dot-amber"></span>amber(强调)</span>
+      <span class="swatch"><span class="dot" style="background:#C77B5B;color:#fff" id="dot-rust"></span>rust(警示)</span>
+      <span class="swatch"><span class="dot" style="background:#7A9E7E;color:#fff" id="dot-sage"></span>sage(辅助)</span>
+      <span class="swatch"><span class="dot" style="background:#9CA59B;color:#fff" id="dot-grey"></span>disabled</span>
+    </div>
+  </div>
+
+  <div class="usage">
+    <h3>用法约定</h3>
+    <ul>
+      <li><strong>颜色</strong>：SVG 内全部用 <code>stroke="currentColor"</code>，颜色由消费方控制。Unity 中可用 <code>Image.color</code> tint，HTML/CSS 中用 <code>color</code> 属性。</li>
+      <li><strong>尺寸</strong>：默认渲染 24×24，但 viewBox 决定形状，可任意缩放到 16~64dp 无失真。触控目标建议外包 48×48 透明热区。</li>
+      <li><strong>主题切换</strong>：Light/Dark 主题下直接换 <code>color</code> 值即可，图标本身无需重做。</li>
+      <li><strong>状态色</strong>：jade = 主要操作 / amber = 推荐 / rust = 警示或重置 / sage = 次要 / disabled = #9CA59B 60% opacity。</li>
+      <li><strong>不要做的事</strong>：不要在图标内部硬编码颜色；不要把 stroke-width 改 &lt;1.5（会失去禅意松弛感）；不要给图标加阴影。</li>
+    </ul>
+
+    <h3 style="margin-top: 20px;">Unity 集成</h3>
+    <ul>
+      <li>导入 <code>com.unity.vectorgraphics</code> UPM 包（Unity 6 内置）。</li>
+      <li>SVG 文件放到 <code>Assets/_Project/Art/UI/Icons/</code>，Inspector 中 Generated Asset Type 选 <code>Vector Sprite</code>。</li>
+      <li>UI 中用 <code>Image</code> 组件 + Sprite 引用，<code>Color</code> 字段引用 <code>Tokens.Color.Icon.Primary</code> 等 token。</li>
+      <li>不推荐光栅化导出 PNG —— 失去多分辨率适配的最大好处。</li>
+    </ul>
+  </div>
+
+  <script>
+    const ICONS = [
+      'hint', 'undo', 'shuffle', 'pause', 'play', 'settings',
+      'sound-on', 'sound-off', 'theme', 'back', 'close', 'stats'
+    ];
+
+    function loadInto(containerId) {
+      const container = document.getElementById(containerId);
+      ICONS.forEach(name => {
+        const cell = document.createElement('div');
+        cell.className = 'icon-cell';
+        cell.innerHTML = `
+          <div class="icon-wrap">
+            <object type="image/svg+xml" data="${name}.svg" style="pointer-events:none"></object>
+          </div>
+          <div class="name">${name}</div>
+        `;
+        container.appendChild(cell);
+      });
+    }
+
+    loadInto('grid-light');
+    loadInto('grid-dark');
+
+    // 给色板加 hint 图标
+    fetch('hint.svg').then(r => r.text()).then(svgText => {
+      ['jade', 'amber', 'rust', 'sage', 'grey'].forEach(name => {
+        const dot = document.getElementById('dot-' + name);
+        if (dot) dot.innerHTML = svgText;
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-28（v25:补齐剩余高价值文档 — 法务草案 / 关卡 schema / JSON 模板 已落地;无 Unity 阶段主要文档工作基本齐备）
+**最后更新**：2026-05-28（v26:补齐 UI 功能图标集 12 个 SVG + 13 种 LayoutType 标准坐标模板 + 可视化预览器,为阶段 1 UI 实装与 B1 关卡蓝图扫清"代码可生成视觉资产"部分）
 **更新人**：Felix
 **当前阶段**：阶段 0 → 阶段 1 过渡（文档 + Demo 已交付;GitHub 仓库已上线;外部账号 / Unity 工具链 / 竞品沉淀仍待完成;尚未开始 Unity C# 项目）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
@@ -81,6 +81,26 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 * ✅ **新增竞品试玩工具文档**:
   - 新增 `docs/竞品分析模板.md`:给 Vita Mahjong 与其他竞品的结构化记录模板
 * 📝 **下一步建议**:外部账号注册仍是主阻塞;文档侧剩余最值得做的是 `F4/F5` 法务文档与 `B2/B3/B4` 关卡 schema/JSON 样板。
+
+### 2026-05-28(v26 更新)
+* ✅ **新增 UI 功能图标集 v1**(`design/icons/ui/`):
+  - 12 个 SVG 单色矢量图标:`hint` / `undo` / `shuffle` / `pause` / `play` / `settings` / `sound-on` / `sound-off` / `theme` / `back` / `close` / `stats`
+  - 统一规格:24×24 viewBox、stroke-width 1.5、圆角线性风格、`stroke="currentColor"` 由消费方控制颜色
+  - 配套 `index.html` 预览页(Light/Dark 双主题 + 5 种状态色 jade/amber/rust/sage/disabled 对照)
+  - 配套 `README.md` 含 Unity Vector Graphics 集成步骤、Token 绑定建议、10 项后续可扩展图标清单
+  - **意义**:阶段 1 启动 Unity UI 实装时,游戏页底部工具栏(hint/undo/shuffle)、暂停面板、设置页、各子页返回按钮、Mind Stats 入口可直接消费,无需再问图标从哪来
+* ✅ **新增 13 种 LayoutType 标准坐标模板**(`design/levels/layouts/`):
+  - 与架构纲要 §4.4.1 LayoutType 枚举完全对齐:`Line` / `DoubleRow` / `Stairs` / `Diamond` / `Heart` / `Pyramid` / `Cross` / `Lotus` / `Star` / `Dragon` / `Mountain` / `Forest` / `Garden`(多层综合)
+  - 每个 JSON 含 layoutType / displayName / description / tileCount / layers / boundingBox / suggestedDifficulty / suggestedAdaptiveBand / suggestedSecondsRange / tiles(仅 x/y/z,type 留给具体关卡填)/ exampleLevels / notes
+  - 同构标注:Line ↔ L0001 / Lotus ↔ L0010 / Garden ↔ L0030,3 关示例直接验证模板可用性
+  - 配套 `README.md` 含 B1 关卡蓝图开发 6 步法、升级路径(Easy→Standard→Mindful)、设计避坑清单
+* ✅ **新增关卡布局可视化预览器**(`design/levels/preview.html`):
+  - 自包含 HTML(双击即开,无 CORS 问题)
+  - 渲染 13 种 LayoutType + 3 个示例关卡(L0001/L0010/L0030)的 SVG 俯视图
+  - 支持 Light/Dark 主题切换、坐标显示开关、多层阴影开关(z>0 牌带阴影层级感)
+  - **意义**:B1 启动后,做 27 关蓝图时"选模板 → 改坐标 → 套 tile.type"流程闭环;之后任何新关卡 JSON 只要包含 `tiles: [{x,y,z}]` 字段都可被同一渲染器可视化,降低布关检查成本
+* 📝 **不计入 §5.5 D(视觉资产)**:D1-D6 是图像 AI 跑的位图资产(启动屏背景、空状态插画等),本次是矢量代码资产,两者互补不重叠
+* 📝 **下一步建议**:外部账号注册仍是主阻塞;文档侧剩余最有价值的是 §5.5 C1(SweetSpotScore 完整权重表)/ C3(Hint 推理理由生成规则),约 2-3 小时可收口
 
 ### 2026-05-28(v25 更新)
 * ✅ **完成 F4/F5 — 法务文档草案**:
@@ -459,7 +479,10 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 | 13 | UI 原型 v1.0 | `design/prototypes/UI原型.html` | 可交互视觉原型 | 阶段切换时 |
 | 14 | **可玩 Web Demo** | `design/prototypes/Demo.html` | 完整可玩游戏(产品验证 + AI 写 Unity 时的视觉参考) | 阶段切换时 |
 | 15 | **视觉设计生成指南 v1.0** | `docs/视觉设计生成指南.md` | 给图像 AI 模型(Midjourney/DALL-E/SD)用的提示词指南 | 视觉素材生成时 |
-| 16 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
+| 16 | **UI 功能图标集 v1** | `design/icons/ui/` | 12 个 SVG 矢量图标(hint/undo/shuffle/...)+ 预览页 + Unity 集成说明 | 加新图标时同步 |
+| 17 | **LayoutType 标准坐标模板 v1** | `design/levels/layouts/` | 13 种关卡布局的标准 JSON 坐标模板 + B1 蓝图开发 6 步法 | 加新 LayoutType 时同步 |
+| 18 | **关卡布局可视化预览器 v1** | `design/levels/preview.html` | 双击即开的 SVG 俯视图渲染器,支持双主题/坐标/多层切换 | 新增关卡 JSON 时可加入预览 |
+| 19 | **项目状态追踪** | `PROJECT_STATUS.md`（根目录） | 实时进度、待办、阻塞 | **每天/每个里程碑** |
 
 ---
 

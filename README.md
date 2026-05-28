@@ -177,34 +177,42 @@ Calm_Tile_Match/
 ├── .gitignore                                 ← Unity / Rider / macOS / 密钥 忽略规则
 ├── CONTEXT.md                                 ← AI / agent 接手项目的第一入口
 ├── README.md                                  ← 您正在看
-├── PROJECT_STATUS.md                          ← 实时进度
+├── PROJECT_STATUS.md                          ← 实时进度(完整文档清单见 §9)
 ├── HANDOFF.md                                 ← AI 工具切换指南
 │
 ├── docs/                                      ← 所有规格文档(给开发者 / AI 工具读)
-│   ├── 项目规划_v2.md/.docx                   ← 业务规划
-│   ├── 架构纲要.md/.docx                      ← 技术架构
-│   ├── AI协作开发指南.md/.docx                ← AI 协作工作流
-│   ├── UI规格.md/.docx                        ← UI 设计规格
-│   ├── 视觉设计生成指南.md/.docx              ← 图像 AI prompt 指南
-│   └── adr/                                   ← 架构决策日志(ADR-001~006、ADR-008)
+│   ├── 项目规划_v2.md                         ← 业务规划
+│   ├── 架构纲要.md                            ← 技术架构
+│   ├── AI协作开发指南.md                      ← AI 协作工作流
+│   ├── UI规格.md / 设计Token索引.md / 动效规格.md / 异常状态UI规格.md
+│   ├── Onboarding设计.md / 可访问性自检报告.md / 本地化文案表.md
+│   ├── 视觉设计生成指南.md                    ← 图像 AI prompt 指南
+│   ├── 埋点事件清单.md / 测试矩阵.md / 上架素材_ASO.md / 竞品分析模板.md
+│   ├── AI玩法_鼓励文案库.md / 外部准备执行清单.md
+│   ├── adr/                                   ← ADR-001~006、ADR-008
+│   └── legal/                                 ← 隐私政策 / 使用条款 草案
 │
-├── design/                                    ← UX / 视觉相关(给设计师 / Midjourney 用)
+├── design/                                    ← UX / 视觉资产
 │   ├── prototypes/
-│   │   ├── UI原型.html                        ← UI 静态原型
+│   │   ├── UI原型.html                        ← 8 屏静态原型
 │   │   └── Demo.html                          ← 完整可玩 Web Demo
-│   ├── icons/
-│   │   ├── icon_concept_v3_forest_jade.svg    ← 图标矢量源文件
-│   │   ├── icon_v3_1024.png                   ← 1024×1024 主图标
-│   │   ├── icon_v3_512.png                    ← 512×512(GitHub 头像用)
-│   │   ├── icon_v3_512.jpg                    ← 同上 JPG 版
-│   │   └── icon_v3_midjourney_prompt.md       ← 图像 AI prompt
+│   ├── icons/                                 ← App 品牌图标
+│   │   ├── icon_concept_v3_forest_jade.svg    ← 矢量源文件
+│   │   ├── icon_v3_*.png / .jpg               ← 1024 / 512 多尺寸位图
+│   │   ├── icon_v3_midjourney_prompt.md       ← 图像 AI prompt
+│   │   └── ui/                                ← UI 功能图标集(12 个 SVG + 预览页 + README)
+│   ├── levels/                                ← 关卡数据
+│   │   ├── level_template.json                ← LevelData JSON Schema 模板
+│   │   ├── L0001.json / L0010.json / L0030.json  ← 3 个示例关卡
+│   │   ├── preview.html                       ← 关卡布局可视化预览器(SVG 俯视图)
+│   │   └── layouts/                           ← 13 种 LayoutType 标准坐标模板
 │   ├── mockups/                               ← (未来)Figma 导出 / 屏幕设计稿
-│   └── tokens/                                ← (未来)设计 token(颜色/字号/间距)
+│   └── tokens/                                ← (未来)设计 token JSON 导出
 │
 └── Assets/                                    ← (阶段 1 才有)Unity 项目目录
 ```
 
-阶段 1 启动后会增加 `Assets/`(Unity 项目);`docs/adr/` 已建立,后续关键决策继续追加。
+阶段 1 启动后会增加 `Assets/`(Unity 项目代码);`docs/adr/`、`docs/legal/`、`design/levels/layouts/`、`design/icons/ui/` 均已建立,后续按类追加。
 
 ---
 

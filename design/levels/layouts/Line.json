@@ -1,0 +1,23 @@
+{
+  "layoutType": "Line",
+  "displayName": "Line · 单行",
+  "description": "走廊型，最简单的入门布局。所有牌一字排开，没有任何阻挡，所有匹配都直接可见。",
+  "tileCount": 8,
+  "layers": 1,
+  "boundingBox": { "minX": 0, "maxX": 7, "minY": 0, "maxY": 0, "maxZ": 0 },
+  "suggestedDifficulty": "Easy",
+  "suggestedAdaptiveBand": "R1",
+  "suggestedSecondsRange": [20, 60],
+  "tiles": [
+    { "x": 0, "y": 0, "z": 0 },
+    { "x": 1, "y": 0, "z": 0 },
+    { "x": 2, "y": 0, "z": 0 },
+    { "x": 3, "y": 0, "z": 0 },
+    { "x": 4, "y": 0, "z": 0 },
+    { "x": 5, "y": 0, "z": 0 },
+    { "x": 6, "y": 0, "z": 0 },
+    { "x": 7, "y": 0, "z": 0 }
+  ],
+  "exampleLevels": ["L0001"],
+  "notes": "推荐用于教程关 / 第一关 / 失败后回到 Easy 模式的回血关。tile 数量可在 6-12 之间调整，必须偶数。"
+}

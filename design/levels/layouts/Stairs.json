@@ -1,0 +1,20 @@
+{
+  "layoutType": "Stairs",
+  "displayName": "Stairs · 台阶",
+  "description": "阶梯递进，引入"相邻成对错位"的空间感。仍是单层平面，但视觉节奏更丰富。",
+  "tileCount": 10,
+  "layers": 1,
+  "boundingBox": { "minX": 0, "maxX": 5, "minY": 0, "maxY": 4, "maxZ": 0 },
+  "suggestedDifficulty": "Easy",
+  "suggestedAdaptiveBand": "R1",
+  "suggestedSecondsRange": [40, 90],
+  "tiles": [
+    { "x": 0, "y": 0, "z": 0 }, { "x": 1, "y": 0, "z": 0 },
+    { "x": 1, "y": 1, "z": 0 }, { "x": 2, "y": 1, "z": 0 },
+    { "x": 2, "y": 2, "z": 0 }, { "x": 3, "y": 2, "z": 0 },
+    { "x": 3, "y": 3, "z": 0 }, { "x": 4, "y": 3, "z": 0 },
+    { "x": 4, "y": 4, "z": 0 }, { "x": 5, "y": 4, "z": 0 }
+  ],
+  "exampleLevels": [],
+  "notes": "可镜像或加长阶梯。注意每一阶必须两张（保证可成对）。"
+}

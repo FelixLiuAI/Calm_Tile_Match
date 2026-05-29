@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ namespace FelixLiu.CalmTileMatch.UI
     {
         private Button button;
         private Image background;
-        private Text label;
+        private TextMeshProUGUI label;
 
         private GameSceneController owner;
         private string tileType;
@@ -42,7 +43,7 @@ namespace FelixLiu.CalmTileMatch.UI
             }
         }
 
-        public void BindComponents(Button buttonComponent, Image backgroundImage, Text labelText)
+        public void BindComponents(Button buttonComponent, Image backgroundImage, TextMeshProUGUI labelText)
         {
             button = buttonComponent;
             background = backgroundImage;

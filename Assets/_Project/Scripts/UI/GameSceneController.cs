@@ -3,6 +3,7 @@ using FelixLiu.CalmTileMatch.Data;
 using FelixLiu.CalmTileMatch.Services;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -242,7 +243,7 @@ namespace FelixLiu.CalmTileMatch.UI
             colors.pressedColor = new Color32(232, 216, 182, 255);
             button.colors = colors;
 
-            var labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            var labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
             labelObject.transform.SetParent(tileObject.transform, false);
 
             var labelRect = labelObject.GetComponent<RectTransform>();
@@ -251,14 +252,17 @@ namespace FelixLiu.CalmTileMatch.UI
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;
 
-            var label = labelObject.GetComponent<Text>();
-            label.font = LoadTileFont();
-            label.fontSize = Mathf.RoundToInt(Mathf.Min(cellWidth, cellHeight) * 0.65f);
-            label.fontStyle = FontStyle.Normal;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            label.verticalOverflow = VerticalWrapMode.Overflow;
-            label.color = new Color32(52, 59, 64, 255);
+            var label = labelObject.GetComponent<TextMeshProUGUI>();
+            // Default TMP font (LiberationSans SDF, ASCII-safe) — was loading
+            // NotoSansSymbols2 for mahjong unicode, but Unity 6 TMP can't bake
+            // SMP codepoints (U+1F000+) into the atlas, leaving tiles blank.
+            // Falling back to ASCII mahjong notation (1m, 5s, E, DR…) for now.
+            label.font = TMP_Settings.defaultFontAsset;
+            label.fontSize = Mathf.Min(cellWidth, cellHeight) * 0.55f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableWordWrapping = false;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.color = SuitTextColor(tile.type);
 
             var tileView = tileObject.GetComponent<TileButtonView>();
             tileView.BindComponents(button, image, label);
@@ -266,20 +270,22 @@ namespace FelixLiu.CalmTileMatch.UI
             return tileView;
         }
 
-        private static Font cachedTileFont;
-
-        private static Font LoadTileFont()
+        private static Color SuitTextColor(string tileType)
         {
-            if (cachedTileFont != null)
+            if (string.IsNullOrEmpty(tileType))
             {
-                return cachedTileFont;
+                return new Color32(52, 59, 64, 255);
             }
-            cachedTileFont = Resources.Load<Font>("Fonts/NotoSansSymbols2-Regular");
-            if (cachedTileFont == null)
+            // Last character of "1m", "5s" etc. encodes the suit. Single letters
+            // (E/S/W/N) and DR/DG/DW are honor tiles handled in the default branch.
+            var last = tileType[tileType.Length - 1];
+            switch (last)
             {
-                cachedTileFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                case 'm': return new Color32(178, 76, 70, 255);   // character / 万 — terracotta red
+                case 's': return new Color32(76, 122, 84, 255);   // bamboo / 条 — pine green
+                case 'p': return new Color32(76, 110, 168, 255);  // dot / 筒 — clay blue
+                default:  return new Color32(123, 91, 49, 255);   // winds + dragons — bronze
             }
-            return cachedTileFont;
         }
 
         private void UpdateStatus(string message)

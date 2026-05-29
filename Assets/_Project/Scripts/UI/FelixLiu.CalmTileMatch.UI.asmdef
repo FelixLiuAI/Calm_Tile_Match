@@ -8,7 +8,8 @@
     "FelixLiu.CalmTileMatch.Stats",
     "FelixLiu.CalmTileMatch.Ai",
     "FelixLiu.CalmTileMatch.Localization",
-    "FelixLiu.CalmTileMatch.Utils"
+    "FelixLiu.CalmTileMatch.Utils",
+    "Unity.TextMeshPro"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -5,7 +5,8 @@
     "FelixLiu.CalmTileMatch.Core",
     "FelixLiu.CalmTileMatch.Data",
     "FelixLiu.CalmTileMatch.Services",
-    "FelixLiu.CalmTileMatch.UI"
+    "FelixLiu.CalmTileMatch.UI",
+    "Unity.TextMeshPro"
   ],
   "includePlatforms": [
     "Editor"

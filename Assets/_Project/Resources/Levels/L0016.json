@@ -1,0 +1,198 @@
+{
+  "id": "L0016",
+  "nameKey": "level.name.0016",
+  "displayName": "River Bend",
+  "layoutType": "CustomFlat",
+  "shapeWord": "river",
+  "difficulty": "Standard",
+  "adaptiveWeightBand": "R2",
+  "tileCount": 28,
+  "layers": 1,
+  "recommendedSeconds": 120,
+  "targetMoves": 14,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_8"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "type": "dragon_white"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "type": "dragon_white"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "z": 0,
+      "type": "wind_w"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "type": "dragon_green"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": 0,
+      "type": "dot_6"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_7"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 0,
+      "type": "dot_6"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 0,
+      "type": "dot_3"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_8"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "z": 0,
+      "type": "dragon_green"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": 0,
+      "type": "wind_w"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_7"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "z": 0,
+      "type": "dot_3"
+    }
+  ],
+  "metadata": {
+    "source": "gen_levels.py+procedural",
+    "author": "Felix",
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "S-curve flow encouraging edge-first solving."
+  }
+}

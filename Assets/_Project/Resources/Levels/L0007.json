@@ -1,0 +1,174 @@
+{
+  "id": "L0007",
+  "nameKey": "level.name.0007",
+  "displayName": "Crossroads",
+  "layoutType": "CustomFlat",
+  "shapeWord": "plus",
+  "difficulty": "Standard",
+  "adaptiveWeightBand": "R2",
+  "tileCount": 24,
+  "layers": 1,
+  "recommendedSeconds": 110,
+  "targetMoves": 12,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "type": "character_5"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "type": "dot_5"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "character_5"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_1"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 0,
+      "type": "dot_2"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_1"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "character_3"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "z": 0,
+      "type": "dragon_green"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": 0,
+      "type": "dragon_green"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 0,
+      "type": "character_3"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "wind_s"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 0,
+      "type": "dot_5"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "z": 0,
+      "type": "wind_s"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": 0,
+      "type": "dot_2"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_2"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_2"
+    }
+  ],
+  "metadata": {
+    "source": "gen_levels.py+procedural",
+    "author": "Felix",
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "Trains cross/expansion scanning."
+  }
+}

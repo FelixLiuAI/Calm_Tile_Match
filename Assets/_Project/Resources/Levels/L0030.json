@@ -8,83 +8,383 @@
   "adaptiveWeightBand": "R3",
   "tileCount": 60,
   "layers": 3,
-  "recommendedSeconds": 480,
+  "recommendedSeconds": 320,
   "targetMoves": 30,
   "isDailyPool": false,
-  "isRecommended": false,
-  "rewardTokens": ["theme_bamboo_morning_preview"],
+  "isRecommended": true,
+  "rewardTokens": [],
   "themeRequired": "default",
   "solverPolicy": {
     "mustBeSolvable": true,
-    "solverProfile": "DepthFirstFullSearch",
+    "solverProfile": "SimpleBacktracking",
     "deadlockCheck": "NoMovePairs"
   },
   "tiles": [
-    { "x": 4, "y": 0, "z": 0, "type": "moon_full" },
-    { "x": 5, "y": 0, "z": 0, "type": "moon_full" },
-    { "x": 3, "y": 1, "z": 0, "type": "leaf_sage" },
-    { "x": 4, "y": 1, "z": 0, "type": "flower_pink" },
-    { "x": 5, "y": 1, "z": 0, "type": "flower_pink" },
-    { "x": 6, "y": 1, "z": 0, "type": "leaf_sage" },
-    { "x": 2, "y": 2, "z": 0, "type": "wind_east" },
-    { "x": 3, "y": 2, "z": 0, "type": "bamboo_4" },
-    { "x": 4, "y": 2, "z": 0, "type": "bamboo_5" },
-    { "x": 5, "y": 2, "z": 0, "type": "bamboo_5" },
-    { "x": 6, "y": 2, "z": 0, "type": "bamboo_4" },
-    { "x": 7, "y": 2, "z": 0, "type": "wind_east" },
-    { "x": 1, "y": 3, "z": 0, "type": "stone_gray" },
-    { "x": 2, "y": 3, "z": 0, "type": "stone_gray" },
-    { "x": 3, "y": 3, "z": 0, "type": "water_blue" },
-    { "x": 4, "y": 3, "z": 0, "type": "water_blue" },
-    { "x": 5, "y": 3, "z": 0, "type": "water_blue" },
-    { "x": 6, "y": 3, "z": 0, "type": "water_blue" },
-    { "x": 7, "y": 3, "z": 0, "type": "stone_gray" },
-    { "x": 8, "y": 3, "z": 0, "type": "stone_gray" },
-    { "x": 1, "y": 4, "z": 0, "type": "lantern_red" },
-    { "x": 2, "y": 4, "z": 0, "type": "flower_white" },
-    { "x": 3, "y": 4, "z": 0, "type": "bamboo_6" },
-    { "x": 4, "y": 4, "z": 1, "type": "moon_half" },
-    { "x": 5, "y": 4, "z": 1, "type": "moon_half" },
-    { "x": 6, "y": 4, "z": 0, "type": "bamboo_6" },
-    { "x": 7, "y": 4, "z": 0, "type": "flower_white" },
-    { "x": 8, "y": 4, "z": 0, "type": "lantern_red" },
-    { "x": 1, "y": 5, "z": 0, "type": "leaf_sage" },
-    { "x": 2, "y": 5, "z": 0, "type": "leaf_sage" },
-    { "x": 3, "y": 5, "z": 0, "type": "flower_pink" },
-    { "x": 4, "y": 5, "z": 2, "type": "pond_koi" },
-    { "x": 5, "y": 5, "z": 2, "type": "pond_koi" },
-    { "x": 6, "y": 5, "z": 0, "type": "flower_pink" },
-    { "x": 7, "y": 5, "z": 0, "type": "leaf_sage" },
-    { "x": 8, "y": 5, "z": 0, "type": "leaf_sage" },
-    { "x": 1, "y": 6, "z": 0, "type": "wind_west" },
-    { "x": 2, "y": 6, "z": 0, "type": "bamboo_7" },
-    { "x": 3, "y": 6, "z": 0, "type": "flower_white" },
-    { "x": 4, "y": 6, "z": 1, "type": "bridge_brown" },
-    { "x": 5, "y": 6, "z": 1, "type": "bridge_brown" },
-    { "x": 6, "y": 6, "z": 0, "type": "flower_white" },
-    { "x": 7, "y": 6, "z": 0, "type": "bamboo_7" },
-    { "x": 8, "y": 6, "z": 0, "type": "wind_west" },
-    { "x": 2, "y": 7, "z": 0, "type": "moon_full" },
-    { "x": 3, "y": 7, "z": 0, "type": "stone_gray" },
-    { "x": 4, "y": 7, "z": 0, "type": "lantern_red" },
-    { "x": 5, "y": 7, "z": 0, "type": "lantern_red" },
-    { "x": 6, "y": 7, "z": 0, "type": "stone_gray" },
-    { "x": 7, "y": 7, "z": 0, "type": "moon_full" },
-    { "x": 3, "y": 8, "z": 0, "type": "flower_white" },
-    { "x": 4, "y": 8, "z": 0, "type": "bamboo_8" },
-    { "x": 5, "y": 8, "z": 0, "type": "bamboo_8" },
-    { "x": 6, "y": 8, "z": 0, "type": "flower_white" },
-    { "x": 4, "y": 9, "z": 0, "type": "leaf_sage" },
-    { "x": 5, "y": 9, "z": 0, "type": "leaf_sage" },
-    { "x": 4, "y": 10, "z": 0, "type": "wind_south" },
-    { "x": 5, "y": 10, "z": 0, "type": "wind_south" },
-    { "x": 4, "y": 11, "z": 0, "type": "moon_half" },
-    { "x": 5, "y": 11, "z": 0, "type": "moon_half" }
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "dot_6"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "type": "character_2"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "dragon_red"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "wind_s"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 0,
+      "type": "dot_4"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_6"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "z": 0,
+      "type": "dot_5"
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "z": 0,
+      "type": "dot_7"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_5"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "z": 0,
+      "type": "character_5"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "z": 0,
+      "type": "wind_w"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "z": 0,
+      "type": "dot_2"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "z": 0,
+      "type": "character_6"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "z": 0,
+      "type": "bamboo_1"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "z": 0,
+      "type": "dot_6"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "z": 0,
+      "type": "wind_s"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "z": 1,
+      "type": "bamboo_8"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "z": 1,
+      "type": "character_7"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": 0,
+      "type": "dragon_green"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "z": 0,
+      "type": "dot_3"
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "z": 0,
+      "type": "character_1"
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "z": 0,
+      "type": "bamboo_6"
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "z": 0,
+      "type": "character_7"
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "z": 0,
+      "type": "character_4"
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "z": 2,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "z": 2,
+      "type": "character_2"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "z": 0,
+      "type": "dot_7"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "z": 0,
+      "type": "wind_w"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "z": 0,
+      "type": "character_4"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "z": 0,
+      "type": "dragon_red"
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "z": 0,
+      "type": "dot_1"
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "z": 0,
+      "type": "bamboo_1"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "z": 1,
+      "type": "bamboo_7"
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "z": 1,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "z": 0,
+      "type": "dot_2"
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "z": 0,
+      "type": "dot_9"
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "z": 0,
+      "type": "bamboo_8"
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "z": 0,
+      "type": "dragon_green"
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "z": 0,
+      "type": "dragon_white"
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "z": 0,
+      "type": "character_6"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "z": 0,
+      "type": "dragon_white"
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "z": 0,
+      "type": "character_1"
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "z": 0,
+      "type": "dot_9"
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "z": 0,
+      "type": "dot_4"
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "z": 0,
+      "type": "bamboo_7"
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "z": 0,
+      "type": "character_5"
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "z": 0,
+      "type": "dot_1"
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "z": 0,
+      "type": "dot_5"
+    },
+    {
+      "x": 4,
+      "y": 11,
+      "z": 0,
+      "type": "bamboo_5"
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "z": 0,
+      "type": "dot_3"
+    }
   ],
   "metadata": {
-    "source": "design_doc",
+    "source": "gen_levels.py+layout_template",
     "author": "Felix",
-    "createdAt": "2026-05-28T00:00:00Z",
-    "notes": "Planned stage-1 finale. Needs solver verification after Unity tooling exists."
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "Phase 1 finale; rewards a calm, unhurried solve."
   }
 }

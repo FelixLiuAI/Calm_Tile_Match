@@ -1,0 +1,102 @@
+{
+  "id": "L0003",
+  "nameKey": "level.name.0003",
+  "displayName": "Gentle Stairs",
+  "layoutType": "CustomFlat",
+  "shapeWord": "stairs",
+  "difficulty": "Easy",
+  "adaptiveWeightBand": "R1",
+  "tileCount": 12,
+  "layers": 1,
+  "recommendedSeconds": 50,
+  "targetMoves": 6,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "type": "wind_s"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_7"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_7"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_5"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "type": "wind_s"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_5"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "wind_n"
+    }
+  ],
+  "metadata": {
+    "source": "gen_levels.py+procedural",
+    "author": "Felix",
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "Players learn to read pressed/exposed relationships."
+  }
+}

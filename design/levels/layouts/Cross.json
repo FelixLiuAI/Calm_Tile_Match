@@ -1,7 +1,7 @@
 {
   "layoutType": "Cross",
   "displayName": "Cross · 十字 / 罗盘",
-  "description": "中央十字交叉布局，四向对称。视觉锚点居中，有"罗盘"意象。",
+  "description": "中央十字交叉布局，四向对称。视觉锚点居中，有「罗盘」意象。",
   "tileCount": 28,
   "layers": 1,
   "boundingBox": { "minX": 0, "maxX": 9, "minY": 0, "maxY": 5, "maxZ": 0 },

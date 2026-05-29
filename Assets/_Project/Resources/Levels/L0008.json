@@ -1,0 +1,198 @@
+{
+  "id": "L0008",
+  "nameKey": "level.name.0008",
+  "displayName": "Butterfly Wings",
+  "layoutType": "CustomFlat",
+  "shapeWord": "wings",
+  "difficulty": "Standard",
+  "adaptiveWeightBand": "R2",
+  "tileCount": 28,
+  "layers": 1,
+  "recommendedSeconds": 130,
+  "targetMoves": 14,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "type": "dot_2"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "type": "dot_6"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_5"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 0,
+      "type": "dot_2"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": 0,
+      "type": "dot_3"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_8"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_8"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 0,
+      "type": "dot_3"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 0,
+      "type": "dot_7"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 0,
+      "type": "wind_s"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "z": 0,
+      "type": "wind_s"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": 0,
+      "type": "dot_6"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "z": 0,
+      "type": "dot_7"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_5"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_9"
+    }
+  ],
+  "metadata": {
+    "source": "gen_levels.py+procedural",
+    "author": "Felix",
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "Symmetric wings to build rhythm."
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "id": "L0005",
+  "nameKey": "level.name.0005",
+  "displayName": "Tender Heart",
+  "layoutType": "CustomFlat",
+  "shapeWord": "heart",
+  "difficulty": "Easy",
+  "adaptiveWeightBand": "R1",
+  "tileCount": 22,
+  "layers": 1,
+  "recommendedSeconds": 90,
+  "targetMoves": 11,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "type": "character_3"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "type": "dragon_red"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_1"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_8"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "type": "dot_9"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "type": "character_6"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "type": "dragon_red"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "character_5"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 0,
+      "type": "character_5"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": 0,
+      "type": "character_6"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 0,
+      "type": "character_7"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "character_7"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_8"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": 0,
+      "type": "dot_9"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_1"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "z": 0,
+      "type": "character_3"
+    }
+  ],
+  "metadata": {
+    "source": "gen_levels.py+procedural",
+    "author": "Felix",
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "Emotional bridge carrying the first four levels."
+  }
+}

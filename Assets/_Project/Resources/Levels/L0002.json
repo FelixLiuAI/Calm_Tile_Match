@@ -1,0 +1,102 @@
+{
+  "id": "L0002",
+  "nameKey": "level.name.0002",
+  "displayName": "Two Paths",
+  "layoutType": "CustomFlat",
+  "shapeWord": "double-row",
+  "difficulty": "Easy",
+  "adaptiveWeightBand": "R1",
+  "tileCount": 12,
+  "layers": 1,
+  "recommendedSeconds": 45,
+  "targetMoves": 6,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_6"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_5"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_6"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "dot_8"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "type": "character_5"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_5"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "character_6"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 0,
+      "type": "character_6"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "character_5"
+    }
+  ],
+  "metadata": {
+    "source": "gen_levels.py+procedural",
+    "author": "Felix",
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "Introduces left/right choice while staying safe."
+  }
+}

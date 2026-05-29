@@ -1,0 +1,222 @@
+{
+  "id": "L0018",
+  "nameKey": "level.name.0018",
+  "displayName": "Tea Terrace",
+  "layoutType": "CustomFlat",
+  "shapeWord": "terrace",
+  "difficulty": "Standard",
+  "adaptiveWeightBand": "R2",
+  "tileCount": 32,
+  "layers": 2,
+  "recommendedSeconds": 150,
+  "targetMoves": 16,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "type": "dot_9"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "type": "character_4"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "type": "dot_9"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "type": "dot_3"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "type": "bamboo_4"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "type": "dot_4"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 0,
+      "type": "character_9"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "dot_7"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "character_1"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 0,
+      "type": "dragon_red"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 0,
+      "type": "character_2"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "character_4"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 0,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "z": 0,
+      "type": "dragon_red"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 1,
+      "type": "bamboo_9"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 1,
+      "type": "character_3"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 1,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 1,
+      "type": "character_3"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 1,
+      "type": "character_1"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 1,
+      "type": "dot_2"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 1,
+      "type": "dot_4"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 1,
+      "type": "character_9"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 1,
+      "type": "dot_3"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 1,
+      "type": "dot_7"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": 1,
+      "type": "character_2"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "z": 1,
+      "type": "dot_2"
+    }
+  ],
+  "metadata": {
+    "source": "gen_levels.py+procedural",
+    "author": "Felix",
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "Terraced steps with low-layer covers."
+  }
+}

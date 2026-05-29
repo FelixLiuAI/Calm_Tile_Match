@@ -1,0 +1,174 @@
+{
+  "id": "L0015",
+  "nameKey": "level.name.0015",
+  "displayName": "Open Gate",
+  "layoutType": "CustomFlat",
+  "shapeWord": "gate",
+  "difficulty": "Easy",
+  "adaptiveWeightBand": "R1",
+  "tileCount": 24,
+  "layers": 1,
+  "recommendedSeconds": 100,
+  "targetMoves": 12,
+  "isDailyPool": false,
+  "isRecommended": true,
+  "rewardTokens": [],
+  "themeRequired": "default",
+  "solverPolicy": {
+    "mustBeSolvable": true,
+    "solverProfile": "SimpleBacktracking",
+    "deadlockCheck": "NoMovePairs"
+  },
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_2"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_3"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "type": "dot_7"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "type": "character_1"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "z": 0,
+      "type": "bamboo_2"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "z": 0,
+      "type": "character_6"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "type": "character_6"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "type": "character_3"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "z": 0,
+      "type": "wind_e"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "type": "dot_1"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "z": 0,
+      "type": "dot_3"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "z": 0,
+      "type": "wind_n"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": 0,
+      "type": "dot_7"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "z": 0,
+      "type": "dot_3"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "z": 0,
+      "type": "character_1"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 0,
+      "type": "character_8"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "z": 0,
+      "type": "character_2"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "z": 0,
+      "type": "character_3"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "z": 0,
+      "type": "character_2"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "z": 0,
+      "type": "dot_1"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "z": 0,
+      "type": "bamboo_3"
+    }
+  ],
+  "metadata": {
+    "source": "gen_levels.py+procedural",
+    "author": "Felix",
+    "createdAt": "2026-05-29T00:00:00Z",
+    "notes": "Recovery breather after L0014's peak."
+  }
+}

@@ -1,7 +1,7 @@
 {
   "layoutType": "Pyramid",
   "displayName": "Pyramid · 金字塔",
-  "description": "多层堆叠，引入"被压住的牌必须先清掉上层才能选"的核心玩法。底层 6×4 + 中层 4×2。",
+  "description": "多层堆叠，引入「被压住的牌必须先清掉上层才能选」的核心玩法。底层 6×4 + 中层 4×2。",
   "tileCount": 32,
   "layers": 2,
   "boundingBox": { "minX": 0, "maxX": 5, "minY": 0, "maxY": 3, "maxZ": 1 },

@@ -1,7 +1,7 @@
 {
   "layoutType": "Stairs",
   "displayName": "Stairs · 台阶",
-  "description": "阶梯递进，引入"相邻成对错位"的空间感。仍是单层平面，但视觉节奏更丰富。",
+  "description": "阶梯递进，引入「相邻成对错位」的空间感。仍是单层平面，但视觉节奏更丰富。",
   "tileCount": 10,
   "layers": 1,
   "boundingBox": { "minX": 0, "maxX": 5, "minY": 0, "maxY": 4, "maxZ": 0 },

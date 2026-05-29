@@ -62,6 +62,8 @@ namespace FelixLiu.CalmTileMatch.Editor
             }
         }
 
+        private const string AppIconAssetPath = "Assets/_Project/Art/Icon/AppIcon.png";
+
         private static void ConfigureForDemo()
         {
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
@@ -76,6 +78,50 @@ namespace FelixLiu.CalmTileMatch.Editor
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             EditorUserBuildSettings.development = true;
             EditorUserBuildSettings.allowDebugging = true;
+
+            ApplyAppIcon();
+        }
+
+        private static void ApplyAppIcon()
+        {
+            var iconImporter = AssetImporter.GetAtPath(AppIconAssetPath) as TextureImporter;
+            if (iconImporter == null)
+            {
+                Debug.LogWarning("[BuildAndroid] app icon source missing at " + AppIconAssetPath + " — skipping icon set.");
+                return;
+            }
+            // Need readable + GUI/Sprite type so PlayerSettings can sample it for icon scales.
+            var dirty = false;
+            if (iconImporter.textureType != TextureImporterType.GUI)
+            {
+                iconImporter.textureType = TextureImporterType.GUI;
+                dirty = true;
+            }
+            if (!iconImporter.isReadable)
+            {
+                iconImporter.isReadable = true;
+                dirty = true;
+            }
+            if (iconImporter.maxTextureSize < 1024)
+            {
+                iconImporter.maxTextureSize = 1024;
+                dirty = true;
+            }
+            if (dirty)
+            {
+                iconImporter.SaveAndReimport();
+            }
+
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIconAssetPath);
+            if (icon == null)
+            {
+                Debug.LogWarning("[BuildAndroid] could not load app icon texture from " + AppIconAssetPath);
+                return;
+            }
+
+            PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Android, new[] { icon });
+            PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { icon });
+            Debug.Log("[BuildAndroid] applied app icon from " + AppIconAssetPath);
         }
 
         private static string[] GetEnabledScenes()

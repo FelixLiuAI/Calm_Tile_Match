@@ -438,7 +438,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 418585452}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 527777123}
+        m_TargetAssemblyTypeName: FelixLiu.CalmTileMatch.UI.GameSceneController, FelixLiu.CalmTileMatch.UI
+        m_MethodName: OpenStats
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument:
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &418585452
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1208,7 +1220,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1706219510}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 527777123}
+        m_TargetAssemblyTypeName: FelixLiu.CalmTileMatch.UI.GameSceneController, FelixLiu.CalmTileMatch.UI
+        m_MethodName: RestartLevel
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument:
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1706219510
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1404,7 +1428,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2081768293}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 527777123}
+        m_TargetAssemblyTypeName: FelixLiu.CalmTileMatch.UI.GameSceneController, FelixLiu.CalmTileMatch.UI
+        m_MethodName: ReturnToMenu
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument:
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2081768293
 MonoBehaviour:
   m_ObjectHideFlags: 0

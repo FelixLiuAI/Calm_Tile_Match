@@ -1,6 +1,7 @@
 using FelixLiu.CalmTileMatch.Core;
 using FelixLiu.CalmTileMatch.Data;
 using FelixLiu.CalmTileMatch.Services;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,11 +15,13 @@ namespace FelixLiu.CalmTileMatch.UI
         [SerializeField] private Text levelTitleText;
         [SerializeField] private Text statusText;
         [SerializeField] private RectTransform boardRoot;
+        [SerializeField] private float autoAdvanceSeconds = 1.8f;
 
         private readonly ILevelRepository levelRepository = new ResourcesLevelRepository();
         private readonly List<TileButtonView> tileViews = new List<TileButtonView>();
         private TileButtonView selectedTile;
         private int matchedPairs;
+        private bool levelCleared;
 
         public string LevelId
         {
@@ -27,6 +30,8 @@ namespace FelixLiu.CalmTileMatch.UI
 
         private void Start()
         {
+            levelId = LevelProgress.GetCurrent(levelId);
+
             var level = levelRepository.LoadById(levelId);
             if (level == null)
             {
@@ -34,17 +39,58 @@ namespace FelixLiu.CalmTileMatch.UI
                 {
                     statusText.text = "Could not load level " + levelId + ".";
                 }
-
                 return;
             }
 
             if (levelTitleText != null)
             {
-                levelTitleText.text = level.displayName + " (" + level.id + ")";
+                var pos = LevelCatalog.GetPositionInfo(levelId);
+                if (pos.total > 0)
+                {
+                    levelTitleText.text = string.Format("{0} ({1}/{2})", level.displayName, pos.index, pos.total);
+                }
+                else
+                {
+                    levelTitleText.text = level.displayName + " (" + level.id + ")";
+                }
             }
 
             RenderBoard(level);
-            UpdateStatus("Select two matching tiles.");
+            UpdateStatus("Select two matching tiles.   ← Prev   Next →");
+        }
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.N))
+            {
+                NextLevel();
+            }
+            else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.P))
+            {
+                PreviousLevel();
+            }
+            else if (Input.GetKeyDown(KeyCode.R))
+            {
+                RestartLevel();
+            }
+            else if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.M))
+            {
+                ReturnToMenu();
+            }
+        }
+
+        public void NextLevel()
+        {
+            var nextId = LevelCatalog.GetNextLevelId(levelId);
+            LevelProgress.SetCurrent(nextId);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        public void PreviousLevel()
+        {
+            var prevId = LevelCatalog.GetPreviousLevelId(levelId);
+            LevelProgress.SetCurrent(prevId);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
         public void RestartLevel()
@@ -64,7 +110,7 @@ namespace FelixLiu.CalmTileMatch.UI
 
         public void OnTilePressed(TileButtonView tile)
         {
-            if (tile == null)
+            if (tile == null || levelCleared)
             {
                 return;
             }
@@ -94,7 +140,18 @@ namespace FelixLiu.CalmTileMatch.UI
 
                 if ((matchedPairs * 2) >= tileViews.Count)
                 {
-                    UpdateStatus("Level cleared. Nice and calm.");
+                    levelCleared = true;
+                    var nextId = LevelCatalog.GetNextLevelId(levelId);
+                    if (nextId != levelId)
+                    {
+                        LevelProgress.SetCurrent(nextId);
+                        UpdateStatus("Level cleared. Loading next in a moment…");
+                        StartCoroutine(AdvanceAfter(autoAdvanceSeconds));
+                    }
+                    else
+                    {
+                        UpdateStatus("All levels cleared. Nice and calm.");
+                    }
                     return;
                 }
 
@@ -106,6 +163,12 @@ namespace FelixLiu.CalmTileMatch.UI
             selectedTile = tile;
             selectedTile.SetSelected(true);
             UpdateStatus("That was not a match. New selection: " + tile.TileType + ".");
+        }
+
+        private IEnumerator AdvanceAfter(float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
         private void RenderBoard(LevelDefinition level)
@@ -124,6 +187,7 @@ namespace FelixLiu.CalmTileMatch.UI
             tileViews.Clear();
             selectedTile = null;
             matchedPairs = 0;
+            levelCleared = false;
 
             var maxX = 0;
             var maxY = 0;

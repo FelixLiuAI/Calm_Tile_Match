@@ -6,7 +6,7 @@
   "shapeWord": "template",
   "difficulty": "Easy",
   "adaptiveWeightBand": "R1",
-  "tileCount": 8,
+  "tileCount": 4,
   "layers": 1,
   "recommendedSeconds": 60,
   "targetMoves": 4,

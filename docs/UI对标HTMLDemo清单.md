@@ -1,51 +1,191 @@
-# UI 对标 HTML Demo · 视觉差距闭合清单
+# UI 闭差距清单 · 核心目标:**让它看着像麻将**
 
 **最后更新**: 2026-05-29
-**用途**: Unity 首个 Android demo APK 已落地,**但视觉与 `design/prototypes/Demo.html` 差距很大,用户一眼就觉得糙**。本文件给下一个 AI/模型一份"逐项对照、按显眼度排序"的修复清单,让 Unity 端在 1-2 天内追上 HTML demo 观感。
+**用途**: Unity 首个 Android demo APK 已能装能玩,但**牌渲染成了 ASCII 字母 "1m / 5s / 3p",完全没有麻将感**。这是当前用户体感最 low 的点,**所有 UI 工作的 P0 就是把它做成视觉上的麻将牌**。
 
 ---
 
-## 0. 接手前 5 分钟必看
+## 0. 第一优先级:**牌必须看起来像麻将**(P0 唯一)
 
-### 0.1 跑两边对照
+### 现状对比
+| 维度 | HTML Demo(参考) | Unity 现状 | 用户感觉 |
+|---|---|---|---|
+| 牌内容 | 🀇 🀐 🀙 真麻将字符 + 色 | "1m" "5s" "3p" 字母 + 色 | "这是个程序员 demo,不是麻将游戏" |
+
+### 为什么不能直接用 Unicode 麻将字符?(已踩坑)
+- 麻将字符 U+1F000-U+1F021 在 **SMP(Supplementary Plane)**
+- Unity 6 自带 TMP(`com.unity.ugui` package)的 `TMP_FontAssetUtilities.GetCodePoint(uint[])` 内部 `(char)cast` **把 32-bit codepoint 截断到 16-bit**:0x1F000 被当 0xF000 lookup → 永远 missing
+- string 重载理论上正确,但 cmap 兼容性也撞墙,34 个字符全报 missing
+- **结论:不要再尝试用 Unicode 麻将字符直接渲染**,除非 fork TMP 修 bug
+
+### 两条可行路径
+
+#### 路径 A:CJK BMP 中文字符(快,1.5h,推荐)
+用麻将的中文文字表示,纯 BMP 字符,任何 CJK 字体都能渲染:
+
+| 牌 | 文字标签 | Unicode |
+|---|---|---|
+| 万子 1-9 | 一萬 / 二萬 / ... / 九萬 | U+4E00 / U+4E8C / ... |
+| 条子 1-9 | 一條 / 二條 / ... / 九條 | U+689D 等 |
+| 筒子 1-9 | 一筒 / 二筒 / ... / 九筒 | U+7B52 |
+| 东南西北 | 東 / 南 / 西 / 北 | U+6771 / U+5357 / U+897F / U+5317 |
+| 中發白 | 中 / 發 / 白 | U+4E2D / U+767C / U+767D |
+
+**总共需要 19 个 BMP CJK 字符**:`一二三四五六七八九萬條筒東南西北中發白`(0-9 数字可选,如果不用纯中文写"一"到"九")
+
+**实施步骤**:
+1. 下载 Noto Sans SC Regular(免费 OFL):
+   ```bash
+   curl -fsSL -o Assets/_Project/Resources/Fonts/NotoSansSC-Regular.otf \
+     "https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf"
+   ```
+   全字符版 ~16MB。可用 `pyftsubset --text="一二三四五六七八九萬條筒東南西北中發白0123456789"` 切到 <50KB
+2. 用 BatchValidate.cs 模式写个 `GenerateCjkFontAsset.cs`(类似已有的 GenerateMahjongFontAsset.cs)生成静态 TMP Font Asset,把 19 个 BMP 字符 baked into atlas(BMP 字符 TMP TryAddCharacters 工作正常,无 SMP bug)
+3. `tools/gen_levels.py` 的 `TILE_POOL` 改写为:
+   ```python
+   _NUMS = "一二三四五六七八九"
+   TILE_POOL = (
+       [f"{n}萬" for n in _NUMS]
+       + [f"{n}條" for n in _NUMS]
+       + [f"{n}筒" for n in _NUMS]
+       + list("東南西北")
+       + list("中發白")
+   )
+   ```
+4. 重跑 `python3 tools/gen_levels.py` 生成 30 个新 JSON
+5. `GameSceneController.cs` 把 `label.font = TMP_Settings.defaultFontAsset` 改为加载新 CJK Font Asset:
+   ```csharp
+   label.font = Resources.Load<TMP_FontAsset>("Fonts/CjkMahjongFont");
+   ```
+6. 配色逻辑保留(SuitTextColor),按最后一个字符判断:`萬`=红 / `條`=绿 / `筒`=蓝 / 风龙=铜
+7. 构建 + 安装
+
+**预期效果**:tile 显示 "一萬" "五條" "東" "中" 等中文,有麻将文字感,字体清晰,色彩区分;像简化版的麻将记分板。
+
+#### 路径 B:Sprite Atlas 真麻将牌图(慢但 100% 麻将感,4-8h)
+用 34 张真麻将牌面 PNG,TMP Sprite Asset 索引,渲染时 `<sprite name=1m>` 替换文字:
+
+**实施步骤**:
+1. 出 34 张 256×256 PNG 麻将面图:
+   - 路径 a:跑图像 AI(Midjourney/SD)按 `docs/视觉设计生成指南.md` §4.5 prompt,4h 出图
+   - 路径 b:抓 Apple Color Emoji 字体(macOS 自带)用 Python PIL 渲染 34 个 mahjong codepoint,30 分钟出图
+   - 路径 c:从开源麻将素材库(如 [riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles))下载 SVG/PNG,合规检查后用
+2. 在 `Assets/_Project/Resources/Sprites/MahjongTiles/` 放 34 张 PNG
+3. Window → TextMeshPro → Sprite Importer → 生成 Sprite Asset
+4. `GameSceneController.CreateTileView` 改 label.text 为 `<sprite name={tile.type}>`,sprite asset 引用赋给 label.spriteAsset
+5. 或者更简单:tile 直接放 `Image` 组件 + Sprite 引用,不走 TMP,代码更直接
+
+**预期效果**:跟 HTML demo 一样有真麻将面;视觉品质最高;APK 大小 +5-10MB。
+
+### 推荐:**先做 A,有时间再升级 B**
+- A 1.5h 内能让 demo 从"程序员玩具"升级到"中文麻将记分板",立刻满足"看着像麻将"的目标
+- A 完了再做 B,有真图就用真图,B 失败回退到 A 也能用
+
+---
+
+## 1. P1 次要优化(做完 P0 后做)
+
+每个改动有:文件指针 / 改什么 / 验证 / 工作量。
+
+### 1.1 02_Game 页面布局 🟡(影响"产品感")
+| # | 项 | 文件 | 改什么 | 估 |
+|---|---|---|---|---|
+| L1 | 棋盘顶部一大块空白 | `Assets/_Project/Scenes/02_Game.unity` | BoardRoot 改 stretch anchor (0.05, 0.18)-(0.95, 0.78);TopBar 收顶 (0, 0.78)-(1, 0.92);底栏贴底 (0, 0)-(1, 0.10) | 30 min |
+| L2 | 牌偏小、间距太宽 | `GameSceneController.cs` RenderBoard | 取消 94/112 cap(`Mathf.Min(94f, ...)`);`sizeDelta = cellWidth-6` 缩 gutter | 15 min |
+| L3 | 牌无圆角无阴影 | `GameSceneController.cs` CreateTileView | Image 用 9-sliced sprite + Shadow 组件;参考 docs/设计Token索引.md §4.9 shadow.sm | 45 min |
+| L4 | 状态栏+关卡进度太挤 | `02_Game.unity` 内 LevelTitle + Status | 标题 30sp,状态 16sp;行高 1.4 | 15 min |
+| L5 | 底栏 3 文字按钮 | `02_Game.unity` 替换 Button label 为 Image | 用 `design/icons/ui/{menu,restart,stats,hint,shuffle}.svg` 改 icon-only | 1h |
+
+### 1.2 选中/匹配动效 🟡
+| # | 项 | 文件 | 改什么 | 估 |
+|---|---|---|---|---|
+| T2 | 选中态金边 + 缩放 | `TileButtonView.SetSelected` | `RectTransform.DOScale(1.06f, 0.12f)` + Outline 组件(#D7B154 amber) | 20 min |
+| T3 | 匹配消除动画 | `GameSceneController.OnTilePressed` 配对分支 | `CanvasGroup.alpha 1→0 200ms` + scale 1.0→1.2→0 再 SetActive false | 30 min |
+
+### 1.3 多层关游戏性 🔴(L0010+ 才像麻将)
+| # | 项 | 文件 | 改什么 | 估 |
+|---|---|---|---|---|
+| G1 | 多层关所有 tile 可点,失去"压住要先清上层" | `GameSceneController.cs` 加 `RecomputeFreeTiles()` | 遍历 tiles,如有上层 (x,y,z+1) 或两侧 (x±1,y,z) 同 z 邻居,标 blocked;blocked tile alpha 0.55(Light)/ 0.65(Dark),Button.interactable=false | 1.5h |
+| G2 | 死局无提示 | 新增 `Services/DeadlockChecker.cs` | 扫 free tiles 无同 type 对则提示重排;加 Shuffle 按钮 | 1.5h |
+
+### 1.4 主菜单 🟡
+| # | 项 | 文件 | 改什么 | 估 |
+|---|---|---|---|---|
+| M1 | 调试文案 "P0 shell" 太显眼 | `01_Menu.unity` 找两个 Text | 删除或清空 | 5 min |
+| M2 | 主菜单没"Continue Level X" 上下文 | `MenuSceneController.cs` Awake 读 LevelProgress | Start 按钮上方写 "Continue 一萬 (5/30)" | 20 min |
+| M3 | 背景纯色无禅意 | `01_Menu.unity` Backdrop 加 Image | 跑图像 AI 出 1080×2400 暖色禅意背景,放 Assets/_Project/Art/Background | 30 min |
+
+### 1.5 通关过渡 🟡
+| # | 项 | 文件 | 改什么 | 估 |
+|---|---|---|---|---|
+| F1 | 通关后直接 hard reload | `GameSceneController.AdvanceAfter` | 1.8s 中:CanvasGroup.DOFade(0, 0.6f) + 进度条 | 45 min |
+| F2 | 通关无鼓励文案 | 同上,加 toast | 从 `docs/AI玩法_鼓励文案库.md` 8 模板随机抽 | 1h |
+
+### 1.6 Stats 真数据 🟢(阶段 2 Closed Testing 才必要)
+| # | 项 | 文件 | 改什么 | 估 |
+|---|---|---|---|---|
+| S1 | Stats 页空白 | `03_Stats.unity` + 新增 `Services/MindStatsAggregator.cs` | 从 PlayerPrefs 读"通关数/连续登录/总分钟",注入到 TextMeshProUGUI | 1.5h |
+
+---
+
+## 2. 给下一个模型的执行建议
+
+### 第一件事
+**做 P0 路径 A**(CJK BMP 中文麻将文字 + Noto Sans SC subset 字体)。1.5 小时内出新版 APK,让 tile 显示 "一萬" "五條" "東" "中" 等中文。**这一步做完就基本不 low 了**。
+
+### 接下来按"亲友能看到的违和"排序
+- L1 + L2 + L3(棋盘布局 + 牌大圆角)~1.5h → 棋盘看着精致
+- T2 + T3(选中和消除动效)~50min → 点击有反馈
+- G1(多层关 free-tile 灰显)~1.5h → L0010+ 关有意思
+- M1 + M2 + M3(主菜单产品化)~1h → 进去和出来有"故事"
+
+### 长期(Closed Testing 前)
+- P0 路径 B(真麻将牌图 sprite atlas)→ 最终视觉品质
+- F1 + F2(通关过渡)
+- S1(Stats 真数据)
+- 音效 / 主题切换 / Onboarding
+
+---
+
+## 3. 接手前 5 分钟必看
+
+### 3.1 跑两边对照(可选,但帮助理解目标)
 ```bash
-# 1. HTML demo(目标):双击下面文件,iPhone 风格手机外框打开
+# HTML demo(只作参考,不要直接对标)
 open design/prototypes/Demo.html
-# 把它当"参考 PSD",边玩边看排版/颜色/动效
 
-# 2. Unity APK(现状):装到手机或模拟器跑
+# Unity APK(现状)
 adb install -r build/calm-tile-match-debug.apk
 adb shell am force-stop com.felixliu.calmtilematch
 adb shell monkey -p com.felixliu.calmtilematch -c android.intent.category.LAUNCHER 1
-
-# 拉手机当前屏到本地看(可省去频繁拍照)
 adb exec-out screencap -p > /tmp/now.png && open /tmp/now.png
 ```
 
-### 0.2 当前 Unity 工程关键文件
+### 3.2 当前 Unity 工程关键文件
 | 用途 | 路径 |
 |---|---|
 | 02_Game scene(主战场) | `Assets/_Project/Scenes/02_Game.unity` |
 | 01_Menu scene | `Assets/_Project/Scenes/01_Menu.unity` |
 | 03_Stats scene | `Assets/_Project/Scenes/03_Stats.unity` |
 | 关卡渲染 / tile 创建 | `Assets/_Project/Scripts/UI/GameSceneController.cs` |
-| 主菜单逻辑 | `Assets/_Project/Scripts/UI/MenuSceneController.cs` |
 | Tile 组件 | `Assets/_Project/Scripts/UI/TileButtonView.cs` |
 | 30 关 JSON | `Assets/_Project/Resources/Levels/L00*.json` |
 | 关卡生成器 | `tools/gen_levels.py` |
 | 自检脚本 | `Assets/_Project/Editor/BatchValidate.cs` |
 | 构建脚本 | `Assets/_Project/Editor/BuildAndroid.cs` |
-| 设计 Token 索引 | `docs/设计Token索引.md`(色板 + 间距 + 阴影 + 时长 + 缓动) |
+| TMP Essentials 导入 | `Assets/_Project/Editor/ImportTmpEssentials.cs` |
+| Mahjong Font 生成(SMP 失败的复现案例) | `Assets/_Project/Editor/GenerateMahjongFontAsset.cs` |
+| 设计 Token 索引 | `docs/设计Token索引.md`(色板/间距/阴影/时长/缓动) |
 | UI 详细规格 | `docs/UI规格.md`(8 屏组件级规格) |
-| 动效规格 | `docs/动效规格.md`(DOTween 时长 + 缓动 + 距离 token) |
+| 动效规格 | `docs/动效规格.md`(DOTween 时长/缓动/距离 token) |
 
-### 0.3 已知坑(踩过的)
+### 3.3 已知坑(踩过的,不要再踩)
 1. **Unity Editor 必须关闭**才能跑 `Unity -batchmode`(project lock 互斥)
-2. **TMP 在 Unity 6 ugui 包对 SMP 字符(U+10000+)有 bug**:`TMP_FontAssetUtilities.GetCodePoint(uint[])` 内部 (char)cast 截断 16-bit,直接拿真麻将字符 🀇🀐🀙 渲染会全部 missing。**走 sprite atlas 路线,见 P1-C**
+2. **TMP 在 Unity 6 ugui 包对 SMP 字符(U+10000+)有 bug**:`TMP_FontAssetUtilities.GetCodePoint(uint[])` 内部 (char)cast 截断 16-bit。**麻将 Unicode 字符不能用 legacy Text 或 TMP 渲染,走 sprite atlas 或换 BMP CJK 文字代替**
 3. **Mono backend 不支持 Android ARM64**:必须 IL2CPP(已配)
-4. **Scene YAML 直接编辑可行**,但改 m_OnClick 时一定要用 `m_TargetGraphic` 作 unique anchor;参考 v28 commit `0debcda` 的接线模式
+4. **Scene YAML 直接编辑可行**,但改 m_OnClick 时一定要用 `m_TargetGraphic` 作 unique anchor;改 RectTransform 时只改你要改的字段,别动 fileID
 
-### 0.4 三件常用命令(跑前确认 Unity 已关)
+### 3.4 三件常用命令(跑前确认 Unity 已关)
 ```bash
 # 自检(改 scene/code/level json 后跑)
 /Applications/Unity/Hub/Editor/6000.4.8f1/Unity.app/Contents/MacOS/Unity \
@@ -68,129 +208,13 @@ sleep 5 && adb exec-out screencap -p > /tmp/now.png && open /tmp/now.png
 
 ---
 
-## 1. 现状对照(2026-05-29 实测截图描述)
+## 4. 提交规范(承接当前仓库)
 
-### 1.1 主菜单 (01_Menu)
-| 维度 | HTML Demo | Unity 现状 |
-|---|---|---|
-| 背景 | 暖色禅意渐变 + 微纹理 | 单色 #ECE9DD 平面 |
-| Logo / 标题 | "Calm Tile Match" 大标题 + 副标题 + 装饰 | 同左 + "P0 shell"调试文案 + "MVP skeleton" 字幕 |
-| 主按钮 | 1 个大 Start 圆角胶囊,深绿 | 2 个矩形按钮 Start/Mind Stats |
-| 次按钮 | 抽屉式更多入口 | 无 |
-| 整体感觉 | 像产品 | 像示例工程 |
-
-### 1.2 游戏页 (02_Game)
-| 维度 | HTML Demo | Unity 现状 |
-|---|---|---|
-| 顶部留白 | 紧贴状态栏,顶 bar 56dp | **顶部~50% 屏空白,棋盘挤到下半** |
-| 棋盘 | 居中,牌 ≈74×96dp,圆角 8dp,有阴影 | 居中但棋盘 700×500,牌 ≈80×100,无圆角无阴影 |
-| 牌内容 | 真麻将字符 🀇🀐🀙(花色色 + 数字色) | ASCII "1m/5s/3p"(只有色,无图) |
-| 选中态 | 金边 ≥3dp + 微缩放 1.05 + 阴影加深 | 仅背景色变金 |
-| 配对消除 | 闪光 + fade out 200ms | 直接 setActive(false),硬切 |
-| 通关 | "All clear" 大字 + 庆祝粒子 + 进度推进 | 状态栏文字 + 1.8s 后 hard reload scene |
-| 底部 | 4 个 icon-only 圆按钮(hint/undo/shuffle/pause)| 3 个文字按钮 Menu/Restart/Stats |
-
-### 1.3 Mind Stats (03_Stats)
-| 维度 | HTML Demo | Unity 现状 |
-|---|---|---|
-| 内容 | 健康感卡片 + 7 日趋势图 + Weekly Garden 入口 | 空白,只一个 "Stats" 标题 + 返回按钮 |
+* 中文 commit,前缀 `feat:` / `fix:` / `docs:` / `chore:`(参考 `git log --oneline -20` 已有风格)
+* 每完成一个表格条目就提交 + push,不要攒大包
+* 在 `PROJECT_STATUS.md` §3 加 v29 / v30 changelog 同步状态;**本文件 §1.x 表格里的 ⬜ → ✅ 也要打钩**
+* 仓库走 `github-personal` SSH 别名,git remote 已配好,直接 `git push origin main`
 
 ---
 
-## 2. 修复清单(按"亲友看一眼的违和感"降序)
-
-> 状态约定:⬜ 未做 / 🚧 在做 / ✅ 已做
-> 优先级:🔴 必修(亲友会立刻指出) / 🟡 应修(对体验影响明显) / 🟢 锦上添花
-> 接手提示:每条都包含"在哪改 / 改什么 / 验证方法"
-
-### 2.1 02_Game 页面布局 🔴
-
-| # | 状态 | 优先 | 项 | 在哪改 | 改什么 | 验证 | 估 |
-|---|---|---|---|---|---|---|---|
-| L1 | ⬜ | 🔴 | 棋盘顶部一大块空白 | `02_Game.unity` 找 `02_Game_Backdrop`、`02_Game_Canvas`、`BoardRoot`、`TopBar` 的 RectTransform | BoardRoot 改 stretch anchor (0.05, 0.18)-(0.95, 0.78),offsetMin=(0,0) offsetMax=(0,0);TopBar 收到顶 (0, 0.78)-(1, 0.92);底部按钮组贴底 (0, 0)-(1, 0.10) | 截图棋盘应居中占屏 60% | 30 min |
-| L2 | ⬜ | 🔴 | 牌偏小、间距太宽 | `GameSceneController.cs` RenderBoard 内 `cellWidth` / `cellHeight` 计算 | 取消 94 / 112 上限 cap(`Mathf.Min(94f, ...)`),让 cell 全靠 boardRoot 实际宽高自动算;另把 `sizeDelta = cellWidth-10` 改 `cellWidth-6`(缩小 gutter) | 牌应铺满 BoardRoot 80%+ | 15 min |
-| L3 | ⬜ | 🔴 | 牌无圆角无阴影,纸片感 | `GameSceneController.cs` CreateTileView | Image 改用 9-sliced sprite(`Resources/Sprites/tile_round_4.png` — 需新建)+ 加 `Shadow` 或 `Outline` 组件给阴影;参考 `docs/设计Token索引.md` §4.9 shadow.sm | tile 看起来像麻将牌不是色块 | 45 min(含切个圆角白底 sprite) |
-| L4 | ⬜ | 🔴 | 状态栏 + 关卡进度太挤 | 02_Game.unity `LevelTitle` + `Status` 的字号 + 间距 | 标题 30sp,状态文 16sp,行高 1.4;参考 docs/UI规格.md §3.4 | 标题清晰,与按钮组有视觉层级 | 15 min |
-| L5 | ⬜ | 🟡 | 底部 3 文字按钮 vs Demo 4 icon 按钮 | 02_Game.unity 替换 3 个 Button label 为 Image,sprite 引用 `design/icons/ui/{menu,restart,stats,hint,shuffle}.svg`(需 import 为 Sprite)| 4 个 icon-only 按钮 + 加 hint/shuffle | 与 Demo 底栏视觉对得上 | 1h |
-
-### 2.2 牌的视觉(从字母 → 真麻将)🔴
-
-| # | 状态 | 优先 | 项 | 在哪改 | 改什么 | 验证 | 估 |
-|---|---|---|---|---|---|---|---|
-| T1 | ⬜ | 🔴 | 真麻将牌图(P1-C 大块) | 2 步走:**(a) 出 34 张麻将面 PNG ; (b) TMP Sprite Asset 接入** | (a) 跑图像 AI(Midjourney / SD)按 `docs/视觉设计生成指南.md` §4.5 prompt 出 34 张 256×256 透明背景 PNG;或先用 emoji 字符在 macOS Apple Color Emoji 字体下截图代替;(b) Window → TextMeshPro → Sprite Importer 导入图集 → tile.text 用 `<sprite name=1m>` 索引 | tile 显示真麻将面 | 4-8h |
-| T2 | ⬜ | 🟡 | 选中态金边 + 缩放弹 | `TileButtonView.cs` SetSelected | 加 `RectTransform.DOScale(1.06f, 0.12f)` + Image 加 Outline 组件,颜色 #D7B154(amber);参考 docs/动效规格 + Token §4.11 outline.selected | 选中视觉跳出 | 20 min |
-| T3 | ⬜ | 🟡 | 匹配消除动画 | `GameSceneController.OnTilePressed` 配对成功分支 | `tile.SetMatched()` 内做 `CanvasGroup.alpha 1→0 200ms` + scale 1.0→1.2→0 + 然后 SetActive false | 消除有"消失"过程 | 30 min |
-| T4 | ⬜ | 🟢 | 鼠标 hover 微高亮(桌面端) | TileButtonView 加 IPointerEnter/Exit handler | 桌面/web 端用,移动端可跳过 | 15 min |
-
-### 2.3 多层关游戏性 🔴
-
-| # | 状态 | 优先 | 项 | 在哪改 | 改什么 | 验证 | 估 |
-|---|---|---|---|---|---|---|---|
-| G1 | ⬜ | 🔴 | 多层关所有 tile 都可点,失去 "被压住要先清上层" 的麻将精髓 | `GameSceneController.cs` 加 `RecomputeFreeTiles()` | 遍历 tiles,如有上层 (x, y, z+1) 或两侧 (x-1, y, z) + (x+1, y, z) 同 z 邻居,标 blocked;blocked tile 设 alpha 0.55(Light) / 0.65(Dark)和 Button.interactable=false;参考 `docs/UI规格.md` §2.7.1 + `design/prototypes/Demo.html` 的 isFree() 算法 | L0010+ 关有"先消上层"感 | 1.5h |
-| G2 | ⬜ | 🟡 | 棋盘可能死局无提示 | 新增 `Services/DeadlockChecker.cs` | 扫当前 free tiles,若无任意 2 张 type 相同则触发 "需要重排" UI;Shuffle 按钮配 G1 的 L5 一起做 | L0030 也能玩完 | 1.5h |
-
-### 2.4 主菜单 🟡
-
-| # | 状态 | 优先 | 项 | 在哪改 | 改什么 | 验证 | 估 |
-|---|---|---|---|---|---|---|---|
-| M1 | ⬜ | 🟡 | 调试文案太显眼 | `01_Menu.unity` 找 "P0 shell already boots..." 与 "MVP skeleton ready" Text | 删除或改成空文案 | 不出现调试痕迹 | 5 min |
-| M2 | ⬜ | 🟡 | 没有 "Continue Level X" 上下文 | `MenuSceneController.cs` 加 `Awake` 读 LevelProgress.GetCurrent + Update LevelTitle text | Start 按钮上方写 "Continue Quiet Start (5/30)" | 用户知道点了去哪 | 20 min |
-| M3 | ⬜ | 🟡 | 背景纯色,缺禅意 | 01_Menu.unity Backdrop 加 Image 引用 `Assets/_Project/Art/Background/menu_bg.png`(需新建)| 跑图像 AI 出 1080×2400 暖色禅意背景图,放进 Art/Background | 主菜单像产品不像 demo | 30 min(含跑图) |
-| M4 | ⬜ | 🟢 | 主按钮做胶囊 | MenuSceneController 的 Button Image | 用 9-sliced 胶囊 sprite + 阴影 | 与 Demo 一致 | 15 min |
-
-### 2.5 通关与过渡 🟡
-
-| # | 状态 | 优先 | 项 | 在哪改 | 改什么 | 验证 | 估 |
-|---|---|---|---|---|---|---|---|
-| F1 | ⬜ | 🟡 | 通关后直接 hard reload 无视觉反馈 | `GameSceneController.AdvanceAfter` | 1.8s 中:CanvasGroup.DOFade(0, 0.6f) + 同步底部进度条;再 LoadScene | 通关感更"庆祝" | 45 min |
-| F2 | ⬜ | 🟢 | 通关时无鼓励文案 | 通关后弹 toast/banner | 从 `docs/AI玩法_鼓励文案库.md` 8 模板族里随机抽 1 条 | 玩家觉得被看到 | 1h |
-
-### 2.6 Stats / Weekly Garden 🟢
-
-| # | 状态 | 优先 | 项 | 在哪改 | 改什么 | 验证 | 估 |
-|---|---|---|---|---|---|---|---|
-| S1 | ⬜ | 🟡 | Stats 页空白 | 03_Stats.unity + 新增 `Services/MindStatsAggregator.cs` | 从 PlayerPrefs 读 "通关数 / 连续登录 / 总分钟" 等;在 StatsSceneController.Start 注入 TextMeshProUGUI | 看到真数据 | 1.5h |
-| S2 | ⬜ | 🟢 | Weekly Garden 没接 | 同 S1 路径 + 加 weeklyGardenCard prefab | 参考 design/prototypes/Demo.html 的 Weekly Garden 实现 | 周日有周报 | 半天 |
-
-### 2.7 全局体验 🟢
-
-| # | 状态 | 优先 | 项 | 在哪改 | 改什么 | 估 |
-|---|---|---|---|---|---|---|
-| X1 | ⬜ | 🟢 | 无音效 | 新增 AudioSource + 跑 ElevenLabs / Suno 出 4-6 个 ogg | 点击/匹配/通关/失败 | 半天 |
-| X2 | ⬜ | 🟢 | 无主题切换 | ThemeManager + Token,先做 Default/Dark | 用户夜晚舒服 | 半天 |
-| X3 | ⬜ | 🟢 | 无 Onboarding | docs/Onboarding设计.md 已写好规格,实装即可 | 首次用户引导 | 1 天 |
-
----
-
-## 3. 建议接手顺序(1.5 天闭差距)
-
-**Day 1 上午 — 布局拉直(~3h)**:L1 + L2 + L3 + L4 + M1。改完棋盘居中、牌大圆角阴影、调试文案清掉。**最显著的视觉提升,亲友能直观感到"产品感"**。
-
-**Day 1 下午 — 麻将牌图(~4h)**:T1。**这一项最难但最关键**,做完整个 demo 从"程序员玩具"升级为"麻将游戏"。如果嫌图像 AI 出图太慢,先用 macOS Apple Color Emoji 字符截图占位(34 张 256×256 PNG,2 小时能截完)。
-
-**Day 2 上午 — 游戏性(~3h)**:G1 + T2 + T3。多层关 free-tile 灰显是 L0010+ 关有意思的核心;选中和消除动效让点击有反馈。
-
-**Day 2 下午 — 主菜单 + 通关(~3h)**:M2 + M3 + F1。让进出游戏有"故事"。
-
-剩余的 S/X 系列(Stats、音效、主题、Onboarding)是阶段 2 Closed Testing 前的工作,**这个 demo 阶段可以不做**。
-
----
-
-## 4. 给下一个模型的 3 个工作原则
-
-1. **每个改动都先 BatchValidate 后再 BuildAndroid + adb install**;增量构建 30 秒,机器代价小,但避免破坏既有 41 个 check
-2. **改 02_Game.unity scene YAML 时,改前用 `git diff` 看你只动了你想动的字段**;YAML 是 Unity 序列化文本,误改 fileID/anchor 会让 Unity 静默改物体位置
-3. **不要再尝试 TMP + 真麻将 SMP 字符**(GetCodePoint(uint[]) bug);走 sprite atlas 路线即可
-
----
-
-## 5. 提交规范(承接当前仓库)
-
-* 中文 commit,前缀 `feat:` / `fix:` / `docs:` / `chore:`;参考 `git log --oneline -20` 已有风格
-* 每完成 1-2 个表格条目就提交 + push 一次,不要攒大包
-* 在 PROJECT_STATUS.md §3 加 v29 / v30 changelog 同步状态;**本文件 §2 表格里的 ⬜ → ✅ 也要同步打钩**
-* 仓库走 `github-personal` SSH 别名,git remote 已配好,直接 `git push origin main` 即可
-
----
-
-**本清单结束**。`PROJECT_STATUS.md` §1 / §3 v28 / §5.6 是其他视角的补充阅读。
+**核心一句话**:**P0 就一件事——让牌看上去像麻将**。先做路径 A(中文字符,1.5h),立刻不 low;再做路径 B(真牌图,4-8h),视觉到位。其他都是后续。

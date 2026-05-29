@@ -1,0 +1,16 @@
+{
+  "name": "FelixLiu.CalmTileMatch.Data",
+  "rootNamespace": "FelixLiu.CalmTileMatch.Data",
+  "references": [
+    "FelixLiu.CalmTileMatch.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

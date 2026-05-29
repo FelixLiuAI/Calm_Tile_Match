@@ -1,0 +1,28 @@
+{
+  "name": "FelixLiu.CalmTileMatch.Tests.PlayMode",
+  "rootNamespace": "FelixLiu.CalmTileMatch.Tests.PlayMode",
+  "references": [
+    "FelixLiu.CalmTileMatch.Core",
+    "FelixLiu.CalmTileMatch.Data",
+    "FelixLiu.CalmTileMatch.Services",
+    "FelixLiu.CalmTileMatch.UI",
+    "FelixLiu.CalmTileMatch.Stats",
+    "FelixLiu.CalmTileMatch.Ai",
+    "FelixLiu.CalmTileMatch.Localization",
+    "FelixLiu.CalmTileMatch.Utils"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

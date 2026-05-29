@@ -1,0 +1,21 @@
+{
+  "name": "FelixLiu.CalmTileMatch.Editor",
+  "rootNamespace": "FelixLiu.CalmTileMatch.Editor",
+  "references": [
+    "FelixLiu.CalmTileMatch.Core",
+    "FelixLiu.CalmTileMatch.Data",
+    "FelixLiu.CalmTileMatch.Services",
+    "FelixLiu.CalmTileMatch.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

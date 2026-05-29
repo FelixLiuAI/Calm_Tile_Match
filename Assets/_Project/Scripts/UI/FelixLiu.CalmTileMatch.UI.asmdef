@@ -1,0 +1,22 @@
+{
+  "name": "FelixLiu.CalmTileMatch.UI",
+  "rootNamespace": "FelixLiu.CalmTileMatch.UI",
+  "references": [
+    "FelixLiu.CalmTileMatch.Core",
+    "FelixLiu.CalmTileMatch.Data",
+    "FelixLiu.CalmTileMatch.Services",
+    "FelixLiu.CalmTileMatch.Stats",
+    "FelixLiu.CalmTileMatch.Ai",
+    "FelixLiu.CalmTileMatch.Localization",
+    "FelixLiu.CalmTileMatch.Utils"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

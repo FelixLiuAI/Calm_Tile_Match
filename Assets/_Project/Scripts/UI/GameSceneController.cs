@@ -40,7 +40,7 @@ namespace FelixLiu.CalmTileMatch.UI
 
             if (levelTitleText != null)
             {
-                levelTitleText.text = level.DisplayName + " (" + level.Id + ")";
+                levelTitleText.text = level.displayName + " (" + level.id + ")";
             }
 
             RenderBoard(level);
@@ -127,17 +127,17 @@ namespace FelixLiu.CalmTileMatch.UI
 
             var maxX = 0;
             var maxY = 0;
-            for (var i = 0; i < level.Tiles.Count; i++)
+            for (var i = 0; i < level.tiles.Count; i++)
             {
-                var tile = level.Tiles[i];
-                if (tile.X > maxX)
+                var tile = level.tiles[i];
+                if (tile.x > maxX)
                 {
-                    maxX = tile.X;
+                    maxX = tile.x;
                 }
 
-                if (tile.Y > maxY)
+                if (tile.y > maxY)
                 {
-                    maxY = tile.Y;
+                    maxY = tile.y;
                 }
             }
 
@@ -146,9 +146,9 @@ namespace FelixLiu.CalmTileMatch.UI
             var cellWidth = Mathf.Min(94f, boardRoot.rect.width / columns);
             var cellHeight = Mathf.Min(112f, boardRoot.rect.height / rows);
 
-            for (var i = 0; i < level.Tiles.Count; i++)
+            for (var i = 0; i < level.tiles.Count; i++)
             {
-                var tile = level.Tiles[i];
+                var tile = level.tiles[i];
                 var tileView = CreateTileView(tile, i, columns, rows, cellWidth, cellHeight);
                 tileViews.Add(tileView);
             }
@@ -165,8 +165,8 @@ namespace FelixLiu.CalmTileMatch.UI
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(cellWidth - 10f, cellHeight - 10f);
             rect.anchoredPosition = new Vector2(
-                ((tile.X - ((columns - 1) / 2f)) * cellWidth),
-                (((rows - 1) / 2f) - tile.Y) * cellHeight + (tile.Z * 6f));
+                ((tile.x - ((columns - 1) / 2f)) * cellWidth),
+                (((rows - 1) / 2f) - tile.y) * cellHeight + (tile.z * 6f));
 
             var image = tileObject.GetComponent<Image>();
             image.color = new Color32(255, 250, 242, 255);
@@ -196,7 +196,7 @@ namespace FelixLiu.CalmTileMatch.UI
 
             var tileView = tileObject.GetComponent<TileButtonView>();
             tileView.BindComponents(button, image, label);
-            tileView.Initialize(this, tile.Type, index, MakeShortLabel(tile.Type));
+            tileView.Initialize(this, tile.type, index, MakeShortLabel(tile.type));
             return tileView;
         }
 

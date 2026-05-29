@@ -210,7 +210,7 @@ GameObject:
   - component: {fileID: 266642854}
   - component: {fileID: 266642853}
   m_Layer: 0
-  m_Name: BoardHint
+  m_Name: BoardRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -268,9 +268,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Board placeholder
-
-    L0001 JSON hookup goes here next.'
+  m_Text: ''
 --- !u!222 &266642854
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -511,6 +509,7 @@ MonoBehaviour:
   levelId: L0001
   levelTitleText: {fileID: 355927687}
   statusText: {fileID: 255361884}
+  boardRoot: {fileID: 266642852}
 --- !u!4 &527777124
 Transform:
   m_ObjectHideFlags: 0

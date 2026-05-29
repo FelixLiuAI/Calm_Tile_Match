@@ -24,73 +24,73 @@
       "x": 0,
       "y": 0,
       "z": 0,
-      "type": "wind_s"
+      "type": "🀁"
     },
     {
       "x": 1,
       "y": 0,
       "z": 0,
-      "type": "bamboo_7"
+      "type": "🀍"
     },
     {
       "x": 2,
       "y": 0,
       "z": 0,
-      "type": "bamboo_7"
+      "type": "🀍"
     },
     {
       "x": 3,
       "y": 0,
       "z": 0,
-      "type": "bamboo_5"
+      "type": "🀋"
     },
     {
       "x": 4,
       "y": 0,
       "z": 0,
-      "type": "wind_e"
+      "type": "🀀"
     },
     {
       "x": 0,
       "y": 1,
       "z": 0,
-      "type": "bamboo_4"
+      "type": "🀊"
     },
     {
       "x": 1,
       "y": 1,
       "z": 0,
-      "type": "wind_s"
+      "type": "🀁"
     },
     {
       "x": 2,
       "y": 1,
       "z": 0,
-      "type": "wind_n"
+      "type": "🀃"
     },
     {
       "x": 3,
       "y": 1,
       "z": 0,
-      "type": "wind_e"
+      "type": "🀀"
     },
     {
       "x": 4,
       "y": 1,
       "z": 0,
-      "type": "bamboo_4"
+      "type": "🀊"
     },
     {
       "x": 1,
       "y": 2,
       "z": 0,
-      "type": "bamboo_5"
+      "type": "🀋"
     },
     {
       "x": 2,
       "y": 2,
       "z": 0,
-      "type": "wind_n"
+      "type": "🀃"
     }
   ],
   "metadata": {

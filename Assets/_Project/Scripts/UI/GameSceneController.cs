@@ -252,32 +252,34 @@ namespace FelixLiu.CalmTileMatch.UI
             labelRect.offsetMax = Vector2.zero;
 
             var label = labelObject.GetComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 18;
-            label.fontStyle = FontStyle.Bold;
+            label.font = LoadTileFont();
+            label.fontSize = Mathf.RoundToInt(Mathf.Min(cellWidth, cellHeight) * 0.65f);
+            label.fontStyle = FontStyle.Normal;
             label.alignment = TextAnchor.MiddleCenter;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
             label.color = new Color32(52, 59, 64, 255);
 
             var tileView = tileObject.GetComponent<TileButtonView>();
             tileView.BindComponents(button, image, label);
-            tileView.Initialize(this, tile.type, index, MakeShortLabel(tile.type));
+            tileView.Initialize(this, tile.type, index, tile.type);
             return tileView;
         }
 
-        private static string MakeShortLabel(string tileType)
+        private static Font cachedTileFont;
+
+        private static Font LoadTileFont()
         {
-            if (string.IsNullOrEmpty(tileType))
+            if (cachedTileFont != null)
             {
-                return "--";
+                return cachedTileFont;
             }
-
-            var parts = tileType.Split('_');
-            if (parts.Length == 1)
+            cachedTileFont = Resources.Load<Font>("Fonts/NotoSansSymbols2-Regular");
+            if (cachedTileFont == null)
             {
-                return parts[0].Length <= 3 ? parts[0].ToUpperInvariant() : parts[0].Substring(0, 3).ToUpperInvariant();
+                cachedTileFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             }
-
-            return parts[0].Substring(0, Mathf.Min(2, parts[0].Length)).ToUpperInvariant() + "\n" + parts[parts.Length - 1].ToUpperInvariant();
+            return cachedTileFont;
         }
 
         private void UpdateStatus(string message)

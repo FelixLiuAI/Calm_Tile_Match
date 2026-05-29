@@ -22,13 +22,15 @@ ROOT = Path(__file__).resolve().parent.parent
 LAYOUTS_DIR = ROOT / "design" / "levels" / "layouts"
 OUT_DIR = ROOT / "Assets" / "_Project" / "Resources" / "Levels"
 
-# Pool of 34 mahjong-flavored tile types. Plenty for max 60 tiles (30 pairs).
+# Pool of 34 standard mahjong tile glyphs (Unicode U+1F000..U+1F021).
+# Each is a single character so the Unity TileButtonView label renders as one glyph.
+# Matches HTML Demo's convention (design/prototypes/Demo.html embeds these directly).
 TILE_POOL = (
-    [f"bamboo_{i}" for i in range(1, 10)]
-    + [f"dot_{i}" for i in range(1, 10)]
-    + [f"character_{i}" for i in range(1, 10)]
-    + ["wind_e", "wind_s", "wind_w", "wind_n"]
-    + ["dragon_red", "dragon_green", "dragon_white"]
+    list("🀇🀈🀉🀊🀋🀌🀍🀎🀏")   # 万 character 1-9 (U+1F007..U+1F00F)
+    + list("🀐🀑🀒🀓🀔🀕🀖🀗🀘")  # 条 bamboo 1-9   (U+1F010..U+1F018)
+    + list("🀙🀚🀛🀜🀝🀞🀟🀠🀡")  # 筒 dot 1-9      (U+1F019..U+1F021)
+    + list("🀀🀁🀂🀃")              # 风 winds E S W N (U+1F000..U+1F003)
+    + list("🀄🀅🀆")                # 龙 dragons R G W (U+1F004..U+1F006)
 )
 
 # B1 blueprint per docs/关卡设计_MVP30关.md §4. Shape -> nearest matching LayoutType file.

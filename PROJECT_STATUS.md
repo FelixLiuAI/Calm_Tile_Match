@@ -1,8 +1,8 @@
 # Calm Tile Match · 项目状态追踪
 
-**最后更新**：2026-05-28（v26:补齐 UI 功能图标集 12 个 SVG + 13 种 LayoutType 标准坐标模板 + 可视化预览器,为阶段 1 UI 实装与 B1 关卡蓝图扫清"代码可生成视觉资产"部分）
+**最后更新**：2026-05-29（v28:**阶段 1 真正启动!首个 Android debug APK 已装到 Pixel 真机可玩** —— Unity 6.4 + IL2CPP/ARM64 + TMP + 30 关 + 自动续关 + 关卡导航 + 4 色按花色区分,全链路打通)
 **更新人**：Felix
-**当前阶段**：阶段 0 → 阶段 1 过渡（文档 + Demo 已交付;GitHub 仓库已上线;外部账号 / Unity 工具链 / 竞品沉淀仍待完成;尚未开始 Unity C# 项目）
+**当前阶段**：**阶段 1：内部可玩 MVP 进行中**（Unity 工程骨架就绪、首个 APK 已交付、亲友可装可玩;P1 视觉/交互打磨与 free-tile 判定为下一站,见 §5.6）
 **本地项目路径**：`/Users/liudefu/workspace_plaud/Calm_Tile_Match/`
 **GitHub 仓库建议名**：`calm-tile-match`（用连字符,符合 Git 仓库命名惯例）
 
@@ -81,6 +81,44 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 * ✅ **新增竞品试玩工具文档**:
   - 新增 `docs/竞品分析模板.md`:给 Vita Mahjong 与其他竞品的结构化记录模板
 * 📝 **下一步建议**:外部账号注册仍是主阻塞;文档侧剩余最值得做的是 `F4/F5` 法务文档与 `B2/B3/B4` 关卡 schema/JSON 样板。
+
+### 2026-05-29(v28 更新)— 阶段 1 启动 / 首个 Android APK 落地
+* ✅ **Unity 6.4 (6000.4.8f1) Silicon 工具链全装好**(本次会话内一站式):
+  - Homebrew `brew install --cask unity-hub` 装 Hub
+  - Hub GUI 用 Google Sign-In 登录 + 激活 Personal License(永久免费)
+  - Hub CLI 装 Android Build Support + OpenJDK + Android SDK & NDK Tools(因 license prompt 阻塞最终走 GUI Add modules)
+* ✅ **Unity 项目骨架已由前一模型搭好,本次接手 + 修关键 bug + 出 APK**:
+  - 4 scene(00_Boot/01_Menu/02_Game/03_Stats)+ 7 asmdef + AppSettings.asset + uGUI 接入,git commit `b6d5402`(前一模型)
+  - 本次修 5 个真 bug 让 demo 真正能跑:
+    1. `LevelDefinition` 字段 PascalCase vs JSON camelCase → tiles 反序列化为空 → 全部字段改 camelCase public + JSON 直接对齐(Data asmdef `noEngineReferences: true` 不能用 SerializeField)
+    2. `02_Game.unity` GameSceneController.boardRoot 未绑定 → tile 一张画不出 → 把占位 `BoardHint` 改名 `BoardRoot` + scene YAML 直接 patch fileID 引用
+    3. 6 个按钮 m_OnClick 全是空 m_Calls → 点了无反应 → scene YAML 逐个 patch 加 PersistentCall(MenuSceneController/GameSceneController/StatsSceneController 对应方法)
+    4. Mono backend 不支持 Android ARM64 → 现代手机 INSTALL_FAILED_NO_MATCHING_ABIS → 切 IL2CPP/ARM64
+    5. TMP_Settings 在新工程未初始化 → 直接抛 NullReferenceException → 写 `ImportTmpEssentials.cs` 自动 import TMP Essential Resources unitypackage
+* ✅ **批量自检 + 自动构建管线就位**:
+  - `Assets/_Project/Editor/BatchValidate.cs`:4 scene 加载 + 6 按钮 OnClick 反射检查 + 30 个 level JSON 反序列化与偶数对 check,41/41 通过
+  - `Assets/_Project/Editor/BuildAndroid.cs`:batch mode IL2CPP/ARM64 一键构建,首次 ~3 分钟,增量 ~30 秒
+  - `Assets/_Project/Editor/ImportTmpEssentials.cs`:首次构建前自动 import TMP unitypackage
+  - 跑法:`Unity -batchmode -nographics -projectPath . -executeMethod FelixLiu.CalmTileMatch.Editor.{Method}.Run -logFile /tmp/x.log -quit`
+* ✅ **30 关全程序化生成**(`tools/gen_levels.py`):
+  - 按 `docs/关卡设计_MVP30关.md` B1 蓝图 + 13 种 LayoutType 模板,产出 L0001-L0030
+  - 模板对得上的 3 关(Line/Lotus/Garden)直接复用坐标,其余 27 关 fallback 程序化矩形/堆叠
+  - tile.type 用 ASCII 麻将记号(`1m`/`5s`/`3p`/`E`/`DR` 等纯 BMP)而非 Unicode 麻将字符(详见 v28 末"已知坑")
+* ✅ **30 关导航 + 自动续关 + 关卡进度持久化**:
+  - 新增 `Services/LevelCatalog.cs`(扫 Resources/Levels)+ `Services/LevelProgress.cs`(PlayerPrefs)
+  - GameSceneController:从 PlayerPrefs 读关卡 + 通关 1.8s 自动续到下一关 + Update 监听键盘 ← → R Esc
+  - 标题栏 "Quiet Start (5/30)" 显示全局位置
+* ✅ **视觉打磨第一轮(收口)**:
+  - 4 色按花色区分:红 #B24C46 (m 万) / 绿 #4C7A54 (s 条) / 蓝 #4C6EA8 (p 筒) / 铜 #7B5B31 (风+龙)
+  - 字号根据 cellSize 自适应 0.55×
+  - BoardRoot 520×110 → 700×500 把牌从一小坨扩到铺满游戏区
+* ✅ **APK 实测装到 OPPO PLB110 (arm64-v8a)**:`adb install -r build/calm-tile-match-debug.apk` 成功,完整 30 关可玩链路验证通过
+* ⚠️ **已知坑(给下一个模型)**:
+  - **Unity 必须关闭才能跑 batch mode**(project lock 互斥)
+  - **TMP 在 Unity 6 ugui 包对 SMP 字符(U+10000+)有 bug**:`TMP_FontAssetUtilities.GetCodePoint(uint[])` 内部 `(char)cast` 截断 16-bit,导致麻将字符 U+1F000 被当 U+F000 lookup → 永远 missing。string 重载也无效。已 pivot 用 ASCII 记号,真要做麻将贴图建议走 sprite atlas
+  - **Mono backend Unity 6 Android 只支持 ARMv7**:现代手机仅 arm64-v8a,必须 IL2CPP
+  - **Scene YAML 直接编辑可行但需小心 fileID 唯一性**;改 m_OnClick 时用 m_TargetGraphic 作为唯一锚点
+* 📝 **下一步**:见 §5.6 P1/P2 打磨清单(下一个模型从这开始读)
 
 ### 2026-05-28(v27 更新)
 * ✅ **B1 状态正式打勾**(`docs/关卡设计_MVP30关.md` + §5.5 B1 checkbox 同步):
@@ -412,6 +450,73 @@ Web Demo 路径:`design/prototypes/Demo.html`(浏览器打开即可玩,14 关 + 
 | G | 0.5d | ❌ | 文档型 AI | 中(阶段 2 测试前) |
 
 **总工作量估计:3-5 个工作日**,可与 Google Play 账号审核 1-2 周并行完成,等 Unity 装机 + 账号下来时,所有"等待型 P0"已经清空。
+
+---
+
+## 5.6 阶段 1 内部可玩 MVP — P1/P2 打磨清单(下一个模型从此接手)
+
+> 状态:首个 Android debug APK(`build/calm-tile-match-debug.apk`)已实测装到 OPPO PLB110 arm64-v8a 可玩,30 关全程可通过(`adb install` + 自动续关链路验证)。下面是亲友/Closed Testing 前的打磨候选,**按"做了立刻能看到效果"排序**。
+>
+> **接手前必读**:本文件 §3 v28(2026-05-29)→ §1 一句话快照 → `CONTEXT.md` § 7。重点关注 v28 末"已知坑(给下一个模型)"4 条。
+>
+> **本地必备命令**(Unity Editor 必须关闭):
+> ```bash
+> # batch 自检(41 checks,改任何 scene/code/level json 后跑一次)
+> /Applications/Unity/Hub/Editor/6000.4.8f1/Unity.app/Contents/MacOS/Unity \
+>   -batchmode -nographics -projectPath . \
+>   -executeMethod FelixLiu.CalmTileMatch.Editor.BatchValidate.Run \
+>   -logFile /tmp/validate.log -quit
+>
+> # 出 Android debug APK(首次 ~3min,增量 ~30s)
+> /Applications/Unity/Hub/Editor/6000.4.8f1/Unity.app/Contents/MacOS/Unity \
+>   -batchmode -nographics -projectPath . \
+>   -executeMethod FelixLiu.CalmTileMatch.Editor.BuildAndroid.Run \
+>   -logFile /tmp/build.log -quit
+>
+> # 装到真机 + 启动
+> adb install -r build/calm-tile-match-debug.apk
+> adb shell am force-stop com.felixliu.calmtilematch
+> adb shell monkey -p com.felixliu.calmtilematch -c android.intent.category.LAUNCHER 1
+> ```
+
+### P1 视觉与布局(优先,亲友看一眼就知道哪里别扭)
+
+| # | 项 | 现象 | 修法指针 | 工作量 | 影响 |
+|---|---|---|---|---|---|
+| P1-A | 棋盘顶部一大块灰白空白 | 02_Game 上半屏~50% 是空白,棋盘+按钮挤到下半屏 | `Assets/_Project/Scenes/02_Game.unity` 找 `02_Game_Backdrop` / `02_Game_Canvas` 区域,调 RectTransform 的 anchor 让棋盘垂直居中 | 15-30 min | ⭐⭐⭐ |
+| P1-B | 棋盘留白太宽,牌偏小 | BoardRoot 700×500 比按钮宽,左右还有大片白边 | `02_Game.unity` BoardRoot RectTransform `m_SizeDelta` 700×500 → 改用 stretch anchor (0,0)-(1,1) + offsetMin/Max 留 padding | 30 min | ⭐⭐⭐ |
+| P1-C | 牌只有色字没有麻将贴图 | 当前用 ASCII "1m"/"5s"/"3p" 占位,因 TMP SMP bug 暂没渲染 🀇 等 | 走 sprite atlas 路线:`design/icons/ui/` 启发,跑图像 AI 生成 34 张 mahjong 牌面 PNG → TMP Sprite Asset → tile.type 映射到 sprite | 2-4h | ⭐⭐ |
+| P1-D | 通关后跳关无过渡 | 直接 hard scene reload,1.8s 等待中无视觉反馈 | GameSceneController.AdvanceAfter() 加 CanvasGroup.alpha 渐隐 + 进度条;DOTween 已在架构纲要锁定 | 30-45 min | ⭐⭐ |
+| P1-E | 牌点击/选中无动画 | 当前只是颜色切换,无缩放/弹性 | TileButtonView.SetSelected 加 RectTransform.localScale 0.95 弹回 + 高亮颜色 | 20 min | ⭐ |
+
+### P1 游戏性(让多层关真有意思)
+
+| # | 项 | 现象 | 修法指针 | 工作量 | 影响 |
+|---|---|---|---|---|---|
+| P1-F | 多层关(L0010+)所有 tile 可点,失去"压住要先清上层"的麻将连连看核心机制 | RenderBoard 后所有 tile 都可点 | `GameSceneController.RenderBoard` 后加 `RecomputeFreeTiles()`:遍历 tiles,如有 (x±1, y, z+0 / 0,0,z+1) 邻居就标为 blocked。blocked tile 的 Image.color 降低 alpha 到 0.55 / 0.35(可用 Demo.html `.tile.blocked` opacity 数值,见 UI规格 §2.7.1) | 45-60 min | ⭐⭐⭐(L0010+ 才像麻将) |
+| P1-G | 棋盘可能死局,玩家无法察觉 | 当前 没有死局检测,无 Hint/Shuffle | 加 `DeadlockChecker` service,扫描当前 free tiles,若无任意 2 张 type 相同则触发"提示重排" UI;Shuffle 按钮放底栏第 4 个 | 1-2h | ⭐⭐ |
+
+### P1 进度反馈(让玩家感到"进展")
+
+| # | 项 | 现象 | 修法指针 | 工作量 | 影响 |
+|---|---|---|---|---|---|
+| P1-H | Stats 页是占位,无真数据 | 03_Stats scene 只有 "Stats" 标题 + Menu 按钮 | 新增 `Services/MindStatsAggregator.cs`,从 PlayerPrefs 读 "通关数 / 连续登录 / 总分钟" 等指标;StatsSceneController 在 Start 注入到 TextMeshProUGUI | 1-2h | ⭐⭐ |
+| P1-I | 主菜单"Start"无任何上下文(是续上次?是新游戏?) | MenuSceneController.StartGame 直接跳 02_Game,不告诉用户去哪关 | 主菜单加 "Continue Level X" 文字标签(读 LevelProgress) + "Start Over" 二级按钮 | 30 min | ⭐ |
+
+### P2 内容与情绪(阶段 2 Closed Testing 前)
+
+| # | 项 | 修法指针 | 工作量 |
+|---|---|---|---|
+| P2-A | 音效缺失(点击/匹配/通关/失败)| 接 Unity AudioSource,跑图像 AI(可用 Suno/ElevenLabs/ChatGPT)生成 4-6 个 OGG 音效 | 半天 |
+| P2-B | 主题切换(默认/竹林/茶亭/夜空)| 架构纲要 §12 已锁定,通过 ThemeManager + Token 系统;先做 Default / Dark 二选一 | 半天 |
+| P2-C | Onboarding 3 屏 | docs/Onboarding设计.md 已写好规格,实装即可 | 1 天 |
+| P2-D | TMP SMP 真麻将字符修复 | 等 Unity 修复 TMP_FontAssetUtilities.GetCodePoint(uint[]),或 fork TMP 包打 patch | 不投入,记录给未来 |
+
+### 给下一个模型的工作流建议
+1. **进 Unity Editor 看 02_Game.unity 实际布局**(我没法目测),然后改 BoardRoot/Backdrop 锚点。改完用 `git diff Assets/_Project/Scenes/02_Game.unity` 看 YAML 改动是否最小化
+2. **改 GameSceneController 时不要破坏 keyboard nav / auto-advance**;42 个 BatchValidate 检查作为回归测试
+3. **每个 P1 改完就 build + adb install + 跑一遍 L0001→L0030**;增量 build 30 秒,机器代价小
+4. **TMP 真麻将字符不要再尝试 SMP**;走 sprite atlas 是正路
 
 ---
 

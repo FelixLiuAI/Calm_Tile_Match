@@ -253,12 +253,11 @@ namespace FelixLiu.CalmTileMatch.UI
             labelRect.offsetMax = Vector2.zero;
 
             var label = labelObject.GetComponent<TextMeshProUGUI>();
-            // Default TMP font (LiberationSans SDF, ASCII-safe) — was loading
-            // NotoSansSymbols2 for mahjong unicode, but Unity 6 TMP can't bake
-            // SMP codepoints (U+1F000+) into the atlas, leaving tiles blank.
-            // Falling back to ASCII mahjong notation (1m, 5s, E, DR…) for now.
-            label.font = TMP_Settings.defaultFontAsset;
-            label.fontSize = Mathf.Min(cellWidth, cellHeight) * 0.55f;
+            // BMP CJK mahjong glyphs (一萬 / 五條 / 東 / 中…) via the baked
+            // MahjongCjkFont TMP asset — bundled subset of Noto Sans CJK SC,
+            // 29 characters pre-rasterized into the atlas.
+            label.font = LoadTileFontAsset();
+            label.fontSize = Mathf.Min(cellWidth, cellHeight) * 0.42f;
             label.alignment = TextAlignmentOptions.Center;
             label.enableWordWrapping = false;
             label.overflowMode = TextOverflowModes.Overflow;
@@ -270,21 +269,39 @@ namespace FelixLiu.CalmTileMatch.UI
             return tileView;
         }
 
+        private static TMP_FontAsset cachedTileFont;
+
+        private static TMP_FontAsset LoadTileFontAsset()
+        {
+            if (cachedTileFont != null)
+            {
+                return cachedTileFont;
+            }
+            cachedTileFont = Resources.Load<TMP_FontAsset>("Fonts/MahjongCjkFont");
+            if (cachedTileFont == null)
+            {
+                Debug.LogWarning("[GameScene] MahjongCjkFont asset missing; falling back to TMP default.");
+                cachedTileFont = TMP_Settings.defaultFontAsset;
+            }
+            return cachedTileFont;
+        }
+
         private static Color SuitTextColor(string tileType)
         {
             if (string.IsNullOrEmpty(tileType))
             {
                 return new Color32(52, 59, 64, 255);
             }
-            // Last character of "1m", "5s" etc. encodes the suit. Single letters
-            // (E/S/W/N) and DR/DG/DW are honor tiles handled in the default branch.
+            // Last character of "一萬", "五條", "東", "中" etc. encodes the suit.
             var last = tileType[tileType.Length - 1];
             switch (last)
             {
-                case 'm': return new Color32(178, 76, 70, 255);   // character / 万 — terracotta red
-                case 's': return new Color32(76, 122, 84, 255);   // bamboo / 条 — pine green
-                case 'p': return new Color32(76, 110, 168, 255);  // dot / 筒 — clay blue
-                default:  return new Color32(123, 91, 49, 255);   // winds + dragons — bronze
+                case '萬': return new Color32(178, 76, 70, 255);   // 万子 character — terracotta red
+                case '條': return new Color32(76, 122, 84, 255);   // 条子 bamboo — pine green
+                case '筒': return new Color32(76, 110, 168, 255);  // 筒子 dot — clay blue
+                case '中': return new Color32(178, 76, 70, 255);   // 中 red dragon — match terracotta
+                case '發': return new Color32(76, 122, 84, 255);   // 發 green dragon — match pine
+                default:  return new Color32(123, 91, 49, 255);   // 風 winds + 白 — bronze
             }
         }
 

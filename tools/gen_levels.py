@@ -22,16 +22,16 @@ ROOT = Path(__file__).resolve().parent.parent
 LAYOUTS_DIR = ROOT / "design" / "levels" / "layouts"
 OUT_DIR = ROOT / "Assets" / "_Project" / "Resources" / "Levels"
 
-# Pool of 34 mahjong tile codes in compact ASCII notation, pure BMP for
-# rendering in any TMP default font without SMP / FreeType quirks.
-#   1m..9m = character / 万   1s..9s = bamboo / 条   1p..9p = dot / 筒
-#   E/S/W/N = winds            DR/DG/DW = dragons (red/green/white)
+# Pool of 34 mahjong tile codes in BMP CJK characters. Renders with the bundled
+# Noto Sans CJK SC subset (Resources/Fonts/MahjongCjk.otf, 19 unique chars).
+# Avoids both SMP (TMP GetCodePoint bug) and Latin-only fallback.
+_NUMS = "一二三四五六七八九"
 TILE_POOL = (
-    [f"{i}m" for i in range(1, 10)]
-    + [f"{i}s" for i in range(1, 10)]
-    + [f"{i}p" for i in range(1, 10)]
-    + ["E", "S", "W", "N"]
-    + ["DR", "DG", "DW"]
+    [n + "萬" for n in _NUMS]   # 万子 character 1-9
+    + [n + "條" for n in _NUMS] # 条子 bamboo 1-9
+    + [n + "筒" for n in _NUMS] # 筒子 dot 1-9
+    + list("東南西北")            # 风牌 winds
+    + list("中發白")              # 三元 dragons (red/green/white)
 )
 
 # B1 blueprint per docs/关卡设计_MVP30关.md §4. Shape -> nearest matching LayoutType file.

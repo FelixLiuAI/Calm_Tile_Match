@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 0cd6c83d0b0f84bde80287b6a6eecbba
+guid: 7248d1cc71c0846a293cce5c286e7dd5
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,9 +9,9 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Noto Sans Symbols 2
+  - Noto Sans CJK SC
   fallbackFontReferences: []
-  customCharacters:
+  customCharacters: 
   fontRenderingMode: 0
   ascentCalculationMode: 1
   useLegacyBoundsCalculation: 0

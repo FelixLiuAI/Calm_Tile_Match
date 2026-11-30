@@ -1,5 +1,8 @@
 <div align="center">
 
+> 2026-11-30 · 浏览器原型开发入口为 [`web/`](web/README.md)。在项目根目录运行 `python3 -m http.server 4173 --bind 127.0.0.1 --directory web` 后打开 http://127.0.0.1:4173 。当前实现范围、验证记录和 Unity 迁移约定见该目录说明。
+
+
 <img src="design/icons/icon_v3_512.png" alt="Calm Tile Match logo" width="128" height="128" />
 
 # Calm Tile Match

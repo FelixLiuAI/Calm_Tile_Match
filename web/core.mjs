@@ -1,0 +1,303 @@
+// 规则层只处理 JSON 数据，不访问 DOM，便于迁移到 Unity 并复用测试场景。
+export const VERSION = 1;
+export const copy = (value) => JSON.parse(JSON.stringify(value));
+export function random(seed) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let n = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    n ^= n + Math.imul(n ^ (n >>> 7), 61 | n);
+    return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(values, rng) {
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+}
+export function isFree(tiles, tile) {
+  if (!tile || tile.place !== "board") return false;
+  let left = false,
+    right = false;
+  for (const other of tiles) {
+    if (
+      other.id === tile.id ||
+      other.place !== "board" ||
+      Math.abs(other.y - tile.y) >= 2
+    )
+      continue;
+    const dx = other.x - tile.x;
+    if (other.z > tile.z && Math.abs(dx) < 2) return false;
+    if (other.z === tile.z) {
+      left ||= dx === -2;
+      right ||= dx === 2;
+    }
+  }
+  return !(left && right);
+}
+export function hint(state) {
+  const free = state.tiles.filter((t) => isFree(state.tiles, t));
+  for (const id of state.tray) {
+    const pair = free.find((t) => t.face === state.tiles[id].face);
+    if (pair) return [id, pair.id];
+  }
+  for (let i = 0; i < free.length; i++) {
+    const pair = free.slice(i + 1).find((t) => t.face === free[i].face);
+    if (pair) return [free[i].id, pair.id];
+  }
+  return [];
+}
+const faces = [
+  "dot1",
+  "dot2",
+  "dot3",
+  "dot4",
+  "dot5",
+  "dot6",
+  "bam2",
+  "bam3",
+  "bam6",
+  "bam8",
+  "char1",
+  "char2",
+  "char3",
+  "red",
+  "green",
+  "white",
+  "flower1",
+  "flower2",
+];
+function layout(level) {
+  const columns = level < 3 ? 4 : 6;
+  const rows = Math.min(7, 4 + Math.floor(level / 5));
+  const tiles = [];
+  const add = (x, y, z) =>
+    tiles.push({ id: tiles.length, x, y, z, face: "", place: "board" });
+  for (let y = 0; y < rows; y++)
+    for (let x = 0; x < columns; x++) add(x * 2, y * 2, 0);
+  if (level > 1)
+    for (let y = 1; y < rows - 1; y++)
+      for (let x = 1; x < columns - 1; x++) add(x * 2 - 1, y * 2 - 1, 1);
+  if (level > 7) for (let x = 1; x < 3; x++) add(x * 2, 3, 2);
+  return tiles;
+}
+// 先求几何拆牌顺序，再给每一步的两张牌发同一花色，确保开局存在解。
+export function deal(tiles, rng, pairFaces = null) {
+  const remaining = tiles.filter((t) => t.place === "board");
+  const path = [];
+  while (path.length < remaining.length) {
+    const free = remaining.filter((t) => isFree(tiles, t));
+    if (free.length < 2) {
+      for (const t of remaining) t.place = "board";
+      return false;
+    }
+    shuffle(free, rng);
+    free[0].place = free[1].place = "matched";
+    path.push(free[0], free[1]);
+  }
+  for (let i = 0; i < path.length; i += 2) {
+    const face = pairFaces
+      ? pairFaces[i / 2]
+      : faces[Math.floor(rng() * faces.length)];
+    path[i].face = path[i + 1].face = face;
+  }
+  remaining.forEach((t) => (t.place = "board"));
+  return true;
+}
+export function newGame(level = 1, seed = Date.now() >>> 0, lesson = false) {
+  const tiles = lesson
+    ? [0, 1, 2, 3].map((x, id) => ({
+        id,
+        x: x * 2,
+        y: 0,
+        z: 0,
+        face: x === 0 || x === 3 ? "dot1" : "red",
+        place: "board",
+      }))
+    : layout(level);
+  if (!lesson && !deal(tiles, random(seed))) throw Error("Invalid layout");
+  return {
+    version: VERSION,
+    level,
+    seed,
+    lesson,
+    tiles,
+    tray: [],
+    history: [],
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    lastMatch: 0,
+    elapsed: 0,
+    status: "playing",
+    tools: { hint: 5, undo: 10, shuffle: 3 },
+    revives: 0,
+  };
+}
+export function pick(state, id, now = Date.now()) {
+  if (state.status !== "playing" || !isFree(state.tiles, state.tiles[id]))
+    return { ok: false };
+  const before = {
+    tiles: copy(state.tiles),
+    tray: [...state.tray],
+    score: state.score,
+    combo: state.combo,
+    bestCombo: state.bestCombo,
+    lastMatch: state.lastMatch,
+  };
+  state.history.push(before);
+  const tile = state.tiles[id];
+  tile.place = "tray";
+  const mate = state.tray.find(
+    (other) => state.tiles[other].face === tile.face,
+  );
+  const matched = mate !== undefined;
+  if (matched) {
+    state.tray = state.tray.filter((other) => other !== mate);
+    tile.place = state.tiles[mate].place = "matched";
+    state.combo = now - state.lastMatch < 8000 ? state.combo + 1 : 1;
+    state.lastMatch = now;
+    state.bestCombo = Math.max(state.bestCombo, state.combo);
+    state.score += 100 + Math.min(10, state.combo - 1) * 20;
+  } else state.tray.push(id);
+  if (state.tray.length === 4) state.status = "lost";
+  else if (state.tiles.every((t) => t.place === "matched"))
+    state.status = "won";
+  return { ok: true, matched, ids: matched ? [id, mate] : [id] };
+}
+export function undo(state) {
+  if (
+    state.status === "won" ||
+    !state.history.length ||
+    (state.level > 1 && state.tools.undo <= 0)
+  )
+    return false;
+  Object.assign(state, state.history.pop());
+  if (state.level > 1) state.tools.undo--;
+  state.status = "playing";
+  return true;
+}
+export function revive(state) {
+  if (state.status !== "lost") return false;
+  for (const id of state.tray) state.tiles[id].place = "board";
+  state.tray = [];
+  state.history = [];
+  state.status = "playing";
+  state.combo = 0;
+  state.lastMatch = 0;
+  state.revives++;
+  return true;
+}
+export function useHint(state) {
+  if (state.status !== "playing" || (state.level > 1 && state.tools.hint <= 0))
+    return [];
+  const ids = hint(state);
+  if (ids.length && state.level > 1) state.tools.hint--;
+  return ids;
+}
+export function reshuffle(state) {
+  if (state.status !== "playing" || state.level < 6 || state.tools.shuffle <= 0)
+    return false;
+  const next = copy(state);
+  for (const id of next.tray) next.tiles[id].place = "board";
+  next.tray = [];
+  const live = next.tiles.filter((t) => t.place === "board");
+  const counts = {};
+  live.forEach((t) => (counts[t.face] = (counts[t.face] || 0) + 1));
+  const pairs = Object.entries(counts).flatMap(([face, n]) =>
+    Array(n / 2).fill(face),
+  );
+  const rng = random(
+    (state.seed + state.score + state.tools.shuffle * 7919) >>> 0,
+  );
+  shuffle(pairs, rng);
+  if (!deal(next.tiles, rng, pairs)) {
+    // 取牌可能形成单列残局；洗牌时铺开剩余牌，再保证可解。
+    live.forEach((t, i) => {
+      t.x = (i % 6) * 2;
+      t.y = Math.floor(i / 6) * 2;
+      t.z = 0;
+    });
+    if (!deal(next.tiles, rng, pairs)) return false;
+  }
+  next.history = [];
+  next.tools.shuffle--;
+  next.combo = 0;
+  next.lastMatch = 0;
+  Object.assign(state, next);
+  return true;
+}
+export function validGame(s) {
+  if (
+    !s ||
+    s.version !== VERSION ||
+    !Number.isInteger(s.level) ||
+    s.level < 1 ||
+    s.level > 30 ||
+    !Array.isArray(s.tiles) ||
+    !s.tiles.length ||
+    s.tiles.length > 100 ||
+    s.tiles.length % 2 ||
+    !Array.isArray(s.tray) ||
+    s.tray.length > 4 ||
+    !Array.isArray(s.history)
+  )
+    return false;
+  if (
+    !["playing", "lost", "won"].includes(s.status) ||
+    !Number.isFinite(s.score) ||
+    !Number.isFinite(s.elapsed) ||
+    !s.tools ||
+    !["hint", "undo", "shuffle"].every(
+      (k) => Number.isInteger(s.tools[k]) && s.tools[k] >= 0,
+    )
+  )
+    return false;
+  if (
+    !["seed", "combo", "bestCombo", "lastMatch", "revives"].every(
+      (k) => Number.isFinite(s[k]) && s[k] >= 0,
+    ) ||
+    s.score < 0 ||
+    s.elapsed < 0 ||
+    s.history.length > s.tiles.length
+  )
+    return false;
+  if (
+    (s.status === "lost" && s.tray.length !== 4) ||
+    (s.status === "won" && s.tiles.some((t) => t.place !== "matched")) ||
+    (s.status === "playing" &&
+      (s.tray.length >= 4 || s.tiles.every((t) => t.place === "matched")))
+  )
+    return false;
+  if (
+    !s.history.every(
+      (h) =>
+        h &&
+        Object.keys(h).every((k) =>
+          [
+            "tiles",
+            "tray",
+            "score",
+            "combo",
+            "bestCombo",
+            "lastMatch",
+          ].includes(k),
+        ) &&
+        validGame({ ...s, ...h, status: "playing", history: [] }),
+    )
+  )
+    return false;
+  return (
+    s.tiles.every(
+      (t, i) =>
+        t.id === i &&
+        typeof t.face === "string" &&
+        ["board", "tray", "matched"].includes(t.place) &&
+        ["x", "y", "z"].every((k) => Number.isInteger(t[k])),
+    ) &&
+    new Set(s.tray).size === s.tray.length &&
+    s.tray.every((id) => s.tiles[id]?.place === "tray") &&
+    s.tiles.filter((t) => t.place === "tray").length === s.tray.length
+  );
+}

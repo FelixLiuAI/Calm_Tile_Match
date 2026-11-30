@@ -1,0 +1,33 @@
+{
+  "version": "0.5.0",
+  "target": "wechat-minigame",
+  "status": "engineering-candidate",
+  "verified": {
+    "automatedTests": 81,
+    "automatedFailures": 0,
+    "campaignLevels": 1000,
+    "headlessWechatContract": true,
+    "browserCanvasSmoke": true,
+    "smallScreen360x640": true,
+    "accountRequiredForGameplay": false,
+    "businessServerRequired": false,
+    "catalogVersion": "main-3",
+    "levelTemplates": 16,
+    "uniquePairingBoards": 1000,
+    "heldOutLevelReview": true,
+    "browserThousandLevelNavigation": true
+  },
+  "pending": [
+    "User-owned WeChat Mini Game AppID and account setup",
+    "Actual WeChat Developer Tools import and compilation",
+    "Android and iOS WeChat device tests, cold start and low-end performance",
+    "Real WeChat clipboard permission, storage and update installation tests",
+    "Owner-specific platform profile, privacy/contact materials and review",
+    "Human first-week difficulty and reward pacing playtest"
+  ],
+  "deferred": [
+    "Advertising SDK and monetization validation, per user scope",
+    "Unity migration"
+  ],
+  "published": false
+}

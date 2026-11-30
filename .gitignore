@@ -101,3 +101,10 @@ node_modules/
 # ---------- Misc ----------
 *.tmp
 build/
+
+# Local game service data (never commit player records or tokens)
+.local/
+
+# 微信生成工程由 npm run build:wechat 重建；不提交 AppID 本地配置。
+/wechat/dist/
+/wechat/project.private.config.json

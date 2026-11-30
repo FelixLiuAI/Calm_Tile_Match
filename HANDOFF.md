@@ -1,3 +1,5 @@
+> **2026-11-30 当前决定覆盖下方历史规划**：首发为微信小游戏，单机本地存档，无业务服务器。现有 H5 为快速调试入口，新增共享 Canvas 界面与独立微信工程；不以 Unity / Google Play / Firebase 为首发依赖。当前 0.5.0 为工程候选，关卡 main-3 已扩至 1000 关（前 100 关冻结），AppID 尚未准备，未完成真实微信工具/真机/提审验收。实现、运行命令和发布门禁以 [wechat/README.md](wechat/README.md) 为准。用户授权常规产品与开发取舍自主推进，禁止未授权 push；公司 Jackaroo/Unity 项目不在范围内。
+
 # HANDOFF.md · 切换 AI 工具的标准开场白
 
 **用途**:当您换用新的 AI 工具(Cursor / Claude Code / Windsurf / 新对话窗口)继续这个项目时,**第一句话就用这个模板**。

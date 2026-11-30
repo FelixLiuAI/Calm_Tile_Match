@@ -1,3 +1,4 @@
+import { MAX_LEVELS, RULES_VERSION, validateLevel } from "./level-format.mjs";
 // 规则层只处理 JSON 数据，不访问 DOM，便于迁移到 Unity 并复用测试场景。
 export const VERSION = 1;
 export const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -37,6 +38,7 @@ export function isFree(tiles, tile) {
   return !(left && right);
 }
 export function hint(state) {
+  if (state.status !== "playing") return [];
   const free = state.tiles.filter((t) => isFree(state.tiles, t));
   for (const id of state.tray) {
     const pair = free.find((t) => t.face === state.tiles[id].face);
@@ -105,23 +107,38 @@ export function deal(tiles, rng, pairFaces = null) {
   remaining.forEach((t) => (t.place = "board"));
   return true;
 }
-export function newGame(level = 1, seed = Date.now() >>> 0, lesson = false) {
-  const tiles = lesson
-    ? [0, 1, 2, 3].map((x, id) => ({
-        id,
-        x: x * 2,
-        y: 0,
-        z: 0,
-        face: x === 0 || x === 3 ? "dot1" : "red",
-        place: "board",
-      }))
-    : layout(level);
+function lessonTiles(stage) {
+  const tiles = [0, 1, 2, 3].map((index) => ({
+    id: index,
+    x: stage === 1 ? 0 : index * 2,
+    y: stage === 1 ? index * 2 : 0,
+    z: 0,
+    face: index === 0 || index === 3 ? "dot1" : "red",
+    place: "board",
+  }));
+  if (stage === 2) {
+    tiles.push(
+      { id: 4, x: 1, y: 0, z: 1, face: "green", place: "board" },
+      { id: 5, x: 5, y: 0, z: 1, face: "green", place: "board" },
+    );
+  }
+  return tiles;
+}
+export function newGame(
+  level = 1,
+  seed = Date.now() >>> 0,
+  lesson = false,
+  lessonStage = 0,
+) {
+  const tiles = lesson ? lessonTiles(lessonStage) : layout(level);
   if (!lesson && !deal(tiles, random(seed))) throw Error("Invalid layout");
   return {
     version: VERSION,
+    clockVersion: 1,
     level,
     seed,
     lesson,
+    lessonStage,
     tiles,
     tray: [],
     history: [],
@@ -209,7 +226,7 @@ export function reshuffle(state) {
     Array(n / 2).fill(face),
   );
   const rng = random(
-    (state.seed + state.score + state.tools.shuffle * 7919) >>> 0,
+    (state.seed + state.score + (state.shuffleCount ?? 0) * 7919) >>> 0,
   );
   shuffle(pairs, rng);
   if (!deal(next.tiles, rng, pairs)) {
@@ -223,18 +240,51 @@ export function reshuffle(state) {
   }
   next.history = [];
   next.tools.shuffle--;
+  next.shuffleCount = (state.shuffleCount ?? 0) + 1;
   next.combo = 0;
   next.lastMatch = 0;
   Object.assign(state, next);
   return true;
 }
 export function validGame(s) {
+  if (s?.initialTiles !== undefined) {
+    const errors = validateLevel({
+      schemaVersion: 1,
+      rulesVersion: s.rulesVersion,
+      number: s.level,
+      id: s.levelId,
+      revision: s.levelRevision,
+      seed: s.seed,
+      template: "saved",
+      pace: s.pace,
+      reward: s.reward,
+      tiles: s.initialTiles,
+      solution: Array.isArray(s.initialTiles)
+        ? s.initialTiles.map((tile) => tile?.id)
+        : [],
+    });
+    if (
+      errors.length ||
+      !Array.isArray(s.tiles) ||
+      s.tiles.length !== s.initialTiles.length
+    )
+      return false;
+    // 洗牌可以改变坐标和牌面分布，但不能新增或丢失牌面。
+    const faces = (tiles) =>
+      tiles
+        .map((tile) => tile?.face)
+        .sort()
+        .join(",");
+    if (faces(s.tiles) !== faces(s.initialTiles)) return false;
+  }
+  if (s?.lessonStage !== undefined && ![0, 1, 2].includes(s.lessonStage))
+    return false;
   if (
     !s ||
     s.version !== VERSION ||
     !Number.isInteger(s.level) ||
     s.level < 1 ||
-    s.level > 30 ||
+    s.level > MAX_LEVELS ||
     !Array.isArray(s.tiles) ||
     !s.tiles.length ||
     s.tiles.length > 100 ||
@@ -265,9 +315,9 @@ export function validGame(s) {
     return false;
   if (
     (s.status === "lost" && s.tray.length !== 4) ||
-    (s.status === "won" && s.tiles.some((t) => t.place !== "matched")) ||
+    (s.status === "won" && s.tiles.some((t) => t?.place !== "matched")) ||
     (s.status === "playing" &&
-      (s.tray.length >= 4 || s.tiles.every((t) => t.place === "matched")))
+      (s.tray.length >= 4 || s.tiles.every((t) => t?.place === "matched")))
   )
     return false;
   if (
@@ -291,6 +341,7 @@ export function validGame(s) {
   return (
     s.tiles.every(
       (t, i) =>
+        t &&
         t.id === i &&
         typeof t.face === "string" &&
         ["board", "tray", "matched"].includes(t.place) &&
@@ -298,6 +349,88 @@ export function validGame(s) {
     ) &&
     new Set(s.tray).size === s.tray.length &&
     s.tray.every((id) => s.tiles[id]?.place === "tray") &&
-    s.tiles.filter((t) => t.place === "tray").length === s.tray.length
+    s.tiles.filter((t) => t?.place === "tray").length === s.tray.length
   );
+}
+
+// 仅在剩余牌全部可选、总数不超过 12 时收尾；预演整条路径成功才允许执行。
+// 不改写牌面，不额外使用道具，执行时仍经过正常 pick，保证计分和存档一致。
+export function finishPlan(state) {
+  if (!state || state.status !== "playing" || state.lesson) return [];
+  const remaining = state.tiles.filter((tile) => tile.place !== "matched");
+  if (remaining.length > 12 || remaining.length === 0) return [];
+  if (
+    remaining.some(
+      (tile) => tile.place === "board" && !isFree(state.tiles, tile),
+    )
+  )
+    return [];
+  const trial = copy(state);
+  const plan = [];
+  while (trial.status === "playing") {
+    const pair = hint(trial);
+    if (!pair.length) return [];
+    for (const id of pair) {
+      if (trial.tiles[id].place !== "board") continue;
+      if (!pick(trial, id).ok) return [];
+      plan.push(id);
+    }
+  }
+  return trial.status === "won" ? plan : [];
+}
+
+// 固定关卡保存完整初始牌局。重开优先使用这个快照，避免升级关卡包改变当前尝试。
+export function gameFromLevel(level) {
+  const errors = validateLevel(level);
+  if (errors.length) throw new Error(errors.join("; "));
+  const state = newGame(1, level.seed, true);
+  Object.assign(state, {
+    level: level.number,
+    lesson: false,
+    lessonStage: 0,
+    levelId: level.id,
+    levelRevision: level.revision,
+    rulesVersion: level.rulesVersion,
+    tiles: level.tiles.map((tile) => ({ ...tile, place: "board" })),
+    initialTiles: copy(level.tiles),
+    reward: copy(level.reward),
+    pace: level.pace,
+    tools: { hint: 0, undo: 0, shuffle: 0 },
+  });
+  return state;
+}
+export function replayLevel(state) {
+  if (!state.initialTiles)
+    return newGame(
+      state.level,
+      state.seed,
+      state.lesson,
+      state.lessonStage ?? 0,
+    );
+  return gameFromLevel({
+    schemaVersion: 1,
+    rulesVersion: RULES_VERSION,
+    number: state.level,
+    id: state.levelId,
+    revision: state.levelRevision,
+    seed: state.seed,
+    template: "saved",
+    pace: state.pace,
+    reward: state.reward,
+    tiles: state.initialTiles,
+    solution: state.initialTiles.map((tile) => tile.id),
+  });
+}
+// 构造器给出的解必须经真实取牌规则重放；只看配对数量不能证明四格托盘下可通关。
+export function verifySolution(level) {
+  try {
+    const game = gameFromLevel(level);
+    for (const id of level.solution) {
+      if (!pick(game, id, 10000).ok || game.status === "lost") return false;
+      game.history = [];
+    }
+    return game.status === "won";
+  } catch {
+    return false;
+  }
 }

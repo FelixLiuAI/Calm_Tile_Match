@@ -1,0 +1,10 @@
+{
+  "version": "0.5.0",
+  "release": false,
+  "hasAppId": false,
+  "levels": 1000,
+  "modules": 17,
+  "bytes": 2093899,
+  "files": 73,
+  "verified": "static build and level certificates; not WeChat runtime approval"
+}

@@ -1,6 +1,8 @@
+> **2026-11-30 当前决定覆盖下方历史规划**：首发为微信小游戏，单机本地存档，无业务服务器。现有 H5 为快速调试入口，新增共享 Canvas 界面与独立微信工程；不以 Unity / Google Play / Firebase 为首发依赖。当前 0.5.0 为工程候选，关卡 main-3 已扩至 1000 关（前 100 关冻结），AppID 尚未准备，未完成真实微信工具/真机/提审验收。实现、运行命令和发布门禁以 [wechat/README.md](wechat/README.md) 为准。用户授权常规产品与开发取舍自主推进，禁止未授权 push；公司 Jackaroo/Unity 项目不在范围内。
+
 <div align="center">
 
-> 2026-11-30 · 浏览器原型开发入口为 [`web/`](web/README.md)。在项目根目录运行 `python3 -m http.server 4173 --bind 127.0.0.1 --directory web` 后打开 http://127.0.0.1:4173 。当前实现范围、验证记录和 Unity 迁移约定见该目录说明。
+> 2026-11-30 · 当前可运行的 H5 版本入口为 [`web/`](web/README.md)，在项目根目录运行 `npm start` 后打开 http://127.0.0.1:4173/ 。当前为 0.4.0，首版按单机本地存档运行，已接入配置关卡、签到任务、周活动、每日挑战、成就装扮、模拟排行榜、周结算、月度目标、应急补给和本机备份恢复，无需账号或业务服务器。当前实现、验证与未完成项见该目录说明及 [服务契约](docs/H5关卡与游戏服务契约.md)。下方保留早期 Unity 产品规划，不代表当前已实现能力；本轮没有启动 Unity 或推送代码。
 
 
 <img src="design/icons/icon_v3_512.png" alt="Calm Tile Match logo" width="128" height="128" />

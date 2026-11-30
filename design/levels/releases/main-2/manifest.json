@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "rulesVersion": "tray-four-v1",
+  "catalogVersion": "main-2",
+  "generatorVersion": "1.1.0",
+  "total": 100,
+  "chapterSize": 10,
+  "chapterReward": {
+    "hint": 5,
+    "undo": 5,
+    "shuffle": 2
+  },
+  "packs": [
+    {
+      "file": "pack-0001.json",
+      "first": 1,
+      "last": 20
+    },
+    {
+      "file": "pack-0002.json",
+      "first": 21,
+      "last": 40
+    },
+    {
+      "file": "pack-0003.json",
+      "first": 41,
+      "last": 60
+    },
+    {
+      "file": "pack-0004.json",
+      "first": 61,
+      "last": 80
+    },
+    {
+      "file": "pack-0005.json",
+      "first": 81,
+      "last": 100
+    }
+  ]
+}

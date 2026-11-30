@@ -1,0 +1,23 @@
+{
+  "name": "calm-tile-match",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first single-player Mahjong solitaire",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test web/*.test.mjs server/*.test.mjs tools/wechat/*.test.mjs",
+    "test:rules": "node --test web/*.test.mjs",
+    "backup": "node tools/backup-db.mjs",
+    "start:online": "node server/server.mjs",
+    "build:wechat": "node tools/wechat/build.mjs",
+    "build:wechat:release": "node tools/wechat/build.mjs --release",
+    "test:wechat": "node tools/wechat/build.mjs && node --test web/mini.test.mjs tools/wechat/*.test.mjs",
+    "pretest": "npm run build:wechat",
+    "review:levels": "node tools/wechat/review-levels.mjs",
+    "check:wechat:release": "node tools/wechat/check-release.mjs"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

@@ -321,28 +321,6 @@ h1 span {
   outline-offset: -2px;
   filter: brightness(1.12);
 }
-.tile.match {
-  animation: vanish 0.25s forwards;
-}
-.flying {
-  position: fixed;
-  z-index: 15;
-  background: #f4f4e8;
-  border: 2px solid #d9e6c9;
-  border-radius: 8px;
-  pointer-events: none;
-  transition: transform 0.24s ease-in;
-}
-.flying img {
-  width: 100%;
-  height: 100%;
-}
-@keyframes vanish {
-  to {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
 #feedback {
   height: 29px;
   text-align: center;
@@ -563,3 +541,418 @@ dialog::backdrop {
     transition: none !important;
   }
 }
+
+/* 语言名称始终显示本名，切换后仍方便找回中文。 */
+.setting select {
+  font: inherit;
+  color: #664529;
+  background: #fff3dc;
+  border: 1px solid #b58c5d;
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-width: 120px;
+  max-width: 60%;
+}
+html[lang="en"] .results strong {
+  font-size: 21px;
+}
+html[lang="en"] #modal-content .primary {
+  font-size: 18px;
+}
+
+/* 主页新增系统入口；小屏允许主页滚动，棋盘仍保持单屏操作。 */
+#home {
+  overflow-y: auto;
+}
+.home-content {
+  flex-shrink: 0;
+  min-height: 280px;
+}
+.home-actions {
+  flex-shrink: 0;
+}
+.meta-links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin: 12px 0;
+}
+.meta-links button {
+  min-height: 48px;
+  border: 1px solid #b6ce9360;
+  border-radius: 12px;
+  background: #d6e9ba12;
+  color: #f3e9c9;
+  font-size: 14px;
+  padding: 8px 2px;
+}
+#inventory-note {
+  display: block;
+  color: #cbd4b8;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.chapter-nav,
+.activity-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.chapter-nav button,
+.activity-tabs button {
+  border: 1px solid #b58c5d;
+  border-radius: 10px;
+  background: #ebd09f;
+  color: #624b2a;
+  padding: 10px 8px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.activity-tabs button {
+  flex: 1;
+}
+.activity-tabs .active {
+  background: #436d40;
+  color: #fff5d9;
+}
+.reward-panel,
+.task-card {
+  background: #e8cc9c80;
+  border: 1px solid #ba97536b;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 16px;
+}
+.reward-panel p {
+  margin: 5px 0 !important;
+  font-size: 14px;
+}
+.task-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.task-card small,
+.task-card progress {
+  width: 100%;
+}
+.task-card progress {
+  height: 10px;
+  accent-color: #4e873f;
+}
+#modal-content .task-card button {
+  margin-top: 4px;
+}
+.sign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.sign-grid > div {
+  padding: 10px;
+  border: 1px solid #c2a16b;
+  border-radius: 10px;
+  background: #eddbb6;
+}
+.sign-grid .current {
+  border: 2px solid #508240;
+  background: #dce1b9;
+}
+.sign-grid small {
+  display: block;
+  font-size: 12px;
+}
+.event-count {
+  text-align: center;
+  font-size: 28px;
+  color: #3d7138;
+}
+.rank-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 8px;
+  padding: 12px 4px;
+  border-bottom: 1px solid #baa06f66;
+  font-size: 14px;
+}
+.rank-row.self {
+  background: #d4dda3;
+}
+.rank-row span {
+  overflow-wrap: anywhere;
+}
+#player-name {
+  width: 65%;
+  height: 42px;
+  padding: 8px;
+  background: #fff2d7;
+  color: #624b2a;
+  border: 1px solid #b58c5d;
+  border-radius: 8px;
+  font: inherit;
+}
+.subtle {
+  font-size: 12px;
+  margin-top: 14px !important;
+  color: #795d3e;
+}
+@media (max-height: 740px) {
+  #home .home-content h1 {
+    font-size: 48px;
+    margin: 10px 0 22px;
+  }
+  #home .hero-tiles {
+    height: 100px;
+    margin: 8px 0 14px;
+    transform: scale(0.75);
+  }
+  #home .eyebrow {
+    margin: 7px 0;
+  }
+  #home .home-note {
+    margin: 8px 0;
+  }
+}
+/* 标题固定，长弹窗只滚动内容，确保小屏上的关闭与领奖按钮可触达。 */
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-top {
+  flex-shrink: 0;
+}
+#modal-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sign-grid > div:last-child {
+  grid-column: 1 / -1;
+}
+.claim-receipt {
+  color: #315f31;
+  background: #d6e4bb;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.meta-links button {
+  position: relative;
+}
+.reward-ready::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f4c960;
+  box-shadow: 0 0 0 2px #2c5c41;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #8cb97a, #315e3f);
+  color: #fff4c6;
+  font:
+    27px Georgia,
+    serif;
+  flex-shrink: 0;
+  border: 2px solid #d7cda5;
+}
+.avatar-lotus {
+  background: radial-gradient(circle at 35% 25%, #c3889f, #7b425f);
+}
+.avatar-moon {
+  background: radial-gradient(circle at 35% 25%, #8794c9, #41476f);
+}
+.avatar-cloud {
+  background: radial-gradient(circle at 35% 25%, #8dbac9, #3b6c79);
+}
+.avatar-plum {
+  background: radial-gradient(circle at 35% 25%, #b08cbf, #684c79);
+}
+.avatar-sun {
+  background: radial-gradient(circle at 35% 25%, #dfb268, #a46b32);
+}
+.frame-jade {
+  border: 3px double #77c89e;
+  box-shadow: 0 0 0 2px #3a7658;
+}
+.frame-gold {
+  border: 3px double #ffdf87;
+  box-shadow: 0 0 0 2px #a27a30;
+}
+.rank-row {
+  grid-template-columns: 22px 42px 1fr auto;
+  align-items: center;
+}
+.profile-hero {
+  text-align: center;
+  margin: 6px 0 20px;
+}
+.profile-hero .avatar {
+  width: 78px;
+  height: 78px;
+  font-size: 48px;
+}
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.avatar-grid button {
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 10px;
+  background: #e7c794;
+}
+.frame-grid {
+  display: flex;
+  gap: 8px;
+}
+.frame-grid button {
+  flex: 1;
+  padding: 10px;
+  min-height: 44px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: #624b2a;
+  background: #e7c794;
+}
+.avatar-grid .selected,
+.frame-grid .selected {
+  border-color: #4f7b3e;
+  background: #d7d9ac;
+}
+#profile-name {
+  width: 65%;
+  height: 42px;
+  padding: 8px;
+  background: #fff2d7;
+  color: #624b2a;
+  border: 1px solid #b58c5d;
+  border-radius: 8px;
+  font: inherit;
+}
+.recovery-input {
+  width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+  color: #624b2a;
+  background: #fff3dc;
+  border: 1px solid #b58c5d;
+  border-radius: 8px;
+  font:
+    14px ui-monospace,
+    monospace;
+}
+
+/* 单机留存入口和挑战日历使用同一套按钮尺寸，手机上保持可点按区域。 */
+.journey-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.journey-links button { padding: 12px 8px; border-radius: 12px; background: #e7dcc5; color: #27483e; position: relative; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; }
+.calendar-grid > small { padding: 8px 0; }
+.calendar-grid button { min-height: 46px; padding: 6px 0; border-radius: 10px; background: #e6ddcc; color: #284b3f; }
+.calendar-grid button.current { outline: 2px solid #496f58; outline-offset: -2px; }
+.calendar-grid button small { display: block; font-size: 10px; }
+.calendar-grid button:disabled { opacity: .35; }
+#save-warning button { margin-left: 8px; padding: 6px 10px; border-radius: 8px; background: #fff1d8; color: #523623; }
+
+/* 榜单只滚动名单，自己的名次始终可见；窄屏不挤压昵称和分数。 */
+.league-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.league-tabs button { padding: 10px; border-radius: 12px; background: #e6d2ab; color: #664b2a; }
+.league-tabs button.active { background: #496b47; color: #fff4d8; }
+.league-disclosure { text-align: center; font-size: 12px; color: #795d3e; margin: 12px 0 !important; }
+.league-summary { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #d9e2b5; }
+.league-summary > div { min-width: 0; }
+.league-summary small, .league-name small { display: block; margin-top: 4px; font-size: 12px; }
+.league-list { max-height: 42vh; overflow: auto; border: 1px solid #bda279; border-radius: 12px; overscroll-behavior: contain; }
+.league-row { display: grid; grid-template-columns: 28px 36px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 64px; padding: 8px; border-bottom: 1px solid #bda27966; }
+.league-row:last-child { border-bottom: 0; }
+.league-row.self { background: #d9e2b5; }
+.league-row .avatar { width: 34px; height: 34px; font-size: 19px; }
+.league-name { overflow-wrap: anywhere; font-size: 14px; }
+.league-row strong { font-variant-numeric: tabular-nums; font-size: 14px; }
+.league-place { text-align: center; }
+.rank-result { margin: 12px 0; padding: 12px; border-radius: 12px; background: #d9e2b5; text-align: center; }
+.rank-result > span { display: block; margin-top: 6px; }
+@media (max-width: 380px) { .league-row { grid-template-columns: 22px 30px minmax(0, 1fr) auto; gap: 5px; padding: 6px; } .league-row .avatar { width: 28px; height: 28px; } }
+
+.supply-focus { outline: 2px solid #719054; outline-offset: -2px; }
+.compact { font-size: 13px; padding: 8px !important; }
+.monthly-targets { margin: 18px 0; padding-top: 15px; border-top: 1px solid #bda279; }
+.month-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.month-badges button { background: #d9e2b5; color: #496b47; border-radius: 12px; padding: 10px 4px; font-size: 26px; }
+.month-badges small { display: block; font-size: 12px; }
+.league-summary { position: sticky; top: 0; z-index: 1; }
+
+
+/* 独立的固定定位表现层：只动画 transform / opacity，不推动棋盘布局。 */
+.tile-flight, .tile-pair-pop, .match-ring, .match-spark {
+  position: fixed;
+  z-index: 15;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.tile-flight, .tile-pair-pop {
+  border-radius: 8px;
+  background: linear-gradient(125deg, #fffff5, #e4eadd);
+  border: 2px solid #d9e6c9;
+  box-shadow: 0 3px 0 #77946d, 0 5px 10px #001e1e60;
+  overflow: hidden;
+}
+.tile-flight { transform-origin: top left; }
+.tile-pair-pop {
+  z-index: 17;
+  border-color: #fff2b0;
+  box-shadow: 0 0 0 2px #ffe59b99, 0 0 18px #ffeab68c, 0 3px 0 #a0b69b;
+}
+.tile-flight img, .tile-pair-pop img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.match-ring { z-index: 16; border: 2px solid #fff0b8; border-radius: 50%; background: radial-gradient(circle, #ffe8ab55, transparent 70%); }
+.match-spark { z-index: 18; border-radius: 2px; background: #fff0af; box-shadow: 0 0 5px #ffdd92; }
+
+/* 控件只做短促反馈；提示呼吸有限次数，避免持续闪烁和耗电。 */
+html[data-motion="off"] * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] button:not(.tile) { transition: transform 100ms ease, filter 100ms ease; }
+  html[data-motion="on"] button:not(.tile):active:not(:disabled) { transform: scale(.96); }
+  html[data-motion="on"] .tile.hint, html[data-motion="on"] .slot.hint { animation: hint-breathe 650ms ease-in-out 3; }
+}
+@keyframes hint-breathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); box-shadow: 0 0 0 3px #ffe49a, 0 0 18px #ffe49aaa; }
+}
+/* 放在 dialog 内部才能进入浏览器顶层；粒子不拦截关闭、领奖和滚动。 */
+.celebration-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; border-radius: inherit; }
+.celebration-particle { position: absolute; width: 6px; height: 10px; border-radius: 2px; pointer-events: none; }
+
+/* 开局牌叠与关卡标题只用于演出，不参与布局、点击或存档。 */
+.deal-stack, .deal-caption { position: fixed; pointer-events: none; z-index: 14; }
+.deal-stack {
+  width: 50px; height: 68px; border: 3px solid #e4edce; border-radius: 8px;
+  background: repeating-linear-gradient(45deg, #597657 0 5px, #688763 5px 7px);
+  box-shadow: 3px 4px 0 #b1be97, 6px 8px 0 #5a7855, 0 0 30px #f0db923d;
+}
+.deal-stack::after { content: '✦'; display: grid; place-items: center; height: 100%; color: #f1df9d; font-size: 30px; }
+.deal-caption { text-align: center; color: #fff0c2; font-size: 20px; letter-spacing: 2px; text-shadow: 0 2px 10px #0a302a; }
+.debug-entry { padding: 3px 10px; border: 1px dashed #e7cc85; border-radius: 7px; background: #193d324d; color: #f4dc9a; font-size: 10px; letter-spacing: 1px; }
+.debug-note { text-align: center; font-size: 12px; color: #7b5e40; }
+
+/* 浮动入口不滚动页面；拖动中取消按钮缩放，避免手指与位置产生偏差。 */
+#debug-entry { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; min-height: 32px; }
+#debug-entry.dragging { cursor: grabbing; transform: none !important; transition: none !important; }
+.debug-tool-row { display: grid; grid-template-columns: 1fr 100px; gap: 8px; padding: 12px 0; border-bottom: 1px solid #c4a77e66; align-items: center; }
+.debug-tool-row input { width: 100%; min-width: 0; min-height: 40px; padding: 7px; border: 1px solid #b58c5d; border-radius: 8px; background: #fff3dc; color: #664529; font: inherit; }
+.debug-tool-actions { display: flex; grid-column: 1 / -1; gap: 8px; }
+.debug-tool-actions button { flex: 1; min-height: 40px; border: 1px solid #b58c5d; border-radius: 8px; background: #efd1a0; color: #654425; font-size: 14px; }
+#debug-result { min-height: 1.5em; margin: 12px 0; font-size: 14px; }

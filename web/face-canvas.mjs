@@ -1,3 +1,4 @@
+import { drawDeckFace } from './collection-art.mjs';
 // 纯 Canvas 牌面绘制：浏览器和微信小游戏共享，不访问 DOM。
 const green="#167152", blue="#254674", red="#b53632";
 export function faceCanvas(face, style, createCanvas) {
@@ -5,6 +6,7 @@ export function faceCanvas(face, style, createCanvas) {
   canvas.width = 144;
   canvas.height = 184;
   const c = canvas.getContext("2d");
+  if(drawDeckFace(c,face,style))return canvas;
   c.lineCap = "round";
   c.lineJoin = "round";
   const circle = (x, y, r, color) => {

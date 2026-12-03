@@ -13,6 +13,7 @@ export function createWechatPlatform(wx, {version='0.5.0',debug=false}={}) {
   return {
     canvas,storage,info,version,debug,
     createCanvas:()=>wx.createCanvas(),
+    loadImage:path=>new Promise((resolve,reject)=>{const image=wx.createImage();image.onload=()=>resolve(image);image.onerror=reject;image.src=path;}),
     requestFrame:fn=>requestAnimationFrame(fn), cancelFrame:id=>cancelAnimationFrame(id),
     onTouch(handlers) { wx.onTouchStart(e=>handlers.start(e.touches[0])); wx.onTouchMove(e=>handlers.move(e.touches[0])); wx.onTouchEnd(e=>handlers.end(e.changedTouches[0])); wx.onTouchCancel(()=>handlers.cancel()); },
     onHide:fn=>wx.onHide(fn), onShow:fn=>wx.onShow(fn), onResize:fn=>wx.onWindowResize?.(fn),

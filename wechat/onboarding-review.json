@@ -1,0 +1,205 @@
+{
+  "from": "main-4",
+  "to": "main-5",
+  "changedCount": 13,
+  "unchangedOutsideTuning": true,
+  "heldOutRuns": 48,
+  "method": "Deterministic heuristic simulation; NOT human win rate or retention evidence",
+  "changed": [
+    {
+      "level": 4,
+      "before": {
+        "faces": 10,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 1
+      },
+      "after": {
+        "faces": 6,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 5,
+      "before": {
+        "faces": 14,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 1
+      },
+      "after": {
+        "faces": 6,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 7,
+      "before": {
+        "faces": 10,
+        "tiles": 34,
+        "layers": 2,
+        "rate": 1
+      },
+      "after": {
+        "faces": 8,
+        "tiles": 34,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 8,
+      "before": {
+        "faces": 10,
+        "tiles": 32,
+        "layers": 2,
+        "rate": 1
+      },
+      "after": {
+        "faces": 8,
+        "tiles": 32,
+        "layers": 2,
+        "rate": 0.938
+      }
+    },
+    {
+      "level": 9,
+      "before": {
+        "faces": 10,
+        "tiles": 36,
+        "layers": 2,
+        "rate": 0.938
+      },
+      "after": {
+        "faces": 8,
+        "tiles": 36,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 10,
+      "before": {
+        "faces": 14,
+        "tiles": 42,
+        "layers": 2,
+        "rate": 1
+      },
+      "after": {
+        "faces": 8,
+        "tiles": 42,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 12,
+      "before": {
+        "faces": 10,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 1
+      },
+      "after": {
+        "faces": 8,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 13,
+      "before": {
+        "faces": 10,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 0.958
+      },
+      "after": {
+        "faces": 8,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 14,
+      "before": {
+        "faces": 10,
+        "tiles": 28,
+        "layers": 2,
+        "rate": 1
+      },
+      "after": {
+        "faces": 8,
+        "tiles": 28,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 15,
+      "before": {
+        "faces": 14,
+        "tiles": 34,
+        "layers": 2,
+        "rate": 0.938
+      },
+      "after": {
+        "faces": 10,
+        "tiles": 34,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 20,
+      "before": {
+        "faces": 14,
+        "tiles": 42,
+        "layers": 3,
+        "rate": 0.792
+      },
+      "after": {
+        "faces": 10,
+        "tiles": 30,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 25,
+      "before": {
+        "faces": 14,
+        "tiles": 62,
+        "layers": 3,
+        "rate": 0.771
+      },
+      "after": {
+        "faces": 12,
+        "tiles": 36,
+        "layers": 2,
+        "rate": 1
+      }
+    },
+    {
+      "level": 30,
+      "before": {
+        "faces": 14,
+        "tiles": 52,
+        "layers": 3,
+        "rate": 0.833
+      },
+      "after": {
+        "faces": 12,
+        "tiles": 52,
+        "layers": 3,
+        "rate": 0.979
+      }
+    }
+  ]
+}

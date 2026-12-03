@@ -754,86 +754,28 @@ dialog[open] {
   background: #f4c960;
   box-shadow: 0 0 0 2px #2c5c41;
 }
-.avatar {
-  display: inline-grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 25%, #8cb97a, #315e3f);
-  color: #fff4c6;
-  font:
-    27px Georgia,
-    serif;
-  flex-shrink: 0;
-  border: 2px solid #d7cda5;
-}
-.avatar-lotus {
-  background: radial-gradient(circle at 35% 25%, #c3889f, #7b425f);
-}
-.avatar-moon {
-  background: radial-gradient(circle at 35% 25%, #8794c9, #41476f);
-}
-.avatar-cloud {
-  background: radial-gradient(circle at 35% 25%, #8dbac9, #3b6c79);
-}
-.avatar-plum {
-  background: radial-gradient(circle at 35% 25%, #b08cbf, #684c79);
-}
-.avatar-sun {
-  background: radial-gradient(circle at 35% 25%, #dfb268, #a46b32);
-}
-.frame-jade {
-  border: 3px double #77c89e;
-  box-shadow: 0 0 0 2px #3a7658;
-}
-.frame-gold {
-  border: 3px double #ffdf87;
-  box-shadow: 0 0 0 2px #a27a30;
-}
+.avatar { display: inline-block; width: 46px; height: 46px; flex-shrink: 0; vertical-align: middle; }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .rank-row {
   grid-template-columns: 22px 42px 1fr auto;
   align-items: center;
 }
-.profile-hero {
-  text-align: center;
-  margin: 6px 0 20px;
-}
-.profile-hero .avatar {
-  width: 78px;
-  height: 78px;
-  font-size: 48px;
-}
-.avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.avatar-grid button {
-  border: 2px solid transparent;
-  border-radius: 12px;
-  padding: 10px;
-  background: #e7c794;
-}
-.frame-grid {
-  display: flex;
-  gap: 8px;
-}
-.frame-grid button {
-  flex: 1;
-  padding: 10px;
-  min-height: 44px;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  color: #624b2a;
-  background: #e7c794;
-}
-.avatar-grid .selected,
-.frame-grid .selected {
-  border-color: #4f7b3e;
-  background: #d7d9ac;
-}
+.profile-hero { display: grid; justify-items: center; gap: 4px; padding: 18px 16px 16px; margin: 4px 0 18px; border: 1px solid #d8d2bd; border-radius: 22px; background: radial-gradient(ellipse at 50% 20%, #fffaf0, #e9e5d8); }
+.profile-hero .avatar { width: 138px; height: 138px; filter: drop-shadow(0 5px 8px #4c655225); }
+.profile-hero strong { color: #45594c; font-size: 17px; letter-spacing: 1px; }
+.profile-hero small { color: #827b70; font-size: 12px; }
+.collection-heading { display: flex; justify-content: space-between; align-items: center; color: #435b4c; font-weight: 700; }
+.collection-heading small { color: #8c8878; font-weight: 400; font-size: 12px; }
+.avatar-grid, .frame-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-bottom: 20px; }
+.avatar-grid button, .frame-grid button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; min-height: 112px; padding: 8px 3px; border: 1.5px solid #dcd4c4; border-radius: 16px; background: linear-gradient(150deg,#faf5e9,#eee7d9); color: #4e5d50; box-shadow: 0 2px 4px #5a58490a; }
+.avatar-grid .avatar, .frame-grid .avatar { width: min(100%,80px); height: auto; aspect-ratio: 1; }
+.avatar-grid button span:not(.avatar), .frame-grid button span:not(.avatar) { font-size: 12px; line-height: 1.35; }
+.frame-grid small { font-size: 10px; line-height: 1.4; color: #8c8577; padding: 0 2px; }
+.avatar-grid .selected, .frame-grid .selected { border-color: #739580; background: #e7eee3; box-shadow: 0 0 0 1px #739580; }
+.avatar-grid .selected::after, .frame-grid .selected::after { content: '✓'; position: absolute; right: 5px; top: 5px; width: 18px; height: 18px; border-radius: 50%; background: #567b63; color: #fff8df; font-size: 12px; line-height: 18px; text-align: center; }
+.frame-grid .locked::before { content: '◇'; position: absolute; left: 7px; top: 5px; color: #a58a68; font-size: 13px; }
+.profile-locked { padding: 12px; border-radius: 12px; background: #ede3cf; color: #886e4e; font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .avatar-grid button:hover, .frame-grid button:hover { transform: translateY(-2px); transition: transform .15s; } }
 #profile-name {
   width: 65%;
   height: 42px;
@@ -956,3 +898,51 @@ html[data-motion="off"] * { animation: none !important; transition: none !import
 .debug-tool-actions { display: flex; grid-column: 1 / -1; gap: 8px; }
 .debug-tool-actions button { flex: 1; min-height: 40px; border: 1px solid #b58c5d; border-radius: 8px; background: #efd1a0; color: #654425; font-size: 14px; }
 #debug-result { min-height: 1.5em; margin: 12px 0; font-size: 14px; }
+
+/* 节日场景按容器等比缩放，不遮挡任务、领奖和关闭按钮。 */
+.festival-hero { border-radius: 14px; overflow: hidden; background: #982b30; color: #fff0cf; text-align: center; }
+.festival-hero canvas { display: block; width: 100%; height: auto; }
+.festival-hero > div { padding: 4px 18px 20px; }
+.festival-hero h3 { margin: 8px 0; font: 600 26px serif; color: #ffe2a5; }
+.festival-hero p { color: #f1d8c5; }
+.festival-hero span { font-size: 12px; letter-spacing: .08em; }
+.festival-hero strong { font-size: 20px; color: #ffe2a5; }
+.task-card.festival-lit { border-color: #b78046; background: #fff0d8; }
+.festival-lock { padding: 12px; background: #eee1cb; border-radius: 8px; }
+.festival-routes { display: flex; flex-wrap: wrap; gap: 8px; }
+.festival-routes button { flex: 1; min-width: 130px; }
+.activity-tabs { flex-wrap: wrap; }
+
+/* 灯阵使用共享 Canvas 画面，透明按钮提供键盘与触屏操作。 */
+.lantern-board{position:relative;width:100%;max-width:360px;margin:10px auto;aspect-ratio:1;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #281a3833}
+.lantern-board canvas{display:block;width:100%;height:100%}.lantern-cells{position:absolute;inset:0;display:grid;grid-auto-rows:1fr}
+.lantern-cells .lantern-cell{margin:0;padding:0;background:transparent;border:0;border-radius:6px;min-height:0;box-shadow:none;opacity:1}.lantern-cells .lantern-cell:focus-visible{outline:3px solid #fff1b4;outline-offset:-5px}.lantern-cells .lantern-cell:hover:not(:disabled){background:#fff1c918}
+.lantern-tools{display:flex;gap:10px}.lantern-tools button{flex:1;min-width:0}.lantern-rule,.lantern-status,.lantern-hint{text-align:center}.lantern-status{font-weight:700;color:#805039}.lantern-hint{color:#805039;font-size:14px}
+
+/* 新春灯庭：只作用于灯阵弹层，保持主游戏与其他活动的原有视觉。 */
+#modal.lantern-modal{background:#fbefd7;color:#71442d;border:1px solid #c89b5c;border-radius:22px;box-shadow:0 24px 90px #59282055,inset 0 0 0 5px #fff2d5aa;width:min(430px,calc(100vw - 24px))}
+#modal.lantern-modal::backdrop{background:#5f362e96;backdrop-filter:blur(5px)}
+#modal.lantern-modal .modal-top{background:linear-gradient(120deg,#ba2e32,#94242c);border-bottom:1px solid #e8bb6c80;padding:14px 20px}
+#modal.lantern-modal .modal-top h2{color:#fff0c9;letter-spacing:2px;font-size:19px}#modal.lantern-modal .modal-top h2:before{width:5px;height:5px;border-radius:50%;background:#ffd98c;box-shadow:0 0 12px #e4b76a}
+#modal.lantern-modal #close-modal{color:#ffedc8;background:#ffe8b818;border-radius:50%}
+#modal.lantern-modal #modal-content{padding:16px 20px 12px;background:radial-gradient(ellipse at 10% 0,#e9a84e18,transparent 55%),linear-gradient(155deg,#fff4dc,#f1dfbc)}
+#modal.lantern-modal .lantern-heading{text-align:center;margin-bottom:14px}#modal.lantern-modal .lantern-heading>span{font-size:11px;letter-spacing:2px;color:#ad6943}
+#modal.lantern-modal .lantern-heading h3{font:500 22px/1.5 'Songti SC',Georgia,serif;letter-spacing:1px;color:#9e292b;margin:6px 0 0}
+#modal.lantern-modal .lantern-heading p{font-size:13px;color:#906449;margin:8px 0}
+#modal.lantern-modal .lantern-meters{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid #c2925660;border-radius:10px;color:#81583d;font-size:12px;background:#e7c99745}
+#modal.lantern-modal .lantern-meters b{font-size:16px;font-weight:500;color:#9b302b;margin-left:8px}.lantern-meters i{font-style:normal;color:#c77b23}
+#modal.lantern-modal .lantern-board{margin:14px auto 0;max-width:390px;box-shadow:0 14px 26px #8d492933,0 0 0 1px #9f633c55;border-radius:15px}
+#modal.lantern-modal .lantern-status{color:#795037;font-size:13px;font-weight:400;line-height:1.6;min-height:2.8em;margin:12px 0 6px;display:flex;align-items:center;justify-content:center}
+#modal.lantern-modal #modal-content .secondary{background:linear-gradient(#c83d35,#a62a2c);border:1px solid #c2834266;border-radius:12px;color:#fff1d1;margin:0;min-height:48px;padding:10px;font-size:14px}
+#modal.lantern-modal #modal-content button:disabled{opacity:.4}#modal.lantern-modal .lantern-tools span{font-size:21px;margin-right:5px;color:#ffd78d}
+#modal.lantern-modal #modal-content .primary{background:linear-gradient(120deg,#ce4034,#ad282b);border:1px solid #d78a43;color:#fff0ca;border-radius:12px;min-height:48px;font-size:15px;box-shadow:0 4px 16px #b4472825;margin:0}
+#modal.lantern-modal .lantern-nav{display:flex;margin-top:12px;gap:4px;justify-content:space-between}
+#modal.lantern-modal .lantern-nav button,#modal.lantern-modal .lantern-event{background:transparent;border:0;box-shadow:none;color:#935338;font-size:12px;min-height:44px;padding:7px 4px;flex:1}
+#modal.lantern-modal .lantern-event{display:block;width:100%;color:#a33429}#modal.lantern-modal .lantern-foot{margin:1px 0 0;color:#98744f;text-align:center;font-size:10px;letter-spacing:.5px}
+#modal.lantern-modal .lantern-level-map{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:8px 0 16px}
+#modal.lantern-modal .lantern-level-map button{position:relative;min-height:68px;border:1px solid #c9a376;border-radius:14px;background:linear-gradient(145deg,#ffe8bf,#edcd9f);color:#97513a;font-size:20px;box-shadow:0 4px 0 #96613720}
+#modal.lantern-modal .lantern-level-map small{display:block;font-size:10px;color:#ba874f}.lantern-level-map button.current{outline:2px solid #ba5a35;outline-offset:3px}#modal.lantern-modal .lantern-level-map button.lit{color:#fff0b4;border-color:#dca45d;background:linear-gradient(#c84034,#a32b2b)}
+#modal.lantern-modal .lantern-rule{color:#96704f;font-size:12px}
+@media(max-height:720px){#modal.lantern-modal #modal-content{padding:12px 16px}#modal.lantern-modal .lantern-heading{margin-bottom:8px}#modal.lantern-modal .lantern-heading h3{font-size:19px}#modal.lantern-modal .lantern-status{min-height:2em;margin-top:8px}}
+
+#modal.lantern-modal .reward-panel{background:#f6e2bb;border:1px solid #c69b6455;border-radius:12px;color:#8a5034;padding:14px;margin-top:12px}#modal.lantern-modal .reward-panel p{color:#996a45;font-size:13px}#modal.lantern-modal .reward-panel b{color:#a23c2b}

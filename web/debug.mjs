@@ -1,5 +1,17 @@
+import { COLLECTIBLES, DECKS, equipDeck } from './collection.mjs';
 // Debug 仅在本机预览开放，正式站点不显示入口，动作处理也使用同一门禁。
 export const debugAvailable = hostname => ['localhost', '127.0.0.1', '[::1]', '::1'].includes(hostname);
+
+export function debugUnlockDeck(save, id, hostname) {
+  const deck = DECKS.find(item => item.id === id);
+  if (!debugAvailable(hostname) || !deck) return false;
+  // 只补足试穿所需藏品，不伪造通关记录、不发放道具；重复点击不会重复添加。
+  for (const item of COLLECTIBLES) {
+    if (save.collection.claimed.length >= deck.need) break;
+    if (!save.collection.claimed.includes(item.id)) save.collection.claimed.push(item.id);
+  }
+  return equipDeck(save, id);
+}
 
 export function debugComplete(game) {
   if (!game || !['playing', 'lost'].includes(game.status)) return false;

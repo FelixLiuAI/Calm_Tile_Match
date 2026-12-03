@@ -1,9 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { debugAvailable, debugComplete } from './debug.mjs';
+import { debugAvailable, debugComplete, debugUnlockDeck } from './debug.mjs';
 import { newGame, pick, isFree, validGame, copy } from './core.mjs';
 import { defaults, normalizeSave, settleWin } from './progress.mjs';
 import { dailyGame, settleDaily } from './journey.mjs';
+
+test('Local opera unlock preserves gameplay and survives save normalization', () => {
+  const save = defaults();
+  save.game = newGame(1, 1);
+  save.collection.claimed = ['treasure-20'];
+  save.collection.placed = ['treasure-20'];
+  const before = structuredClone(save);
+  assert.equal(debugUnlockDeck(save, 'opera', 'game.example'), false);
+  assert.equal(debugUnlockDeck(save, 'unknown', 'localhost'), false);
+  assert.deepEqual(save, before);
+  assert.equal(debugUnlockDeck(save, 'opera', 'localhost'), true);
+  assert.equal(save.collection.claimed.length, 6);
+  assert.ok(save.collection.claimed.includes('treasure-20'));
+  assert.equal(save.settings.deck, 'opera');
+  assert.equal(save.settings.operaStage, true);
+  const first = structuredClone(save);
+  assert.equal(debugUnlockDeck(save, 'opera', 'localhost'), true);
+  assert.deepEqual(save, first);
+  assert.equal(normalizeSave(save).data.settings.deck, 'opera');
+  const preserved = structuredClone(save);
+  preserved.settings = before.settings;
+  preserved.collection.claimed = before.collection.claimed;
+  assert.deepEqual(preserved, before);
+});
 
 test('Debug entry is restricted to loopback hosts',()=>{
   for(const host of ['localhost','127.0.0.1','[::1]','::1']) assert.equal(debugAvailable(host),true);

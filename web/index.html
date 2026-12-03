@@ -11,9 +11,11 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/app-512.png" type="image/png" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="heritage.css" />
   </head>
   <body>
     <main id="app" data-theme="jade">
+      <canvas id="landscape" aria-hidden="true"></canvas>
       <section id="home" class="screen">
         <header>
           <button
@@ -37,7 +39,8 @@
           <p class="eyebrow" data-i18n="片刻宁静 · 一局好时光">
             片刻宁静 · 一局好时光
           </p>
-          <h1>Calm<br /><span>Tile Match</span></h1>
+          <h1><span class="home-title" data-i18n="片刻宁静">片刻宁静</span><span class="home-subtitle">CALM TILE MATCH</span></h1>
+          <span class="home-seal" aria-hidden="true">闲趣</span>
           <div class="hero-tiles" aria-hidden="true">
             <div class="hero-tile">發</div>
             <div class="hero-tile center">中</div>
@@ -56,16 +59,17 @@
           >
             开始游戏
           </button>
+          <button id="home-focus" class="focus-card" data-action="focus"></button>
           <div class="home-links">
             <button data-action="levels" data-i18n="选择关卡">选择关卡</button
-            ><button data-action="themes" data-i18n="主题">主题</button
+            ><button data-action="play-garden" data-i18n="游园小玩">游园小玩</button
             ><button data-action="help" data-i18n="玩法说明">玩法说明</button>
           </div>
           <div class="meta-links">
             <button data-action="signin" data-i18n="每日签到">每日签到</button
             ><button data-action="activities" data-i18n="每日任务">
               每日任务</button
-            ><button data-action="event" data-i18n="本周活动">本周活动</button
+            ><button data-action="event" data-i18n="活动">活动</button
             ><button data-action="leaderboard" data-i18n="排行榜">
               排行榜
             </button>

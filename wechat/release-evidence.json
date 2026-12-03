@@ -3,7 +3,7 @@
   "target": "wechat-minigame",
   "status": "engineering-candidate",
   "verified": {
-    "automatedTests": 81,
+    "automatedTests": 151,
     "automatedFailures": 0,
     "campaignLevels": 1000,
     "headlessWechatContract": true,
@@ -11,11 +11,40 @@
     "smallScreen360x640": true,
     "accountRequiredForGameplay": false,
     "businessServerRequired": false,
-    "catalogVersion": "main-3",
+    "catalogVersion": "main-5",
     "levelTemplates": 16,
     "uniquePairingBoards": 1000,
     "heldOutLevelReview": true,
-    "browserThousandLevelNavigation": true
+    "browserThousandLevelNavigation": true,
+    "avatarIllustrations": 12,
+    "avatarFrames": 8,
+    "profileMigrationAndTryOn": true,
+    "heritageTargetedTests": 17,
+    "heritageBrowserSmoke": true,
+    "homeAmbientBrowserSmoke": true,
+    "firstReleaseTargetedTests": 42,
+    "optionalDailyStamps": true,
+    "batchRewardIdempotency": true,
+    "cosmeticUnlockNavigation": true,
+    "dailyTaskVariants": 4,
+    "weeklyEventVariants": 3,
+    "achievements": 18,
+    "campaignRegionNames": 10,
+    "firstReleaseBrowserSmoke": true,
+    "finalValidationMode": "Full npm test: 151 passed; independent 1000-level review: zero duplicates and pacing warnings",
+    "retentionTargetedTests": 17,
+    "sevenActiveWinDays": true,
+    "localPlayNotes": true,
+    "homeSingleGoal": true,
+    "retentionBrowserSmoke": true,
+    "adjustedChapterEndLevels": 55,
+    "tileDecks": 5,
+    "newTileIllustrations": 72,
+    "gardenQuests": 24,
+    "gardenQuestCertificates": true,
+    "permanentTreasures": 24,
+    "decoratableCourts": 3,
+    "gardenContentBrowserSmoke": true
   },
   "pending": [
     "User-owned WeChat Mini Game AppID and account setup",
@@ -29,5 +58,66 @@
     "Advertising SDK and monetization validation, per user scope",
     "Unity migration"
   ],
-  "published": false
+  "published": false,
+  "retentionValidation": {
+    "storage": "local only; no telemetry or account",
+    "browser": "isolated 4174 synthetic fixture; H5 real last-pair clear, seventh-day badge claim, reload, journal; H5 Chinese/English and Canvas English at 360x640",
+    "notMeasured": [
+      "real player win rate",
+      "D1/D7 population retention",
+      "real first-session funnel"
+    ],
+    "buildBytes": 2148155
+  },
+  "contentValidation": {
+    "date": "2026-12-01",
+    "browser": "Isolated 4174 synthetic saves, 360x640: H5 claim/equip/key clear/bud dependency/undo/clear; Canvas tea deck key unlock/full replay with no duplicate reward; Chinese and English collection layouts. User 4173 storage untouched.",
+    "mainProgressPreserved": true,
+    "buildBytes": 2186288,
+    "preview": "design/prototypes/garden-content-2026-12-01.png",
+    "notMeasured": [
+      "Real-player retention uplift",
+      "Human difficulty curve for all 24 garden quests",
+      "Actual WeChat device performance"
+    ]
+  },
+  "operaValidation": {
+    "date": "2026-12-01",
+    "targetedTestsPassed": 28,
+    "failed": 0,
+    "designs": 18,
+    "unlockClaimedTreasasures": 6,
+    "browser": "Isolated 4175 synthetic save: H5 locked preview/equip/match/reload; English Canvas actual board at 360x640",
+    "actualWechatDeviceTested": false,
+    "preview": "design/prototypes/opera-tiles-2026-12-01.png"
+  },
+  "operaThemeRevision": {
+    "date": "2026-12-01",
+    "id": "opera",
+    "name": "梨园雅集",
+    "characters": 9,
+    "paintedFaces": 1,
+    "costumePropsAndInstruments": 8,
+    "targetedTestsPassed": 40,
+    "builtRuntimeTestsPassed": 2,
+    "asset": "web/art/opera-atlas-v2.jpg",
+    "artSource": "design/art/opera-generation.json",
+    "browser": "Isolated 4176: H5 390x844 equip/preview/match/reload/stage toggle; Canvas English 360x640 home and board rendering",
+    "realWechatDeviceVerified": false,
+    "published": false
+  },
+  "onboardingValidation": {
+    "date": "2026-12-01",
+    "catalogVersion": "main-5",
+    "earlyLevelsAdjusted": 13,
+    "otherLevelsPreserved": 987,
+    "lanternCollectibleRoutes": 8,
+    "guideAcknowledgementPersisted": true,
+    "browser": "4192 isolated qa-first-release-20261201-8 storage: H5 lantern clear, claim/place treasure, unlock/equip botanical deck, reload persistence, Chinese/English guide; Canvas 360x640 guide acknowledgement and board entry. User saves unchanged.",
+    "buildBytes": 2956790,
+    "notMeasured": [
+      "Real-player opening win rates and retention",
+      "Actual WeChat Developer Tools and device acceptance"
+    ]
+  }
 }

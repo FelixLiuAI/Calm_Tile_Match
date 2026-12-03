@@ -8,7 +8,7 @@ export function analyzeEndgame(game, { maxTiles = 18, maxNodes = 4000 } = {}) {
   function search() {
     if (++nodes > maxNodes) { exhausted = true; return null; }
     if (tiles.every(t => t.place === 'matched')) return [];
-    const key = live.reduce((mask, t, i) => mask | (tiles[t.id].place === 'board' ? 1 << i : 0), 0) + ':' + tray.map(id => tiles[id].face).sort().join(',');
+    const key = live.reduce((mask, t, i) => mask | (tiles[t.id].place === 'board' ? 1 << i : 0), 0) + ':' + tray.map(id => game.mode==='quest'?id:tiles[id].face).sort().join(',');
     if (seen.has(key)) return null;
     seen.add(key);
     const choices = tiles.filter(t => isFree(tiles, t)).sort((a, b) => Number(tray.some(id => tiles[id].face === b.face)) - Number(tray.some(id => tiles[id].face === a.face)));

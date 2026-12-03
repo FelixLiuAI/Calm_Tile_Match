@@ -1,3 +1,8 @@
+import { emptyLantern, normalizeLantern } from './lantern.mjs';
+import { emptyFestivals, normalizeFestivals } from './festivals.mjs';
+import { emptyCollection, normalizeCollection, deckOwned } from './collection.mjs';
+import { emptyRetention, normalizeRetention, trackTool } from './retention.mjs';
+import { markTool } from './challenge.mjs';
 import { emptyLifecycle, normalizeLifecycle, activeClock } from "./lifecycle.mjs";
 import { emptyRanking, normalizeRanking } from "./rankings.mjs";
 import { emptyJourney, defaultProfile, normalizeJourney, validProfile, validDate } from "./journey.mjs";
@@ -20,18 +25,25 @@ export const defaults = () => ({
     language: "zh",
     theme: "jade",
     face: "simple",
+    deck:"classic",
+    operaStage:true,
     sound: true,
     vibration: false,
     motion: true,
     autoFinish: true,
   },
   game: null,
+  questGame:null,
+  collection:emptyCollection(),
   dailyGame: null,
   journey: emptyJourney(),
+  retention: emptyRetention(),
   ranking: emptyRanking(),
   lifecycle: emptyLifecycle(),
   localProfile: defaultProfile(),
   activities: emptyActivities(),
+  festivals: emptyFestivals(),
+  lantern: emptyLantern(),
   outbox: [],
 });
 function validInventory(value) {
@@ -65,13 +77,14 @@ export function normalizeSave(raw) {
   while (data.completed[data.unlocked] && data.unlocked < MAX_LEVELS)
     data.unlocked++;
   data.lessonDone = raw.lessonDone === true;
-  for (const key of ["sound", "vibration", "motion", "autoFinish"])
+  for (const key of ["sound", "vibration", "motion", "autoFinish", "operaStage"])
     if (typeof raw.settings?.[key] === "boolean")
       data.settings[key] = raw.settings[key];
   for (const [key, values] of Object.entries({
     language: ["zh", "en"],
     theme: ["jade", "plum", "blue"],
     face: ["simple", "classic"],
+    deck:["classic","botanical","tea","animals","opera"],
   }))
     if (values.includes(raw.settings?.[key]))
       data.settings[key] = raw.settings[key];
@@ -111,6 +124,11 @@ export function normalizeSave(raw) {
       )
         data.chapters[chapter] = true;
   }
+  data.festivals=normalizeFestivals(raw.festivals);
+  data.lantern=normalizeLantern(raw.lantern);
+  data.collection=normalizeCollection(raw.collection);
+  if(!deckOwned(data,data.settings.deck))data.settings.deck='classic';
+  data.retention = normalizeRetention(raw.retention);
   data.ranking = normalizeRanking(raw.ranking);
   data.lifecycle = normalizeLifecycle(raw.lifecycle);
   data.journey = normalizeJourney(raw.journey, data.completed, data.settings.theme);
@@ -168,19 +186,20 @@ export function normalizeSave(raw) {
     data.game = null;
     discardedGame = true;
   }
-  if (data.game?.mode === "daily") { data.game = null; discardedGame = true; }
+  if (["daily","quest"].includes(data.game?.mode)) { data.game = null; discardedGame = true; }
   if (raw.dailyGame != null) {
     try {
       if (validGame(raw.dailyGame) && raw.dailyGame.mode === "daily" && !raw.dailyGame.lesson && validDate(raw.dailyGame.dailyDate)) data.dailyGame = copy(raw.dailyGame);
       else discardedGame = true;
     } catch { discardedGame = true; }
   }
+  if(raw.questGame!=null){try{if(validGame(raw.questGame)&&raw.questGame.mode==='quest'&&!raw.questGame.lesson)data.questGame=copy(raw.questGame);else discardedGame=true;}catch{discardedGame=true;}}
   // 老版本已经消除的牌与已结算胜局不再次计入新增的累计统计。
   if (raw.journey === undefined && data.game && !data.game.lesson) {
     data.game.statsPairs = data.game.tiles.filter(t => t.place === "matched").length / 2;
     if (data.game.status === "won" && data.completed[data.game.level]) data.game.statsWon = true;
   }
-  for (const game of [data.game, data.dailyGame]) {
+  for (const game of [data.game, data.dailyGame,data.questGame]) {
     if (!game || game.clockVersion === 1) continue;
     // 旧每日挑战使用墙上时钟，迁移为和主线相同的有效游戏时间，后台停留不打断连击。
     if (game.lastMatch > activeClock(game)) game.lastMatch = activeClock(game);
@@ -201,7 +220,9 @@ export function syncTools(data, game) {
 }
 export function spendTool(data, game, operation) {
   syncTools(data, game);
+  const before={...game.tools};
   const result = operation(game);
+  for(const kind of TOOL_KEYS)if(game.tools[kind]<before[kind]){markTool(game,kind);trackTool(data,game);}
   // 核心层只在操作成功时扣除；无配对、无历史、锁定洗牌都不能扣库存。
   data.inventory = { ...game.tools };
   return result;
@@ -211,7 +232,7 @@ export function settleWin(data, game, total, chapterReward) {
     !game ||
     game.status !== "won" ||
     game.lesson ||
-    game.mode === "daily" ||
+    ["daily","quest"].includes(game.mode) ||
     !integer(game.level, 1, total)
   )
     return null;

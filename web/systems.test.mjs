@@ -32,7 +32,7 @@ import {
   dayKey,
   weekKey,
 } from "./activities.mjs";
-import { buildLevels, fingerprint } from "../tools/levels/generator.mjs";
+import { buildLevels, fingerprint, OPENING_TUNING } from "../tools/levels/generator.mjs";
 import { verifyRun } from "../server/verify-run.mjs";
 const read = (path) =>
   readFile(new URL(path, import.meta.url), "utf8").then(JSON.parse);
@@ -56,9 +56,27 @@ test("published 1000 levels: format, proof, unique pairing and deterministic reg
   }
   assert.deepEqual(buildLevels(1000), levels);
 });
-test("expansion keeps every frozen main-2 level byte-identical", async () => {
-  const old=await read('../design/levels/releases/main-2/manifest.json');
-  for(const pack of old.packs)assert.equal(await readFile(new URL('./levels/'+pack.file,import.meta.url),'utf8'),await readFile(new URL('../design/levels/releases/main-2/'+pack.file,import.meta.url),'utf8'));
+test("onboarding revision preserves every level outside the explicit 13-level tuning list", async () => {
+  const old=await read('../design/levels/releases/main-4/manifest.json');
+  for(const pack of old.packs)for(const previous of (await read('../design/levels/releases/main-4/'+pack.file)).levels){
+    const current=levels[previous.number-1];
+    if(!OPENING_TUNING[previous.number])assert.deepEqual(current,previous);
+    else assert.ok(current.revision>previous.revision);
+  }
+});
+test("early difficulty introduces tile varieties and third layer gradually while old sessions retain their board", async () => {
+  for(const level of levels.slice(0,30)){
+    const faces=new Set(level.tiles.map(t=>t.face)).size,layers=Math.max(...level.tiles.map(t=>t.z))+1;
+    assert.ok(faces<=(level.number<=3?4:level.number<=6?6:level.number<=14?8:level.number<=24?10:12));
+    assert.ok(layers<=(level.number<30?2:3));
+  }
+  const old=(await read('../design/levels/releases/main-4/pack-0001.json')).levels[4];
+  const game=gameFromLevel(old);pick(game,old.solution[0],10000);
+  const save=defaults();save.game=game;save.lessonDone=true;save.unlocked=5;
+  for(let n=1;n<5;n++)save.completed[n]={score:100,elapsed:10};
+  const restored=normalizeSave(copy(save)).data.game;
+  assert.deepEqual(restored,game);assert.deepEqual(replayLevel(restored).tiles,gameFromLevel(old).tiles);
+  assert.notDeepEqual(gameFromLevel(levels[4]).tiles,gameFromLevel(old).tiles);
 });
 test("fixed restart keeps exact board and save survives history with no reward data loss", () => {
   const level = levels[59],

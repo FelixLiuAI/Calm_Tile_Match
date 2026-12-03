@@ -90,7 +90,7 @@ export function animatePick({button, source, target, mate, mateRect, createFace,
     const ring=fx.node('match-ring',{left:x-30+'px',top:y-30+'px',width:'60px',height:'60px'});
     work.push(fx.play(ring,[{transform:'scale(.35)',opacity:0},{transform:'scale(.85)',opacity:.65,offset:.3},{transform:'scale(1.6)',opacity:0}],{duration:300}));
     for(let i=0;i<6;i++) {
-      const angle=i*Math.PI/3, spark=fx.node('match-spark',{left:x-3+'px',top:y-3+'px',width:'6px',height:'6px'});
+      const angle=i*Math.PI/3, spark=fx.node('match-spark',{left:x-3+'px',top:y-3+'px',width:'7px',height:'11px'});
       work.push(fx.play(spark,[{transform:'translate(0,0) scale(.2)',opacity:0},{transform:`translate(${Math.cos(angle)*18}px,${Math.sin(angle)*18}px) scale(1)`,opacity:1,offset:.35},{transform:`translate(${Math.cos(angle)*48}px,${Math.sin(angle)*34-8}px) scale(.2)`,opacity:0}],{duration:300}));
     }
     await Promise.all(work);
@@ -173,7 +173,7 @@ export function celebrate(modal, kind, enabled) {
     work.push(fx.play(accent,pop,{duration:360}));
     for(let i=0;i<count;i++) {
       const angle=(i/count)*Math.PI*2;
-      const particle=fx.node('celebration-particle',{left:'50%',top:kind==='win'?'26%':'18%',background:['#dca548','#7ca878','#aa89c8','#f5d284'][i%4]},layer);
+      const particle=fx.node('celebration-particle',{left:'50%',top:kind==='win'?'26%':'18%',background:['#d5b886','#a8bd99','#cbb2c0','#ecddad'][i%4]},layer);
       work.push(fx.play(particle,[{transform:'translate(0,0) rotate(0) scale(.3)',opacity:0},{opacity:.95,offset:.15},{transform:`translate(${Math.cos(angle)*(70+i%3*20)}px,${Math.sin(angle)*45+75}px) rotate(${i%2?180:-180}deg) scale(.8)`,opacity:0}],{duration:kind==='win'?700:520,delay:i%3*25}));
     }
     await Promise.all(work);

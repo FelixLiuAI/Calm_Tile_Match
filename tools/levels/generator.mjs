@@ -12,7 +12,14 @@ import {
   FACES,
   validateLevel,
 } from "../../web/level-format.mjs";
-export const GENERATOR_VERSION = "1.2.0";
+export const GENERATOR_VERSION = "1.4.0";
+// 首发前的显式调优表：只调整这些开场关，其余已发布牌阵逐字段保持不变。
+export const OPENING_TUNING = {
+  4:{faces:6,minRate:1},5:{faces:6,pace:'normal',minRate:1},
+  7:{faces:8,minRate:1},8:{faces:8,minRate:1},9:{faces:8,minRate:.95},10:{faces:8,minRate:.9},
+  12:{faces:8,minRate:.95},13:{faces:8,minRate:.95},14:{faces:8,minRate:.95},15:{faces:10,minRate:.85},
+  20:{faces:10,layers:2,minRate:.8},25:{faces:12,layers:2,rows:5,minRate:.75},30:{faces:12,minRate:.7},
+};
 const LEGACY_TEMPLATES = [
   "garden",
   "twin",
@@ -90,23 +97,24 @@ export function generateLevel(number, attempt = 0) {
   const rng = random(seed);
   const chapter = Math.floor((number - 1) / 10);
   const position = (number - 1) % 10;
+  const opening = OPENING_TUNING[number];
   const pace =
-    position === 0 || position === 5
+    opening?.pace || (position === 0 || position === 5
       ? "rest"
       : position === 4 || position === 9
         ? "challenge"
-        : "normal";
+        : "normal");
   // 前 100 关冻结；新关卡使用独立的章节种子，避免牌阵总是绑定同一种难度。
   const later = number > 100;
   const chapterTemplates = later ? shuffled(TEMPLATES, random(0x57415645 + chapter * 997)) : LEGACY_TEMPLATES;
   const template = number === 1 ? "garden" : later ? chapterTemplates[position] : LEGACY_TEMPLATES[(number - 2) % LEGACY_TEMPLATES.length];
-  const rows = number < 4 ? 4 : pace === "rest" ? (later && chapter % 2 ? 5 : 4) : later ? 5 + chapter % 2 : 5 + (chapter > 1 ? 1 : 0);
+  const rows = opening?.rows ?? (number < 4 ? 4 : pace === "rest" ? (later && chapter % 2 ? 5 : 4) : later ? 5 + chapter % 2 : 5 + (chapter > 1 ? 1 : 0));
   const layers =
-    number < 3 || pace === "rest"
+    opening?.layers ?? (number < 3 || pace === "rest"
       ? 1
       : pace === "challenge" && number >= 20
         ? 3
-        : 2;
+        : 2);
   const tiles =
     number === 1
       ? Array.from({ length: 16 }, (_, id) => ({
@@ -134,7 +142,7 @@ export function generateLevel(number, attempt = 0) {
     }
   }
   const variety = Math.min(
-    number < 4 ? 4 : pace === "rest" ? 6 : pace === "challenge" ? 14 : 10,
+    opening?.faces ?? (number < 4 ? 4 : pace === "rest" ? 6 : pace === "challenge" ? 14 : 10),
     FACES.length,
     tiles.length / 2,
   );
@@ -152,9 +160,9 @@ export function generateLevel(number, attempt = 0) {
     rulesVersion: RULES_VERSION,
     number,
     id: `main-${String(number).padStart(5, "0")}`,
-    revision: [10, 15].includes(number) ? 2 : 1,
+    revision: opening ? 3 : [10, 15].includes(number) ? 2 : 1,
     seed,
-    generatorVersion: later ? GENERATOR_VERSION : "1.1.0",
+    generatorVersion: opening ? GENERATOR_VERSION : later ? "1.3.0" : "1.1.0",
     template,
     pace,
     reward: { hint: 2, undo: 3, shuffle: 1 },
@@ -250,17 +258,32 @@ export function buildLevels(count, { runs = 12 } = {}) {
       // 新增关卡增加采样次数，挑战关也设下限；不会为了关卡序号增长无限堆牌。
       const metrics = measure(candidate, n > 100 ? Math.max(24, runs) : runs);
       const minimum =
-        n > 100 ? {rest: 0.9, normal: 0.55, challenge: 0.35}[candidate.pace] : n <= 3
+        OPENING_TUNING[n]?.minRate ?? (n > 100 ? {rest: 0.9, normal: 0.55, challenge: 0.35}[candidate.pace] : n <= 3
           ? 1
           : candidate.pace === "rest"
             ? 0.8
             : candidate.pace === "normal"
               ? 0.35
-              : 0.1;
+              : 0.1);
       if (metrics.greedyWinRate < minimum) continue;
       candidate.metrics = metrics;
       accepted = candidate;
-      seen.add(fp);
+      // 每十关的收束关才适度增加选择压力；前百关和中途休息关保持原牌阵。
+      // 筛选只看训练种子，发布前使用 review-levels 的独立种子再次验收。
+      if(n>100 && n%10===0 && metrics.greedyWinRate>.9) {
+        let distance=1;
+        for(let extra=1;extra<=20;extra++) {
+          let alternative;
+          try{alternative=generateLevel(n,attempt+extra);}catch(error){if(error.code==='NO_GEOMETRIC_PATH')continue;throw error;}
+          if(seen.has(fingerprint(alternative)))continue;
+          const measured=measure(alternative,24);
+          if(measured.greedyWinRate<.65 || measured.greedyWinRate>.9)continue;
+          const delta=Math.abs(measured.greedyWinRate-.8);
+          if(delta<distance){distance=delta;alternative.metrics=measured;alternative.revision=2;accepted=alternative;}
+          if(delta<.025)break;
+        }
+      }
+      seen.add(fingerprint(accepted));
       break;
     }
     if (!accepted)

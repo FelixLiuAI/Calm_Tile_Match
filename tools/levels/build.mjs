@@ -40,7 +40,7 @@ for (let i = 0; i < levels.length; i += 20) {
 const manifest = {
   schemaVersion: LEVEL_SCHEMA,
   rulesVersion: RULES_VERSION,
-  catalogVersion: "main-3",
+  catalogVersion: "main-5",
   generatorVersion: GENERATOR_VERSION,
   total: levels.length,
   chapterSize: 10,

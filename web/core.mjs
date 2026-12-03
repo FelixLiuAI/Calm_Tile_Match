@@ -1,3 +1,6 @@
+import { GARDEN_RULES, gateBlocked, mechanicLabel, validMechanics } from './mechanics.mjs';
+import { validPlayAudit } from './retention.mjs';
+import { validGoal } from './challenge.mjs';
 import { MAX_LEVELS, RULES_VERSION, validateLevel } from "./level-format.mjs";
 // 规则层只处理 JSON 数据，不访问 DOM，便于迁移到 Unity 并复用测试场景。
 export const VERSION = 1;
@@ -17,8 +20,15 @@ function shuffle(values, rng) {
     [values[i], values[j]] = [values[j], values[i]];
   }
 }
+// 返回具体阻挡原因，UI 不再让玩家猜测是哪一侧受阻。
+export function blockedReason(tiles,tile) {
+  if(!tile || tile.place!=='board')return '';
+  if(gateBlocked(tiles,tile))return mechanicLabel(tiles,tile);
+  if(tiles.some(o=>o.place==='board'&&o.z>tile.z&&Math.abs(o.y-tile.y)<2&&Math.abs(o.x-tile.x)<2))return '上方有牌覆盖，先消除上层牌。';
+  return !isFree(tiles,tile)?'左右两侧都被挡住，先打开任意一侧。':'';
+}
 export function isFree(tiles, tile) {
-  if (!tile || tile.place !== "board") return false;
+  if (!tile || tile.place !== "board" || gateBlocked(tiles,tile)) return false;
   let left = false,
     right = false;
   for (const other of tiles) {
@@ -155,6 +165,7 @@ export function newGame(
 export function pick(state, id, now = Date.now()) {
   if (state.status !== "playing" || !isFree(state.tiles, state.tiles[id]))
     return { ok: false };
+  const closed=state.mode==='quest'?state.tiles.filter(t=>gateBlocked(state.tiles,t)).map(t=>t.id):[];
   const before = {
     tiles: copy(state.tiles),
     tray: [...state.tray],
@@ -178,10 +189,10 @@ export function pick(state, id, now = Date.now()) {
     state.bestCombo = Math.max(state.bestCombo, state.combo);
     state.score += 100 + Math.min(10, state.combo - 1) * 20;
   } else state.tray.push(id);
-  if (state.tray.length === 4) state.status = "lost";
+  if (state.tray.length === 4) {state.status = "lost";state.failedAttempts=(state.failedAttempts||0)+1;}
   else if (state.tiles.every((t) => t.place === "matched"))
     state.status = "won";
-  return { ok: true, matched, ids: matched ? [id, mate] : [id] };
+  return { ok: true, matched, ids: matched ? [id, mate] : [id], unlocked:closed.filter(id=>!gateBlocked(state.tiles,state.tiles[id])) };
 }
 export function undo(state) {
   if (
@@ -214,7 +225,7 @@ export function useHint(state) {
   return ids;
 }
 export function reshuffle(state) {
-  if (state.status !== "playing" || state.level < 6 || state.tools.shuffle <= 0)
+  if (state.mode==='quest' || state.status !== "playing" || state.level < 6 || state.tools.shuffle <= 0)
     return false;
   const next = copy(state);
   for (const id of next.tray) next.tiles[id].place = "board";
@@ -247,6 +258,12 @@ export function reshuffle(state) {
   return true;
 }
 export function validGame(s) {
+  if(s?.rulesVersion===GARDEN_RULES && (s.mode!=='quest'||!Number.isInteger(s.questId)||s.questId<1||s.questId>24||s.questId!==s.level))return false;
+  if(s?.mode==='quest'&&s.rulesVersion!==GARDEN_RULES)return false;
+  if(!validMechanics(s?.tiles,s?.rulesVersion))return false;
+  if(s?.rulesVersion===GARDEN_RULES && (!s.initialTiles||s.tiles.some((t,i)=>JSON.stringify(t.gate)!==JSON.stringify(s.initialTiles[i]?.gate)||t.key!==s.initialTiles[i]?.key||t.face!==s.initialTiles[i]?.face)))return false;
+
+  if(!validGoal(s?.dailyGoal)||!validPlayAudit(s?.playAudit)||(s?.failedAttempts!==undefined&&(!Number.isInteger(s.failedAttempts)||s.failedAttempts<0||s.failedAttempts>1e8)))return false;
   if (s?.initialTiles !== undefined) {
     const errors = validateLevel({
       schemaVersion: 1,
@@ -391,7 +408,7 @@ export function gameFromLevel(level) {
     levelId: level.id,
     levelRevision: level.revision,
     rulesVersion: level.rulesVersion,
-    tiles: level.tiles.map((tile) => ({ ...tile, place: "board" })),
+    tiles: copy(level.tiles).map((tile) => ({ ...tile, place: "board" })),
     initialTiles: copy(level.tiles),
     reward: copy(level.reward),
     pace: level.pace,
@@ -407,9 +424,9 @@ export function replayLevel(state) {
       state.lesson,
       state.lessonStage ?? 0,
     );
-  return gameFromLevel({
+  const replay=gameFromLevel({
     schemaVersion: 1,
-    rulesVersion: RULES_VERSION,
+    rulesVersion: state.rulesVersion || RULES_VERSION,
     number: state.level,
     id: state.levelId,
     revision: state.levelRevision,
@@ -420,6 +437,8 @@ export function replayLevel(state) {
     tiles: state.initialTiles,
     solution: state.initialTiles.map((tile) => tile.id),
   });
+  if(state.mode==='quest'){replay.mode='quest';replay.questId=state.questId;}
+  return replay;
 }
 // 构造器给出的解必须经真实取牌规则重放；只看配对数量不能证明四格托盘下可通关。
 export function verifySolution(level) {

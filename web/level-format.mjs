@@ -1,3 +1,4 @@
+import { GARDEN_RULES, validMechanics } from './mechanics.mjs';
 // 所有客户端共享的数据契约；规则变化必须升级 rulesVersion，不能悄悄改变老关卡。
 export const LEVEL_SCHEMA = 1;
 export const RULES_VERSION = "tray-four-v1";
@@ -37,7 +38,7 @@ export function validateLevel(level) {
   if (
     !level ||
     level.schemaVersion !== LEVEL_SCHEMA ||
-    level.rulesVersion !== RULES_VERSION
+    ![RULES_VERSION,GARDEN_RULES].includes(level.rulesVersion)
   )
     return ["Unsupported level format or rules"];
   if (
@@ -68,6 +69,7 @@ export function validateLevel(level) {
     level.tiles.length % 2
   )
     return [...errors, "Invalid tile count"];
+  if(!validMechanics(level.tiles,level.rulesVersion))errors.push("Invalid tile mechanics");
   const counts = {};
   level.tiles.forEach((tile, index) => {
     if (

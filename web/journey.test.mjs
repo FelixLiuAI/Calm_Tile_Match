@@ -95,3 +95,23 @@ test('quota failures retain last durable save; invalid saves cannot replace it',
   assert.equal(store.write(broken), false);
   assert.equal(storage.getItem('game'), before);
 });
+
+test('new free frames migrate once without replacing an old equipped avatar, frame or balances',()=>{
+  const old=defaults();old.journey.frames=['plain','jade'];old.localProfile={name:'旅人',avatar:'moon',frame:'jade'};
+  const loaded=normalizeSave(copy(old)).data;
+  assert.deepEqual(loaded.localProfile,old.localProfile);assert.deepEqual(loaded.inventory,old.inventory);
+  assert.deepEqual(loaded.journey.frames,['plain','jade','lilac','ink']);
+  assert.deepEqual(normalizeSave(copy(loaded)).data.journey.frames,loaded.journey.frames);
+  loaded.localProfile.avatar='seal';loaded.localProfile.frame='lilac';assert.deepEqual(normalizeSave(copy(loaded)).data.localProfile,loaded.localProfile);
+});
+
+test('new collectible frames require earned milestones and claims survive restart exactly once',()=>{
+  const save=defaults();for(const id of ['frame-star','frame-coral','frame-ice'])assert.equal(claimAchievement(save,id),null);
+  for(let n=1;n<=100;n++)save.completed[n]={score:100,elapsed:10};
+  save.journey.pairs=1000;for(let n=1;n<=7;n++)save.journey.daily[`2026-11-0${n}`]={score:100,elapsed:10};
+  for(const [id,frame]of [['frame-star','star'],['frame-coral','coral'],['frame-ice','ice']]){assert.equal(claimAchievement(save,id).frame,frame);assert.ok(save.journey.frames.includes(frame));}
+  const restored=normalizeSave(copy(save)).data;
+  for(const id of ['frame-star','frame-coral','frame-ice'])assert.equal(claimAchievement(restored,id),null);
+  assert.equal(new Set(restored.journey.frames).size,restored.journey.frames.length);
+  restored.localProfile.frame='gold';assert.equal(normalizeSave(restored).data.localProfile.frame,'plain');
+});

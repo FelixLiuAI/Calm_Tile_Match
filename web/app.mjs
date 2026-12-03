@@ -1,10 +1,31 @@
-import { debugAvailable, debugComplete, debugInventory, attachDebugDrag } from "./debug.mjs";
+import { LANTERN_LEVELS } from './lantern-levels.mjs';
+import { startLantern, restartLantern, turnLantern, undoLantern, hintLantern, lanternView, lanternUnlocked } from './lantern.mjs';
+import { drawLanternBoard } from './lantern-art.mjs';
+import { createLanternMotion } from './lantern-motion.mjs';
+import { OPERA_GROUPS, drawOperaBanner } from './opera-art.mjs';
+import { loadOperaArt } from './faces.mjs';
+import { festivalViews, festivalReady, recordFestivalWin, claimFestivalMission, claimFestivalStage } from './festivals.mjs';
+import { drawFestival } from './festival-art.mjs';
+import { FACES } from './level-format.mjs';
+import { DECKS, COURTS, COLLECTIBLES, collectibleValue, collectibleProgress, nextCollectible, nextDeck, collectionMetricName, claimCollectible, placeCollectible, deckOwned, equipDeck, collectionReady } from './collection.mjs';
+import { drawCourt, drawTreasure, deckFaceName } from './collection-art.mjs';
+import { QUEST_COUNT, QUEST_TITLES, questGame, questUnlocked, questGuide, questKind, settleQuest } from './expedition.mjs';
+import { gateProgress, mechanicLabel } from './mechanics.mjs';
+import { trackStart, trackOutcome, playNotes, paceLabel } from './retention.mjs';
+import { eventCount } from './activities.mjs';
+import { homeFocus, chapterView, unlockView, claimAndEquip, metricName, prizeName, rewardQueue, claimAvailable, growthView } from './engagement.mjs';
+import { dailyGoal, goalDescription, goalMissed } from './challenge.mjs';
+import { blockedReason } from './core.mjs';
+import { debugAvailable, debugComplete, debugInventory, debugUnlockDeck, attachDebugDrag } from "./debug.mjs";
 import { animatePick, configureMotion, cancelEffects, captureTiles, animateBoard, animateRestore, pulse, enterHome, enterPanel, celebrate } from "./effects.mjs";
 import { effectiveNow, reconcilePeriods, claimSeason, monthView, claimMonth, rescueView, claimRescue, campaignView, activeClock, needsSwitchConfirmation } from "./lifecycle.mjs";
-import { GUIDE_CONFIG } from "./liveops-config.mjs";
+import { GUIDE_CONFIG, acknowledgeGuide } from "./liveops-config.mjs";
 import { rankingView, recordRankingWin } from "./rankings.mjs";
 import { analyzeEndgame } from "./advisor.mjs";
-import { AVATARS, FRAMES, avatarHTML } from "./profile.mjs";
+import { AVATARS, FRAMES, FRAME_HINTS } from "./profile.mjs";
+import { avatarHTML } from "./profile-browser.mjs";
+import { drawGarden } from './heritage-art.mjs';
+import { paintLandscape } from "./heritage-browser.mjs";
 import { createCatalog } from "./catalog.mjs";
 import {
   normalizeSave,
@@ -18,13 +39,14 @@ import {
   signIn,
   recordMatch,
   recordClear,
+  recordDailyClear,
   claimTask,
   claimEvent,
   taskCount,
   SIGN_REWARDS,
 } from "./activities.mjs";
 import { createSaveStore } from "./storage.mjs";
-import { ACHIEVEMENTS, achievementValue, claimAchievement, dailyGame, validDate, recordJourneyMatch, recordJourneyWin, settleDaily, validProfile } from "./journey.mjs";
+import { ACHIEVEMENTS, achievementValue, claimAchievement, lanternMilestones, dailyGame, validDate, recordJourneyMatch, recordJourneyWin, settleDaily, validProfile } from "./journey.mjs";
 import { translate } from "./i18n.mjs";
 import {
   copy,
@@ -79,6 +101,7 @@ let save = readSave(),
   rankingMode = "week",
   pendingMainLevel = null,
   pendingGuideAction = null,
+  pendingGuideId = null,
   pendingWinReceipt = null,
   supplyKind = "hint",
   periodNeedsRender = false;
@@ -89,7 +112,8 @@ function tr(key, values) {
 }
 function gameNow() { return effectiveNow(save); }
 function persist() {
-  if (state?.mode === "daily") save.dailyGame = state;
+  if(state?.mode==='quest')save.questGame=state;
+  else if (state?.mode === "daily") save.dailyGame = state;
   else save.game = state;
   $("#save-warning").hidden = store.write(save);
 }
@@ -102,7 +126,7 @@ function time(seconds) {
 }
 function image(face) {
   const img = document.createElement("img");
-  img.src = faceImage(face, save.settings.face);
+  img.src = faceImage(face, state?.lesson||save.settings.deck==='classic'?save.settings.face:save.settings.deck);
   img.alt = "";
   return img;
 }
@@ -134,11 +158,21 @@ function feedback(text) {
 }
 function applyTheme() {
   configureMotion(save.settings.motion);
-  $("#app").dataset.theme = save.settings.theme;
+  const theme=save.settings.deck==='opera'&&save.settings.operaStage?'opera':save.settings.theme;
+  $("#app").dataset.theme = theme;
+  paintLandscape(theme);
   $("#debug-entry").hidden = !DEBUG;
 }
 function updateHomeText() {
-  const main = state?.mode === "daily" ? save.game : state;
+  const opera=save.settings.deck==='opera';
+  $('.home-title').textContent=tr(opera?'梨园雅集':'片刻宁静');
+  $('.home-note').textContent=tr(opera?'生旦净丑，各有风华。':'配对、消除，慢慢来。');
+  $('.eyebrow').textContent=tr(opera?'一方戏台 · 一局好时光':'片刻宁静 · 一局好时光');
+  $('.home-seal').textContent=opera?'雅戏':'闲趣';
+  document.querySelectorAll('.hero-tile').forEach((tile,i)=>{tile.innerHTML=opera?`<img src="${faceImage(FACES[[0,3,7][i]],'opera')}" alt="">`:['發','中','一'][i];});
+  const focus=homeFocus(save,totalLevels(),gameNow());
+  $('#home-focus').innerHTML=`<span class="focus-caption">${tr('下一步的小目标')} <i>${focus.value}/${focus.target}</i></span><b>${tr(focus.title)}</b><small>${tr(focus.detail)} ›</small><span class="focus-track"><span style="width:${Math.min(100,focus.value/focus.target*100)}%"></span></span>`;
+  const main = ["daily","quest"].includes(state?.mode) ? save.game : state;
   const campaign = campaignView(save, totalLevels());
   $("#continue").textContent =
     ["playing", "lost"].includes(main?.status) && !main.lesson
@@ -159,7 +193,7 @@ function updateHomeText() {
   const availableEvent = view.event.stages.filter(
     (stage) =>
       !view.weekly.claimed.includes(stage.target) &&
-      view.weekly.clears.length >= stage.target,
+      eventCount(view.weekly) >= stage.target,
   ).length;
   const monthlyReady = [...new Set(Object.keys(save.journey.daily).map(d => d.slice(0, 7)))].some(month => {
     const view = monthView(save, month, gameNow());
@@ -168,7 +202,7 @@ function updateHomeText() {
   for (const [action, available] of [
     ["signin", !view.signed],
     ["activities", availableTasks],
-    ["event", availableEvent],
+    ["event", availableEvent || festivalReady(save,gameNow()).length],
     ["leaderboard", Object.values(save.lifecycle.seasons).some(s => !s.claimed)],
     ["daily", monthlyReady],
     ["achievements", ACHIEVEMENTS.some(a => !save.journey.claimed.includes(a.id) && achievementValue(save, a) >= a.target)],
@@ -201,6 +235,7 @@ function home() {
   cancelEffects("board");
   cancelEffects("screen");
   screen = "home";
+  $("#app").dataset.screen = screen;
   $("#home").hidden = false;
   $("#game").hidden = true;
   persist();
@@ -221,6 +256,7 @@ function rewardText(reward, plus = true) {
     .join(" · ");
 }
 function newRun(game) {
+  trackStart(save,game);
   if (!game.lesson && game.initialTiles) {
     game.runId = crypto.randomUUID();
     game.events = [];
@@ -237,7 +273,7 @@ function logEvent(type, id) {
 }
 async function start(level = null, daily = false, confirmed = false) {
   if (loading) return;
-  const main = state?.mode === "daily" ? save.game : state;
+  const main = ["daily","quest"].includes(state?.mode) ? save.game : state;
   if (!daily && level === null && (!main || main.status === "won") && save.lessonDone && campaignView(save, totalLevels()).complete) return showCampaign();
   if (level !== null && (!Number.isInteger(level) || level < 1 || level > Math.min(save.unlocked, totalLevels()))) return;
   if (!daily && !confirmed && needsSwitchConfirmation(main, level)) {
@@ -251,7 +287,7 @@ async function start(level = null, daily = false, confirmed = false) {
   loading = true;
   modal.close();
   try {
-    if (!daily && state?.mode === "daily") { persist(); state = save.game; }
+    if (!daily && ["daily","quest"].includes(state?.mode)) { persist(); state = save.game; }
     if (level !== null) {
       if (
         !Number.isInteger(level) ||
@@ -269,8 +305,9 @@ async function start(level = null, daily = false, confirmed = false) {
             ),
           );
     }
-    syncTools(save, state);
+    trackStart(save,state);syncTools(save, state);
     screen = "game";
+    $("#app").dataset.screen = screen;
     $("#home").hidden = true;
     $("#game").hidden = false;
     lastTick = performance.now();
@@ -294,16 +331,20 @@ async function start(level = null, daily = false, confirmed = false) {
     loading = false;
     if (started) render();
     if (started && state.status === "playing") {
-      if (!state.lesson && state.level >= 6) openGuide('shuffle', () => void finishRemainder());
+      if (!state.lesson && state.mode!=='quest' && state.level >= 6) openGuide('shuffle', () => void finishRemainder());
       else void finishRemainder();
     }
   }
 }
 function render() {
+  let goalNode=document.getElementById('daily-goal');
+  if(!goalNode){goalNode=document.createElement('p');goalNode.id='daily-goal';goalNode.className='subtle';document.getElementById('game').insertBefore(goalNode,document.getElementById('feedback'));}
+  goalNode.hidden=!['daily','quest'].includes(state?.mode);
+  goalNode.textContent=state?.mode==='daily'?`${tr(goalDescription(state))} · ${tr(goalMissed(state)?'本次未达成，可重玩':'可选印章目标')}`:state?.mode==='quest'?tr(questKind(state.questId)==='lock'?'金钥配对开锁':questKind(state.questId)==='bloom'?'相邻配对催花':'金钥开锁 · 花露催花'):'';
   if (!state) return;
   $("#level-label").textContent = state.lesson
     ? tr("配对教学 · {step} / 3", { step: (state.lessonStage ?? 0) + 1 })
-    : state.mode === "daily" ? tr("每日挑战 · {date}", { date: state.dailyDate }) : tr("第 {level} 关", { level: state.level });
+    : state.mode === "quest" ? tr("游历第 {level} 关",{level:state.questId}) : state.mode === "daily" ? tr("每日挑战 · {date}", { date: state.dailyDate }) : tr("第 {level} 关", { level: state.level })+" · "+tr(paceLabel(state));
   $("#score").textContent = state.score.toLocaleString(
     save.settings.language === "en" ? "en-US" : "zh-CN",
   );
@@ -332,7 +373,7 @@ function render() {
       slot.append(image(state.tiles[id].face));
       slot.setAttribute(
         "aria-label",
-        faceName(state.tiles[id].face, save.settings.language),
+        state.lesson||save.settings.deck==='classic'?faceName(state.tiles[id].face, save.settings.language):deckFaceName(state.tiles[id].face,save.settings.deck,save.settings.language),
       );
       slot.classList.toggle("hint", hints.includes(id));
     }
@@ -340,11 +381,12 @@ function render() {
   }
   for (const tool of ["hint", "undo", "shuffle"])
     $("#" + tool + "-count").textContent =
-      tool === "shuffle" && state.level < 6
+      tool === 'shuffle' && state.mode==='quest' ? tr('机关关禁用') : tool === "shuffle" && state.level < 6
         ? tr("第6关解锁")
         : state.level === 1 && tool !== "shuffle"
           ? tr("免费")
           : state.tools[tool];
+  $('#game [data-action="shuffle"]').disabled=state.mode==='quest';
   drawBoard();
 }
 function drawBoard() {
@@ -375,12 +417,15 @@ function drawBoard() {
     const button = document.createElement("button");
     button.className = "tile";
     button.dataset.id = t.id;
+    const gp=gateProgress(state.tiles,t),badge=document.createElement('span');badge.className='mechanic-badge';
+    if(t.key||gp){badge.textContent=gp&&!gp.open?(gp.kind==='lock'?tr('锁'):`${gp.count}/${gp.need}`):t.key?tr('钥'):'✓';badge.classList.toggle('opened',!!gp?.open);button.append(badge);button.title=tr(mechanicLabel(state.tiles,t));if(gp&&!gp.open)button.classList.add('gated');}
+
     const free = isFree(state.tiles, t);
     button.classList.toggle("blocked", !free);
     button.classList.toggle("hint", hints.includes(t.id));
     button.setAttribute(
       "aria-label",
-      `${faceName(t.face, save.settings.language)}, ${free ? tr("可选") : tr("被遮挡")}`,
+      `${state.lesson||save.settings.deck==='classic'?faceName(t.face, save.settings.language):deckFaceName(t.face,save.settings.deck,save.settings.language)}, ${free ? tr("可选") : tr("被遮挡")}`,
     );
     button.setAttribute("aria-disabled", String(!free));
     Object.assign(button.style, {
@@ -406,7 +451,7 @@ async function select(id, button, automatic = false) {
     return;
   if (!isFree(state.tiles, state.tiles[id])) {
     void pulse(button, "warning", save.settings.motion);
-    feedback(tr("先移开上面的牌，或解开左侧 / 右侧。"));
+    feedback(tr(blockedReason(state.tiles,state.tiles[id])));
     return;
   }
   tickClock();
@@ -419,14 +464,16 @@ async function select(id, button, automatic = false) {
   const mateIndex = state.tray.findIndex(tileId => state.tiles[tileId].face === face);
   const mate = mateIndex >= 0 ? $("#tray").children[mateIndex] : null;
   const mateRect = mate?.getBoundingClientRect();
+  trackStart(save,state);
   const result = pick(
     state,
     id,
     activeClock(state),
   );
+  if(result.ok)trackOutcome(save,state,gameNow());
   logEvent("pick", id);
   if (state.status === "won") state.finishedAt = gameNow();
-  if (result.matched && !state.lesson) { recordMatch(save, state.combo, gameNow()); recordJourneyMatch(save, state); }
+  if (result.matched && !state.lesson && state.mode!=='quest') { recordMatch(save, state.combo, gameNow()); recordJourneyMatch(save, state); }
   syncTools(save, state);
   if (state.status === "won" && !state.lesson) pendingWinReceipt = settleCurrent();
   persist();
@@ -453,6 +500,7 @@ async function select(id, button, automatic = false) {
     void pulse($("#score"), "score", save.settings.motion);
     void pulse($("#feedback"), "score", save.settings.motion);
   } else if (state.tray.length >= 3) void pulse($("#tray"), "warning", save.settings.motion);
+  if(result.unlocked?.length){feedback(tr('机关已解开'));if(save.settings.motion)for(const id of result.unlocked)document.querySelector('.tile[data-id="'+id+'"]')?.classList.add('gate-unlocked');}
   if (state.status === "lost") showLost();
   if (state.status === "won") complete();
   else if (!automatic) void finishRemainder();
@@ -485,6 +533,7 @@ async function finishRemainder() {
 }
 function show(title, html) {
   if (busy) return;
+  stopLanternPaint();modal.classList.remove("lantern-modal");
   tickClock();
   const fresh = !modal.open;
   $("#modal-title").textContent = title;
@@ -498,8 +547,14 @@ function show(title, html) {
 function showLost() {
   show(
     tr("托盘满了"),
-    `<p>${tr("四个位置已被占满。可以撤销上一步，或将托盘里的牌放回棋盘后继续。")}</p><button class="primary" data-action="revive">${tr("放回棋盘 · 免费复活")}</button><button class="secondary" data-action="undo">${tr("撤销上一步")}</button><button class="secondary" data-action="supplies">${tr("道具补给与奖励")}</button><button class="secondary" data-action="restart">${tr("重新开始")}</button>`,
+    `<p>${tr((state.failedAttempts||0)>=2?"这局可以慢慢来。先免费放回托盘，或用提示寻找突破口。":"四个位置已被占满。可以撤销上一步，或将托盘里的牌放回棋盘后继续。")}</p><button class="primary" data-action="revive">${tr("放回棋盘 · 免费复活")}</button><button class="secondary" data-action="undo">${tr("撤销上一步")}</button><button class="secondary" data-action="supplies">${tr("道具补给与奖励")}</button><button class="secondary" data-action="restart">${tr("重新开始")}</button>`,
   );
+}
+function growthHTML(notice='') {
+  if(!state||state.lesson)return '';
+  const view=growthView(save,state,totalLevels(),gameNow());
+  const chapter=state.mode==='daily'?`<p>${tr(goalDescription(state))} · ${tr(save.journey.daily[state.dailyDate]?.stamp?'已获得印章':'可重玩争取印章')}</p>`:`<p>${tr(view.chapter.name)} · ${tr('章节进度')} ${view.chapter.done}/${view.chapter.total}</p>`;
+  return `<section id="growth-panel" class="reward-panel"><b>${tr('成长与收获')}</b>${notice?`<p role="status">${escapeText(notice)}</p>`:""}${chapter}${view.tasks.map(t=>`<small>${escapeText(tr(t.name))} · ${t.value}/${t.target}</small>`).join('')}${view.next.map(a=>`<small>${tr(a.name)} · ${a.value}/${a.target} · ${tr(prizeName(a))}</small>`).join('')}<button class="secondary" data-action="claim-all" ${view.ready?'':'disabled'}>${tr('领取全部已达标奖励')} · ${view.ready}</button></section>`;
 }
 function complete() {
   if (state.lesson && (state.lessonStage ?? 0) < 2) {
@@ -524,6 +579,9 @@ function complete() {
   }
   const receipt = pendingWinReceipt || settleCurrent();
   pendingWinReceipt = null;
+  if(state.mode==='quest'){
+    show(tr('游历完成'),`<p class="victory">${tr('圆满')}</p><p>${tr(QUEST_TITLES[state.questId-1])}</p><p>${tr(receipt?.firstClear?'首次通关奖励':'重玩已完成关卡不会重复获得首次奖励。')} ${receipt?.firstClear?rewardText(receipt.reward):''}</p><button class="primary" data-action="${state.questId<QUEST_COUNT?'quest-next':'collection'}">${tr(state.questId<QUEST_COUNT?'下一处风景':'游园藏阁')}</button><button class="secondary" data-action="collection">${tr('查看新藏品')} · ${collectionReady(save).length}</button>${collectionGoalHTML('quest')}<button class="secondary" data-action="quests">${tr('机关游历')}</button>`);void celebrate(modal,'win',save.settings.motion);return;
+  }
   const reward =
     receipt?.firstClear || receipt?.chapter
       ? `<div class="reward-panel"><b>${tr("首次通关奖励")}${receipt.chapter ? " · " + tr("章节完成") : ""}</b><p>${rewardText(receipt.reward)}</p></div>`
@@ -531,7 +589,7 @@ function complete() {
   const ranked = receipt?.rank ? `<div class="rank-result"><b>${tr("周榜第 {rank} 名", { rank: receipt.rank })}</b><span>${receipt.climbed ? tr("上升 {count} 名", { count: receipt.climbed }) : tr("继续挑战，刷新最佳成绩")}</span><button class="secondary" data-action="leaderboard">${tr("查看排行榜")}</button></div>` : "";
   show(
     tr("完成这一局"),
-    `<p class="victory">✧</p>${state.debugCompleted ? `<p class="debug-note">${tr("本局由 Debug 快速完成")}</p>` : ""}<p style="text-align:center">${tr("每一对，都让棋盘轻一点。")}</p><div class="results"><div><small>${tr("用时")}</small><strong>${time(state.elapsed)}</strong></div><div><small>${tr("分数")}</small><strong>${state.score}</strong></div><div><small>${tr("最高连击")}</small><strong>${state.bestCombo}</strong></div></div>${reward}${ranked}<button class="primary" data-action="${state.mode === "daily" ? "daily" : state.level === totalLevels() ? "campaign" : "next"}">${state.mode === "daily" ? tr("返回挑战日历") : state.level === totalLevels() ? tr("主线已全部完成") : tr("第 {level} 关", { level: state.level + 1 })}</button><button class="secondary" data-action="home">${tr("返回首页")}</button>`,
+    `<p class="victory">${tr("圆满")}</p>${state.debugCompleted ? `<p class="debug-note">${tr("本局由 Debug 快速完成")}</p>` : ""}<p style="text-align:center">${tr("每一对，都让棋盘轻一点。")}</p><div class="results"><div><small>${tr("用时")}</small><strong>${time(state.elapsed)}</strong></div><div><small>${tr("分数")}</small><strong>${state.score}</strong></div><div><small>${tr("最高连击")}</small><strong>${state.bestCombo}</strong></div></div>${reward}<button class="primary" data-action="${state.mode === "daily" ? "daily" : state.level === totalLevels() ? "campaign" : "next"}">${state.mode === "daily" ? tr("返回挑战日历") : state.level === totalLevels() ? tr("主线已全部完成") : tr("第 {level} 关", { level: state.level + 1 })}</button>${ranked}${collectionReady(save).length?`<div class="reward-panel"><b>${tr("新藏品等待入园")}</b><p>${tr(collectionReady(save)[0].name)}</p><button class="secondary" data-action="collection">${tr("收藏并摆放")}</button></div>`:""}${collectionGoalHTML(state.mode==='daily'?'daily':'main')}${growthHTML()}<button class="secondary" data-action="home">${tr("返回首页")}</button>`,
   );
   $("#close-modal").hidden = true;
   void celebrate(modal, "win", save.settings.motion);
@@ -540,7 +598,7 @@ function showDebug() {
   if (!DEBUG) return;
   const available = screen === "game" && state && ["playing", "lost"].includes(state.status);
   const tools = [["hint", "提示"], ["undo", "撤销"], ["shuffle", "洗牌"]].map(([kind, label]) => `<div class="debug-tool-row"><label for="debug-${kind}">${tr(label)} · <span id="debug-${kind}-balance">${save.inventory[kind]}</span></label><input id="debug-${kind}" type="number" inputmode="numeric" min="0" max="100000" step="1" value="1" aria-label="${tr("{tool}调整数量", {tool:tr(label)})}"><div class="debug-tool-actions"><button data-action="debug-inventory" data-kind="${kind}" data-mode="subtract">${tr("减少")}</button><button data-action="debug-inventory" data-kind="${kind}" data-mode="add">${tr("增加")}</button><button data-action="debug-inventory" data-kind="${kind}" data-mode="set">${tr("设为该值")}</button></div></div>`).join("");
-  show(tr("Debug 工具"), `<p class="subtle">${tr("拖动 DEBUG 按钮可调整位置。输入整数后可增加、减少或直接设置库存（0–100000）。")}</p>${tools}<p id="debug-result" role="status" aria-live="polite"></p><p>${tr("直接跳过剩余配对，进入正常通关结算。会保存本地进度并发放应得奖励，不消耗道具；不模拟逐张操作或额外连击。")}</p><button class="primary" data-action="debug-complete" ${available ? '' : 'disabled'}>${tr("一键完成当前局")}</button>${available ? '' : `<p class="subtle">${tr("请先进入一局尚未完成的游戏。")}</p>`}`);
+  show(tr("Debug 工具"), `<p class="subtle">${tr("拖动 DEBUG 按钮可调整位置。输入整数后可增加、减少或直接设置库存（0–100000）。")}</p>${tools}<button class="secondary" data-action="debug-opera">${tr("解锁并使用京剧主题")}</button><p class="subtle">${tr("仅本机调试：补足 6 件藏品，保留关卡进度与道具。")}</p><p id="debug-result" role="status" aria-live="polite"></p><p>${tr("直接跳过剩余配对，进入正常通关结算。会保存本地进度并发放应得奖励，不消耗道具；不模拟逐张操作或额外连击。")}</p><button class="primary" data-action="debug-complete" ${available ? '' : 'disabled'}>${tr("一键完成当前局")}</button>${available ? '' : `<p class="subtle">${tr("请先进入一局尚未完成的游戏。")}</p>`}`);
 }
 function adjustDebugInventory(button) {
   if (!DEBUG) return;
@@ -580,19 +638,24 @@ function settings() {
 function themes() {
   show(
     tr("牌面与背景"),
-    `<p>${tr("背景")}</p><div class="theme-grid">${[
+    `<button class="secondary" data-action="decks">${tr("牌面套装")}</button>${save.settings.deck==='opera'?`<label class="setting">${tr("戏台氛围")}<input type="checkbox" data-setting="operaStage" ${save.settings.operaStage?'checked':''}></label>`:''}<p>${tr("背景")}</p><div class="theme-grid">${[
       ["jade", tr("青竹")],
       ["plum", tr("紫藤")],
       ["blue", tr("湖蓝")],
     ]
       .map(
         ([id, name]) =>
-          `<button class="swatch ${save.settings.theme === id ? "active" : ""}" data-action="theme" data-value="${id}" ${save.journey.themes.includes(id) ? "" : "disabled"}>${name}${save.journey.themes.includes(id) ? "" : " · " + tr("成就解锁")}</button>`,
+          (()=>{const v=unlockView(save,'theme',id);return `<button class="swatch ${save.settings.theme===id?'active':''}" data-action="${v.owned?'theme':'unlock-theme'}" data-value="${id}">${name}${v.owned?'':`<small>${tr(metricName(v.item.metric))} ${v.value}/${v.item.target}</small><small>${tr(v.ready?'领取并使用':'查看与前往')}</small>`}</button>`;})(),
       )
       .join(
         "",
       )}</div><button class="secondary" data-action="achievements">${tr("查看装扮解锁条件")}</button><label class="setting">${tr("传统汉字牌面")}<input type="checkbox" data-setting="face" ${save.settings.face === "classic" ? "checked" : ""}></label><button class="primary" data-action="close">${tr("完成")}</button>`,
   );
+}
+function showUnlock(kind,id) {
+  const v=unlockView(save,kind,id);if(!v.item)return;
+  const route=['daily','stamps'].includes(v.item.metric)?'daily':'levels';
+  show(tr('装扮解锁'),`<p>${tr(v.item.name)} · ${tr(prizeName(v.item))}</p><p>${tr(metricName(v.item.metric))} ${v.value}/${v.item.target}</p><p>${tr('挑战按不同日期计数，可补玩，无需连续。')}</p>${v.ready?`<button class="primary" data-action="equip-reward" data-kind="${kind}" data-value="${id}">${tr('领取并使用')}</button>`:`<button class="primary" data-action="${route}">${tr(route==='daily'?'去每日挑战':'去主线闯关')}</button>`}`);
 }
 function help() {
   show(
@@ -671,12 +734,16 @@ async function tool(kind) {
   if (changed) void finishRemainder();
 }
 function settleCurrent() {
+  trackOutcome(save,state,state.finishedAt??gameNow());
+  if(state.mode==='quest'){const receipt=settleQuest(save,state);syncTools(save,state);persist();return receipt;}
   // 结算动画或持久化恰好跨周时，名次提示也归属于通关时刻所在周。
   const rankedAt = state.finishedAt ?? gameNow();
   const before = rankingView(save, "week", rankedAt).me.rank;
   const receipt = state.mode === "daily" ? settleDaily(save, state) : settleWin(save, state, totalLevels(), catalog.manifest.chapterReward);
   if (!state.rewardsRecorded) {
     if (state.mode !== "daily") recordClear(save, state.level, state.finishedAt ?? gameNow());
+    else recordDailyClear(save, state.dailyDate, state.finishedAt ?? gameNow());
+    recordFestivalWin(save, state, gameNow());
     state.rewardsRecorded = true;
   }
   recordJourneyWin(save, state);
@@ -692,13 +759,14 @@ function settleCurrent() {
   return receipt;
 }
 function showLevels() {
+  const chapterInfo=chapterView(save,levelPage*10+1,totalLevels());
   const first = levelPage * 10 + 1,
     last = Math.min(first + 9, totalLevels());
   // 千关目录直接定位章节；只切换目录，不解锁关卡或替换当前牌局。
   const chapterPicker = `<label>${tr("章节目录")} <select data-chapter-picker aria-label="${tr("章节目录")}">${Array.from({length:Math.ceil(totalLevels()/10)},(_,i)=>`<option value="${i}" ${i===levelPage?'selected':''}>${tr("第 {chapter} 章",{chapter:i+1})} · ${i*10+1}–${Math.min((i+1)*10,totalLevels())}${save.chapters[i+1]?' ✓':''}</option>`).join('')}</select></label><button data-action="levels">${tr("定位当前进度")}</button>`;
   show(
     tr("选择关卡"),
-    `<div class="chapter-nav"><button data-action="chapter-prev" ${levelPage === 0 ? "disabled" : ""}>${tr("上一章")}</button><b>${tr("第 {chapter} 章", { chapter: levelPage + 1 })}</b><button data-action="chapter-next" ${last === totalLevels() ? "disabled" : ""}>${tr("下一章")}</button></div><p>${tr("通关后解锁下一关。选择关卡会开始一局新的游戏。")}</p><div class="level-grid">${Array.from(
+    `<div class="chapter-nav"><button data-action="chapter-prev" ${levelPage === 0 ? "disabled" : ""}>${tr("上一章")}</button><b>${tr("第 {chapter} 章", { chapter: levelPage + 1 })}</b><button data-action="chapter-next" ${last === totalLevels() ? "disabled" : ""}>${tr("下一章")}</button></div><p>${tr(chapterInfo.name)} · ${tr("章节进度")} ${chapterInfo.done}/${chapterInfo.total}</p><p>${tr("通关后解锁下一关。选择关卡会开始一局新的游戏。")}</p><div class="level-grid">${Array.from(
       { length: last - first + 1 },
       (_, i) => {
         const n = first + i;
@@ -727,6 +795,7 @@ function showActivities(tab) {
     ["signin", "每日签到"],
     ["activities", "每日任务"],
     ["event", view.event.name],
+    ["festivals", "节日活动"],
   ]
     .map(
       ([action, title]) =>
@@ -746,21 +815,49 @@ function showActivities(tab) {
       },
     ).join("")}`;
   if (tab === "event")
-    content = `<p>${tr("每周一开启新旅程。本周完成不同关卡，收集竹叶并领取奖励。")}</p><p class="event-count">❧ ${view.weekly.clears.length} ${tr("片竹叶")}</p><small>${tr("本期开始：{date}", { date: view.week })}<br>${tr("本期结束：{date} 00:00（北京时间）", {date: new Date(Date.parse(view.week) + 7 * 86400000).toISOString().slice(0,10)})}</small>${view.event.stages.map(
+    content = `<p>${tr(view.event.metric==="challenges"?"本周完成不同日期挑战，可补玩过去日期，重复日期不累计。":"每周一开启新旅程。本周完成不同关卡，收集竹叶并领取奖励。")}</p><p class="event-count">❧ ${eventCount(view.weekly)} ${tr(view.event.metric==="challenges"?"个日期":"片竹叶")}</p><small>${tr("本期开始：{date}", { date: view.week })}<br>${tr("本期结束：{date} 00:00（北京时间）", {date: new Date(Date.parse(view.week) + 7 * 86400000).toISOString().slice(0,10)})}</small>${view.event.stages.map(
       (stage) => {
         const claimed = view.weekly.claimed.includes(stage.target);
-        return `<div class="task-card"><b>${tr("收集 {count} 片竹叶", { count: stage.target })}</b><small>${rewardText(stage.reward)}</small><button class="secondary" data-action="claim-event" data-value="${stage.target}" ${claimed || view.weekly.clears.length < stage.target ? "disabled" : ""}>${tr(claimed ? "已领取" : view.weekly.clears.length >= stage.target ? "领取奖励" : "进行中")}</button></div>`;
+        return `<div class="task-card"><b>${tr(view.event.metric==="challenges"?"完成 {count} 个日期挑战":"收集 {count} 片竹叶", { count: stage.target })}</b><small>${rewardText(stage.reward)}</small><button class="secondary" data-action="claim-event" data-value="${stage.target}" ${claimed || eventCount(view.weekly) < stage.target ? "disabled" : ""}>${tr(claimed ? "已领取" : eventCount(view.weekly) >= stage.target ? "领取奖励" : "进行中")}</button></div>`;
       },
     ).join("")}`;
   show(
     tr("奖励中心"),
-    tabs +
+    tabs + `<button class="secondary" data-action="claim-all">${tr("领取全部已达标奖励")}</button>` +
       `<button class="secondary compact" data-action="reward-history">${tr("查看补发与领奖记录")}</button>` +
       (lastReward
         ? `<p class="claim-receipt" role="status">✓ ${lastReward}</p>`
         : "") +
       content,
   );
+  persist();
+}
+let activeFestivalId = null;
+function showFestivals(id = activeFestivalId,skipGuide=false) {
+ if(!skipGuide)return openGuide('festivals',()=>showFestivals(id,true));
+  const views = festivalViews(save, gameNow());
+  const v = views.find(v => v.config.id === id) || views.find(v => ['active','claim'].includes(v.status)) || views.find(v => v.status === 'upcoming') || views.at(-1);
+  if (!v) { show(tr('节日活动'), `<p>${tr('暂无节日活动，敬请期待。')}</p>`); return; }
+  activeFestivalId = v.config.id;
+  const c = v.config, status = {upcoming:'活动预告',active:'活动进行中',claim:'结束领奖期',ended:'活动已结束'}[v.status];
+  const name = escapeText(tr(c.name)), esc = value => escapeText(tr(value));
+  const missionCards = v.missions.map(m => `<div class="task-card"><b>${esc(m.name)}</b><span>${m.value}/${m.target}${m.lanternTarget?` · ${tr('或灯阵 {value}/{target}',{value:m.lanternValue,target:m.lanternTarget})}`:''} · ${tr('灯笼 ×{count}',{count:m.amount})}</span><progress max="${m.target}" value="${Math.max(m.value,m.lanternTarget?m.target*m.lanternValue/m.lanternTarget:0)}"></progress><button class="secondary" data-action="festival-mission" data-value="${m.id}" ${!m.ready?'disabled':''}>${esc(m.claimed?'已领取':m.ready?'收取灯笼':'未达成')}</button></div>`).join('');
+  const stageCards = v.stages.map((stage,i) => `<div class="task-card ${stage.claimed?'festival-lit':''}"><b>${stage.claimed?'✦':'◇'} ${esc(stage.name)} · ${Math.min(v.amount,stage.target)}/${stage.target}</b><small>${rewardText(stage.reward)}${i===v.stages.length-1?` · ${tr('永久纪念章：{name}',{name:esc(c.badge)})}`:''}</small><button class="secondary" data-action="festival-stage" data-value="${stage.id}" ${!stage.ready?'disabled':''}>${esc(stage.claimed?'已点亮':'点亮并领奖')}</button></div>`).join('');
+  show(tr('节日活动'), `<section class="festival-hero"><canvas id="festival-scene" width="660" height="340" role="img" aria-label="${tr('已点亮 {count} 处灯景',{count:v.stages.filter(s=>s.claimed).length})}"></canvas><div><span>${esc(status)}</span><h3>${name}</h3><p>${esc(c.description)}</p><strong>${tr('灯笼 ×{count}',{count:v.amount})}</strong></div></section>
+    <p>${tr('活动时间：{start} 至 {end}（北京时间）',{start:c.startsAt.slice(0,10)+' 00:00',end:c.endsAt.slice(0,10)+' 00:00'})}<br>${tr('领奖截止：{date} 00:00（北京时间）',{date:c.claimUntil.slice(0,10)})}</p>
+    <p>${esc('本期累计任务；同一主线关卡或挑战日期只计一次，可重玩旧关、补玩旧日期。')}</p>
+    <p>${esc('活动结束后不再累计。漏领的达标灯笼自动收取，领奖期后道具与纪念章自动补发。')}</p>
+    ${!v.unlocked?`<p class="festival-lock">${tr('麻将路线完成 {count} 关后开启；灯阵可直接参与',{count:c.unlockClears})}</p>`:''}
+    ${v.badge?`<p class="claim-receipt">✦ ${tr('已收藏：{name}',{name:esc(c.badge)})}</p>`:''}
+    ${lastReward?`<p class="claim-receipt" role="status">${lastReward}</p>`:''}
+    <button class="primary" data-action="lantern">${tr('玩灯阵寻路')}</button><p>${tr('麻将或灯阵任选一路达标，同一任务奖励只领一次。')}</p>
+    ${v.status==='active'&&v.unlocked?`<div class="festival-routes"><button class="primary" data-action="play">${esc('去主线闯关')}</button><button class="secondary" data-action="daily">${esc('去每日挑战')}</button></div>`:''}
+    <h3>${esc('点亮灯景')}</h3>${stageCards}<h3>${esc('收集灯笼')}</h3>${missionCards}
+    <p class="subtle">${esc('时间以设备为准，离线活动进度仅保存在本机。')}</p>
+    ${views.length>1?views.map(item=>`<button class="secondary" data-action="festival-select" data-value="${item.config.id}">${esc(item.config.name)}</button>`).join(''):''}
+    <button class="secondary" data-action="event">${esc('返回周活动')}</button>`);
+  const canvas = document.getElementById('festival-scene');
+  drawFestival(canvas.getContext('2d'),0,0,660,340,v.stages.filter(s=>s.claimed).length);
   persist();
 }
 function escapeText(value) {
@@ -795,38 +892,137 @@ $("#save-file").addEventListener("change", async (event) => {
 });
 function renderPlayerProfile() {
   if (!profileDraft) return;
+  const unlocked=save.journey.frames.includes(profileDraft.frame);
   show(
     tr("个人资料"),
-    `<div class="profile-hero">${avatarHTML(profileDraft.avatar, profileDraft.frame)}</div><label class="setting">${tr("昵称")}<input id="profile-name" maxlength="16" value="${escapeText(profileDraft.name)}"></label><p>${tr("头像")}</p><div class="avatar-grid">${Object.entries(
+    `<div class="profile-hero">${avatarHTML(profileDraft.avatar, profileDraft.frame)}<strong>${tr(AVATARS[profileDraft.avatar])}</strong><small>${tr(FRAMES[profileDraft.frame])} · ${tr(unlocked ? "可佩戴" : "试戴预览")}</small></div><label class="setting">${tr("昵称")}<input id="profile-name" maxlength="16" value="${escapeText(profileDraft.name)}"></label><p class="collection-heading">${tr("头像")} <small>12 / 12</small></p><div class="avatar-grid">${Object.entries(
       AVATARS,
     )
       .map(
         ([id, label]) =>
-          `<button data-action="choose-avatar" data-value="${id}" class="${profileDraft.avatar === id ? "selected" : ""}" aria-label="${tr(label)}">${avatarHTML(id, profileDraft.frame)}</button>`,
+          `<button data-action="choose-avatar" data-value="${id}" class="${profileDraft.avatar === id ? "selected" : ""}" aria-pressed="${profileDraft.avatar===id}" aria-label="${tr(label)}">${avatarHTML(id, 'plain')}<span>${tr(label)}</span></button>`,
       )
       .join(
         "",
-      )}</div><p>${tr("头像框")}</p><div class="frame-grid">${Object.entries(
+      )}</div><p class="collection-heading">${tr("头像框")} <small>${save.journey.frames.length} / ${Object.keys(FRAMES).length}</small></p><p class="subtle">${tr("点击试戴，保存后佩戴。未解锁的头像框也可以预览。")}</p><div class="frame-grid">${Object.entries(
       FRAMES,
     )
       .map(
         ([id, label]) =>
-          `<button data-action="choose-frame" data-value="${id}" class="${profileDraft.frame === id ? "selected" : ""}" ${save.journey.frames.includes(id) ? "" : "disabled"}>${tr(label)}${save.journey.frames.includes(id) ? "" : " · " + tr("成就解锁")}</button>`,
+          `<button data-action="choose-frame" data-value="${id}" class="${profileDraft.frame === id ? "selected" : ""} ${save.journey.frames.includes(id)?'':'locked'}" aria-pressed="${profileDraft.frame===id}" aria-label="${tr(label)} · ${tr(save.journey.frames.includes(id)?'已拥有':'试戴预览')}">${avatarHTML(profileDraft.avatar,id)}<span>${tr(label)}</span><small>${tr(save.journey.frames.includes(id)?'已拥有':FRAME_HINTS[id])}</small></button>`,
       )
       .join(
         "",
-      )}</div><button class="primary" data-action="save-profile">${tr("保存资料")}</button><p id="profile-note" class="subtle">${tr("资料随本机存档保存，无需登录。")}</p>`,
+      )}</div>${unlocked?'':`<p class="profile-locked">${tr(FRAME_HINTS[profileDraft.frame])} · ${tr("在成就中领取后可佩戴")}</p><button class="secondary" data-action="unlock-frame" data-value="${profileDraft.frame}">${tr("查看与前往")}</button>`}<button class="primary" data-action="save-profile" ${unlocked?'':'disabled'}>${tr("保存资料")}</button><p id="profile-note" class="subtle">${tr("资料随本机存档保存，无需登录。")}</p>`,
   );
+}
+function collectionGoalHTML(metric){
+ const goal=nextCollectible(save,metric);if(!goal)return '';
+ return `<div class="reward-panel"><b>${tr(goal.ready?'新藏品等待入园':'下一件庭院藏品')} · ${tr(goal.item.name)}</b><p>${tr(collectionMetricName(metric))} ${goal.route.value}/${goal.route.target}</p><button class="secondary" data-action="collection-target" data-value="${goal.item.id}">${tr(goal.ready?'收藏并摆放':'查看获取路线')}</button></div>`;
+}
+function deckGoalHTML(){
+ const next=nextDeck(save),owned=DECKS.filter(d=>d.need>0&&deckOwned(save,d.id)).at(-1);
+ return `${owned?`<p class="collection-caption">${tr('已解锁牌面：{name}',{name:tr(owned.name)})}</p>`:''}<p class="collection-caption">${next?tr('再收藏 {count} 件，解锁 {name}',{count:next.need-save.collection.claimed.length,name:tr(next.name)}):tr('全部牌面套装已解锁')}</p><button class="secondary" data-action="decks">${tr('查看与更换牌面')}</button>`;
+}
+// 独立小游戏只写 lantern 存档，不替换未完成的麻将对局。
+let lanternHint = null, lanternFrame = 0, lanternFx = null;
+function stopLanternPaint(){if(lanternFrame)cancelAnimationFrame(lanternFrame);lanternFrame=0;}
+function lanternReduced(){return !save.settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function paintLantern(v){
+ const canvas=$('#lantern-art');if(!canvas)return;const fx=lanternFx,hint=lanternHint;
+ const paint=now=>{lanternFrame=0;if(!canvas.isConnected||!modal.open)return;
+  const active=drawLanternBoard(canvas.getContext('2d'),0,0,660,v,hint,{motion:fx,now,reduced:lanternReduced()});canvas.dataset.animating=String(active);
+  if(active&&!document.hidden)lanternFrame=requestAnimationFrame(paint);
+ };
+ paint(performance.now());
+}
+function lanternGoalHTML(){
+ const milestones=lanternMilestones(save),next=milestones.find(m=>!m.claimed);
+ return `<div class="reward-panel"><b>${tr(next?'下一处灯景奖励':'巡灯人')}</b><p>${next?`${tr(next.name)} · ${next.value}/${next.target}`:tr('灯阵纪念章已收藏，可随时重玩刷新纪录。')}</p><button class="secondary" data-action="lantern-rewards">${tr(milestones.some(m=>m.ready)?'灯阵奖励待领取':'灯阵里程碑')}</button></div>`;
+}
+function showLanternRewards(){
+ show(tr('灯阵里程碑'),`<p>${tr('全年开放，不限时；按不同灯阵关卡计数，奖励永久保留。')}</p>${lanternMilestones(save).map(m=>`<div class="task-card"><b>${tr(m.name)}</b><span>${m.value}/${m.target} · ${m.reward?rewardText(m.reward):tr('永久纪念章')}</span><button class="secondary" data-action="lantern-claim" data-value="${m.id}" ${!m.ready?'disabled':''}>${tr(m.claimed?'已领取':m.ready?'领取奖励':'未达成')}</button></div>`).join('')}<button class="primary" data-action="lantern">${tr('继续灯阵')}</button>`);
+}
+function showPlayGarden(){
+ show(tr('游园小玩'),`<p>${tr('换一种方式，慢慢玩。无需门票，不消耗麻将道具。')}</p><button class="primary" data-action="lantern">${tr('灯阵寻路')} · ${Object.keys(save.lantern.completed).length}/20</button><p>${tr('旋转道路，把灯火送到每盏灯笼。')}</p>${lanternGoalHTML()}<button class="secondary" data-action="quests">${tr('机关游历')}</button><button class="secondary" data-action="collection">${tr('游园藏阁')}</button>`);
+}
+function showLanternLevels(){
+ lanternFx=null;
+ show(tr('灯阵寻路'),`<div class="lantern-heading"><span>${tr('新春灯庭')}</span><h3>${tr('二十处灯景')}</h3><p>${tr('已点亮 {count} / 20',{count:Object.keys(save.lantern.completed).length})}</p></div><div class="lantern-level-map">${LANTERN_LEVELS.map(l=>`<button data-action="lantern-level" data-value="${l.id}" class="${save.lantern.completed[l.id]?'lit':''} ${save.lantern.current===l.id?'current':''}" ${lanternUnlocked(save,l.id)?'':'disabled'}><span>${String(l.id).padStart(2,'0')}</span><small>${save.lantern.completed[l.id]?'✦':lanternUnlocked(save,l.id)?'◇':'·'}</small></button>`).join('')}</div><p class="lantern-rule">${tr('20 关 · 不限时 · 提示与撤销免费')}</p><button class="primary" data-action="lantern">${tr('继续灯阵')}</button>`);
+ modal.classList.add('lantern-modal');
+}
+function showLantern(skipGuide=false){
+ if(skipGuide!==true)return openGuide('lantern',()=>showLantern(true));
+ startLantern(save);const v=lanternView(save),n=v.level.size,lit=v.level.goals.filter(i=>v.lit.has(i)).length;
+ const buttons=v.masks.map((mask,i)=>`<button class="lantern-cell" data-action="lantern-turn" data-value="${i}" ${!mask||i===0||v.won?'disabled':''} aria-label="${tr('旋转道路：第 {row} 行，第 {col} 列',{row:Math.floor(i/n)+1,col:i%n+1})}"></button>`).join('');
+ show(tr('灯阵寻路'),`<div class="lantern-heading"><span>${tr('新春灯庭')} · ${String(v.level.id).padStart(2,'0')} / 20</span><h3>${tr(v.won?'一庭灯火，皆为你亮':v.level.id<=4?'初灯 · 一线微光':v.level.id<=10?'曲径 · 灯影相逢':'深庭 · 万家灯火')}</h3></div>
+ <div class="lantern-meters"><span><i>✦</i> ${tr('灯火')} <b>${lit} / ${v.level.goals.length}</b></span><span>${tr('旋转')} <b>${v.moves}</b></span></div>
+ <div class="lantern-board"><canvas id="lantern-art" width="660" height="660" role="img" aria-label="${tr('灯阵寻路')}"></canvas><div class="lantern-cells" style="grid-template-columns:repeat(${n},1fr)">${buttons}</div></div>
+ <p class="lantern-status" role="status">${lanternHint&&!v.won?tr('白框道路再顺时针转 {count} 次，对准虚线方向。',{count:lanternHint.rotations}):tr(v.won?'灯火相连，庭院亮了！':'轻点转动石板，让灯火沿路相连。')}</p>
+ ${v.won?`<button class="primary lantern-next" data-action="${v.level.id<20?'lantern-next':'lantern-levels'}">${tr(v.level.id<20?'下一处灯景':'二十关圆满 · 巡灯人')} →</button>${festivalViews(save,gameNow()).some(f=>f.status==='active'||f.status==='claim')?`<button class="lantern-event" data-action="festivals">${tr('查看灯会奖励')}</button>`:''}`:`<div class="lantern-tools"><button class="secondary" data-action="lantern-hint"><span aria-hidden="true">☼</span> ${tr('免费提示')}</button><button class="secondary" data-action="lantern-undo" ${v.undo?'':'disabled'}><span aria-hidden="true">↶</span> ${tr('撤销')}</button></div>`}
+ ${save.lantern.completed[v.level.id]?`<p class="lantern-foot">${tr('最佳 {moves} 次旋转 · 累计通关 {clears} 次',save.lantern.completed[v.level.id])}</p>`:''}
+ ${v.won?lanternGoalHTML():`<button class="lantern-event" data-action="lantern-rewards">${tr('灯阵里程碑')}</button>`}
+ ${v.won?collectionGoalHTML('lantern'):''}
+ <nav class="lantern-nav"><button data-action="lantern-levels">${tr('选择灯阵')}</button><button data-action="lantern-restart">${tr('重玩本关')}</button><button data-action="play-garden">${tr('返回游园')}</button></nav><p class="lantern-foot">${tr('不限时 · 不消耗道具 · 自动保存')}</p>`);
+ modal.classList.add('lantern-modal');paintLantern(v);persist();
+}
+function changeLantern(fn,index=-1,direction=1){
+ const now=performance.now();if(lanternFx&&!lanternReduced()&&now-lanternFx.start<220)return;
+ const before=lanternView(save),focus=document.activeElement?.classList.contains('lantern-cell')?document.activeElement.dataset.value:null;
+ if(!fn())return;const after=lanternView(save);lanternFx=createLanternMotion(before,after,now,{index,direction,reduced:lanternReduced()});showLantern();
+ if(focus!==null&&!after.won)document.querySelector(`.lantern-cell[data-value="${focus}"]`)?.focus({preventScroll:true});
+ sound(after.won||after.lit.size>before.lit.size);if(!before.won&&after.won)updateHomeText();
+}
+function showCollection(skipGuide=false){
+ if(skipGuide!==true)return openGuide('collection',()=>showCollection(true));
+ const court=save.collection.court,items=COLLECTIBLES.filter(c=>c.court===court);
+ show(tr('游园藏阁'),`${save.settings.deck==='opera'?`<canvas id="opera-gallery-banner" width="720" height="300" aria-label="${tr('生旦净丑')}"></canvas><p class="opera-caption">${tr('梨园雅集 · 生旦净丑')}</p>`:''}<div class="collection-tabs"><button class="secondary" data-action="decks">${tr('牌面套装')}</button><button class="secondary" data-action="quests">${tr('机关游历')}</button><button class="secondary" data-action="themes">${tr('牌桌背景')}</button></div><div class="court-tabs">${COURTS.map((name,i)=>`<button data-action="court-select" data-value="${i}" class="${i===court?'selected':''}">${tr(name)}</button>`).join('')}</div><canvas id="court-art" width="720" height="480" aria-label="${tr(COURTS[court])}"></canvas><p class="collection-caption">${tr('收藏 {count}/24 · 每件都能摆进庭院',{count:save.collection.claimed.length})}</p>${deckGoalHTML()}<div class="treasure-grid">${items.map(item=>{const {owned,ready,routes}=collectibleProgress(save,item),placed=save.collection.placed.includes(item.id);return `<article class="treasure-card ${owned?'owned':''}"><canvas width="120" height="120" data-treasure-art="${COLLECTIBLES.indexOf(item)}" aria-label="${tr(item.name)}"></canvas><b>${tr(item.name)}</b><small>${routes.map(r=>`${tr(collectionMetricName(r.metric))} ${r.value}/${r.target}`).join(' '+tr('或')+' ')}</small>${owned||ready?`<button class="secondary" data-action="${owned?'treasure-place':'treasure-claim'}" data-value="${item.id}">${tr(owned?(placed?'收起':'摆放'):'收藏并摆放')}</button>`:routes.map(r=>`<button class="secondary" data-action="treasure-go" data-value="${item.id}" data-route="${r.metric}">${tr('前往：{name}',{name:tr(({main:'主线闯关',daily:'每日挑战',quest:'机关游历',lantern:'灯阵寻路'})[r.metric])})}</button>`).join('')}</article>`;}).join('')}</div><p class="subtle">${tr('藏品永久保留，不消耗道具；摆放与收起可随时切换。')}</p>`);
+ if($('#opera-gallery-banner'))drawOperaBanner($('#opera-gallery-banner').getContext('2d'),0,0,720,300);
+ drawCourt($('#court-art').getContext('2d'),0,0,720,480,court,save.collection.placed);
+ document.querySelectorAll('[data-treasure-art]').forEach(c=>drawTreasure(c.getContext('2d'),+c.dataset.treasureArt,0,0,120));
+}
+function showDecks(skipGuide=false){
+ if(skipGuide!==true)return openGuide('decks',()=>showDecks(true));
+ show(tr('牌面套装'),`<p>${tr('整套更换图案，配对规则不变。教学仍使用经典麻将。')}</p>${DECKS.map(d=>{const owned=deckOwned(save,d.id),selected=save.settings.deck===d.id;return `<article class="deck-card"><div class="deck-samples">${['dot1','dot5','bam3','red'].map(face=>`<img src="${faceImage(face,d.id==='classic'?save.settings.face:d.id)}" alt="${d.id==='classic'?faceName(face,save.settings.language):deckFaceName(face,d.id,save.settings.language)}">`).join('')}</div><b>${tr(d.name)}</b><button class="secondary" data-action="deck-preview" data-value="${d.id}">${tr('查看全部 18 款牌面')}</button><small>${tr(d.need?'收藏 {count} 件藏品解锁':'免费使用',{count:d.need})}${d.need?` · ${Math.min(save.collection.claimed.length,d.need)}/${d.need}`:''}</small><button class="${owned?'primary':'secondary'}" data-action="${owned?'deck-equip':'collection'}" data-value="${d.id}" ${selected?'disabled':''}>${tr(selected?'使用中':owned?'使用这套牌面':'前往收集')}</button></article>`;}).join('')}`);
+}
+function previewDeck(id){
+ const d=DECKS.find(d=>d.id===id);if(!d)return;
+ show(tr(d.name),`${id==='opera'?`<p>${tr('生旦净丑，各有风华。人物、行头与乐器，同赏一台好戏。')}</p>`:''}<div class="deck-full">${FACES.map((face,index)=>`<div>${id==='opera'?`<span class="opera-category">${tr(OPERA_GROUPS[index])}</span>`:''}<img src="${faceImage(face,id==='classic'?save.settings.face:id)}" alt="${id==='classic'?faceName(face,save.settings.language):deckFaceName(face,id,save.settings.language)}"><small>${id==='classic'?faceName(face,save.settings.language):deckFaceName(face,id,save.settings.language)}</small></div>`).join('')}</div><button class="secondary" data-action="decks">${tr('返回牌面套装')}</button>`);
+}
+function showQuests(skipGuide=false){
+ if(skipGuide!==true)return openGuide('quests',()=>showQuests(true));
+ const unfinished=save.questGame&&save.questGame.status!=='won'?save.questGame:null;
+ show(tr('机关游历'),`<p>${tr('24 处小景：金钥开锁、花露催花，再试组合机关。')}</p><p>${tr('完成 3 个主线关卡后开启；游历进度独立保存。')}</p>${unfinished?`<button class="primary" data-action="quest-select" data-value="${unfinished.questId}">${tr('继续游历第 {level} 关',{level:unfinished.questId})}</button>`:''}<div class="quest-grid">${QUEST_TITLES.map((name,i)=>`<button data-action="quest-select" data-value="${i+1}" ${questUnlocked(save,i+1)?'':'disabled'}><span>${save.collection.quests[i+1]?'✓ ':''}${i+1}</span><b>${tr(name)}</b><small>${tr(questKind(i+1)==='lock'?'金钥':questKind(i+1)==='bloom'?'花苞':'组合')}</small></button>`).join('')}</div><button class="secondary" data-action="play">${tr('去主线闯关')}</button><button class="secondary" data-action="collection">${tr('查看庭院藏品')}</button>`);
+}
+function questIntro(n){
+ if(!questUnlocked(save,n))return;
+ show(tr(QUEST_TITLES[n-1]),`<div class="quest-guide-art" aria-hidden="true"><span>${questKind(n)==='bloom'?'◈':'⚿'}</span><i>→</i><span>${questKind(n)==='bloom'?'❀':'◇'}</span></div><p>${tr(questGuide(n))}</p><p>${tr('解开机关后，仍需清空所有牌。机关关可提示、撤销和免费复活，不使用洗牌。')}</p><button class="primary" data-action="quest-begin" data-value="${n}">${tr('进入游历')}</button>`);
+}
+async function startQuest(n,confirmed=false){
+ if(!questUnlocked(save,n)||busy||loading)return;
+ const old=save.questGame;
+ if(old&&old.status!=='won'&&old.questId!==n&&!confirmed){show(tr('替换未完游历？'),`<p>${tr('当前游历将被替换，主线和每日挑战残局保留。')}</p><button class="primary" data-action="quest-confirm" data-value="${n}">${tr('确认换关')}</button><button class="secondary" data-action="quests">${tr('返回')}</button>`);return;}
+ tickClock();persist();state=old?.questId===n&&old.status!=='won'?old:questGame(n);save.questGame=state;await start(null,true);feedback(tr(questGuide(n)));
+}
+
+function showGarden(){
+  const days=save.retention.gardenDays,claimed=save.journey.claimed.includes('garden-7');
+  show(tr('七日游园'),`<canvas id="garden-art" width="660" height="348" aria-label="${tr('七日游园')}"></canvas><p class="garden-count">${tr('累计 {count} 天留下足迹',{count:days.length})}</p><p class="garden-copy">${tr('任意一天完成一局主线、游历或每日挑战，点亮一景。无需连续，错过不会清零。')}</p><div class="garden-days">${Array.from({length:7},(_,i)=>`<span class="${i<days.length?'grown':''}">${i<days.length?'❧':'○'} ${i+1}</span>`).join('')}</div>${days.length===7?`<button class="primary" data-action="claim-achievement" data-value="garden-7" ${claimed?'disabled':''}>${tr(claimed?'已领取':'领取七日成园纪念章')}</button>`:`<button class="primary" data-action="play">${tr('开始一局，留下一景')}</button>`}<p class="subtle">${tr('完成教学后，正式通关即可留下足迹。')}</p>`);
+  const canvas=$('#garden-art'),ctx=canvas.getContext('2d');drawGarden(ctx,0,0,660,348,days.length);
+}
+function showPlayNotes(){
+  const v=playNotes(save);
+  show(tr('游玩小记'),`<p>${tr('只保存在本机，从本次更新开始记录。')}</p><div class="results"><div><small>${tr('开始局数')}</small><strong>${v.starts}</strong></div><div><small>${tr('完成局数')}</small><strong>${v.wins}</strong></div><div><small>${tr('托盘满次数')}</small><strong>${v.losses}</strong></div></div><p>${tr('道具消耗次数')} ${v.tools} · ${tr('完成局平均用时')} ${time(v.wins?v.seconds/v.wins:0)}</p>${v.hardest.map(r=>`<div class="task-card"><b>${r.id==='daily'?tr('每日挑战'):r.id.startsWith('quest-')?tr('游历第 {level} 关',{level:r.id.slice(6)}):tr('第 {level} 关',{level:r.id.slice(5)})}</b><small>${tr('托盘满次数')} ${r.losses} · ${tr('完成局数')} ${r.wins}</small></div>`).join('')}<button class="secondary" data-action="garden">${tr('七日游园')}</button>`);
 }
 function showPlayerProfile() {
   profileDraft = copy(save.localProfile);
   renderPlayerProfile();
 }
 function showAchievements() {
-  show(tr("成就与收藏"), `${monthlyBadges()}<p>${tr("慢慢积累，解锁属于你的牌桌。奖励领取后永久保留。")}</p>${ACHIEVEMENTS.map(item => {
+  show(tr("成就与收藏"), `<button class="secondary" data-action="garden">${tr("七日游园")}</button>${monthlyBadges()}<button class="secondary" data-action="claim-all">${tr("领取全部已达标奖励")}</button><p>${tr("慢慢积累，解锁属于你的牌桌。奖励领取后永久保留。")}</p>${ACHIEVEMENTS.map(item => {
     const value = achievementValue(save, item), claimed = save.journey.claimed.includes(item.id);
-    const prize = item.reward ? rewardText(item.reward) : item.theme ? tr(item.theme === "plum" ? "紫藤背景" : "湖蓝背景") : tr(item.frame === "jade" ? "青玉头像框" : "暖金头像框");
-    return `<div class="task-card"><b>${tr(item.name)}</b><small>${tr("成就目标 · {metric} {count}", { metric: tr({ main: "完成关卡", daily: "挑战天数", pairs: "累计配对", bestCombo: "最高连击", wins: "累计胜局" }[item.metric]), count: item.target })}</small><progress max="${item.target}" value="${Math.min(value, item.target)}"></progress><small>${Math.min(value, item.target)} / ${item.target} · ${prize}</small><button class="secondary" data-action="claim-achievement" data-value="${item.id}" ${claimed || value < item.target ? "disabled" : ""}>${tr(claimed ? "已领取" : value >= item.target ? "领取奖励" : "进行中")}</button></div>`;
+    const prize = item.reward ? rewardText(item.reward) : tr(prizeName(item));
+    return `<div class="task-card"><b>${tr(item.name)}</b><small>${tr("成就目标 · {metric} {count}", { metric: tr(metricName(item.metric)), count: item.target })}</small><progress max="${item.target}" value="${Math.min(value, item.target)}"></progress><small>${Math.min(value, item.target)} / ${item.target} · ${prize}</small><button class="secondary" data-action="claim-achievement" data-value="${item.id}" ${claimed || value < item.target ? "disabled" : ""}>${tr(claimed ? "已领取" : value >= item.target ? "领取奖励" : "进行中")}</button></div>`;
   }).join("")}`);
 }
 function showLeaderboard() {
@@ -843,10 +1039,11 @@ function showRecords() {
 }
 function showDaily() {
   const today = dayKey(gameNow()), month = calendarMonth;
+  const goal=dailyGoal(today);
   const [year, m] = month.split('-').map(Number);
   const count = new Date(Date.UTC(year, m, 0)).getUTCDate(), offset = (new Date(month + '-01T00:00:00Z').getUTCDay() + 6) % 7;
   const days = Array.from({length: count}, (_, i) => month + '-' + String(i + 1).padStart(2, '0'));
-  show(tr("每日挑战"), `${lastReward ? `<p class="claim-receipt" role="status">✓ ${lastReward}</p>` : ""}<div class="chapter-nav"><button data-action="month-prev" ${month <= '2020-01' ? "disabled" : ""}>${tr("上个月")}</button><b>${month}</b><button data-action="month-next" ${month >= today.slice(0, 7) ? "disabled" : ""}>${tr("下个月")}</button></div><p>${tr("每天一局固定牌阵，可补玩本月和过去的挑战。每个日期首次完成奖励一次，与主线分别保存。")}</p><div class="calendar-grid">${['一','二','三','四','五','六','日'].map((s,i) => `<small>${save.settings.language === 'en' ? ['M','T','W','T','F','S','S'][i] : s}</small>`).join('')}${'<span></span>'.repeat(offset)}${days.map(date => `<button data-action="daily-date" data-value="${date}" class="${date === today ? "current" : ""}" ${date > today ? "disabled" : ""} aria-label="${date}${save.journey.daily[date] ? ' ✓' : ''}">${+date.slice(-2)}${save.journey.daily[date] ? '<small>✓</small>' : ''}</button>`).join('')}</div><p>${tr("本月完成 {count} 天", { count: days.filter(d => save.journey.daily[d]).length })}</p><button class="primary" data-action="daily-date" data-value="${save.dailyGame && save.dailyGame.status !== 'won' ? save.dailyGame.dailyDate : today}">${tr(save.dailyGame && save.dailyGame.status !== 'won' ? "继续未完挑战" : "开始今日挑战")}</button><p class="subtle">${tr("挑战配对计入每日配对与连击任务；通关任务和竹叶仅统计主线。日期以设备北京时间为准。")}</p>${monthlyPanel(month)}`);
+  show(tr("每日挑战"), `${lastReward ? `<p class="claim-receipt" role="status">✓ ${lastReward}</p>` : ""}<div class="chapter-nav"><button data-action="month-prev" ${month <= '2020-01' ? "disabled" : ""}>${tr("上个月")}</button><b>${month}</b><button data-action="month-next" ${month >= today.slice(0, 7) ? "disabled" : ""}>${tr("下个月")}</button></div><p>${tr("每天一局固定牌阵，可补玩本月和过去的挑战。每个日期首次完成奖励一次，与主线分别保存。")}</p><p>${tr("今日印章目标")}：${tr(goal.description)}<br>${tr("额外目标不影响通关奖励；每个日期最多一枚印章。")}</p><div class="calendar-grid">${['一','二','三','四','五','六','日'].map((s,i) => `<small>${save.settings.language === 'en' ? ['M','T','W','T','F','S','S'][i] : s}</small>`).join('')}${'<span></span>'.repeat(offset)}${days.map(date => `<button data-action="daily-date" data-value="${date}" class="${date === today ? "current" : ""}" ${date > today ? "disabled" : ""} aria-label="${date}${save.journey.daily[date] ? ' ✓' : ''}">${+date.slice(-2)}${save.journey.daily[date] ? `<small>${save.journey.daily[date].stamp?'✦':'✓'}</small>` : ''}</button>`).join('')}</div><p>${tr("本月完成 {count} 天", { count: days.filter(d => save.journey.daily[d]).length })}</p><button class="primary" data-action="daily-date" data-value="${save.dailyGame && save.dailyGame.status !== 'won' ? save.dailyGame.dailyDate : today}">${tr(save.dailyGame && save.dailyGame.status !== 'won' ? "继续未完挑战" : "开始今日挑战")}</button><p class="subtle">${tr("挑战计入配对、连击和日期挑战任务；主线任务仅计主线。活动按本期目标统计，日期以北京时间为准。")}</p>${monthlyPanel(month)}`);
 }
 async function startDaily(date, confirmed = false) {
   if (!validDate(date) || date > dayKey(gameNow())) return;
@@ -870,9 +1067,8 @@ function shiftMonth(amount) {
 function openGuide(id, next) {
   const guide = GUIDE_CONFIG[id];
   if (!guide || save.lifecycle.guides.includes(id)) return next();
-  save.lifecycle.guides.push(id);
+  pendingGuideId = id;
   pendingGuideAction = next;
-  persist();
   show(tr(guide.title), `<p>${tr(guide.text)}</p><button class="primary" data-action="guide-done">${tr("知道了，继续")}</button><button class="secondary" data-action="guide-done">${tr("跳过说明")}</button>`);
 }
 function showGuideList() {
@@ -881,12 +1077,12 @@ function showGuideList() {
 function showCampaign() {
   const campaign = campaignView(save, totalLevels());
   if (!campaign.complete) return start();
-  show(tr("主线已全部完成"), `<p class="victory">✧</p><p>${tr("已完成当前全部 {count} 关。新关卡加入后，会从下一关继续。", {count: totalLevels()})}</p><button class="primary" data-action="daily">${tr("继续每日挑战")}</button><button class="secondary" data-action="levels">${tr("重玩关卡，刷新纪录")}</button><button class="secondary" data-action="achievements">${tr("查看成就与收藏")}</button><button class="secondary" data-action="home">${tr("返回首页")}</button>`);
+  show(tr("主线已全部完成"), `<p class="victory">${tr("圆满")}</p><p>${tr("已完成当前全部 {count} 关。新关卡加入后，会从下一关继续。", {count: totalLevels()})}</p><button class="primary" data-action="daily">${tr("继续每日挑战")}</button><button class="secondary" data-action="levels">${tr("重玩关卡，刷新纪录")}</button><button class="secondary" data-action="achievements">${tr("查看成就与收藏")}</button><button class="secondary" data-action="home">${tr("返回首页")}</button>`);
 }
 function showSupplies() {
   const view = activityView(save, gameNow());
   const tasks = view.tasks.filter(task => !view.daily.claimed.includes(task.id) && taskCount(view.daily, task) >= task.target).length;
-  const events = view.event.stages.filter(stage => !view.weekly.claimed.includes(stage.target) && view.weekly.clears.length >= stage.target).length;
+  const events = view.event.stages.filter(stage => !view.weekly.claimed.includes(stage.target) && eventCount(view.weekly) >= stage.target).length;
   const achievements = ACHIEVEMENTS.filter(a => !save.journey.claimed.includes(a.id) && achievementValue(save, a) >= a.target).length;
   const seasons = Object.values(save.lifecycle.seasons).filter(s => !s.claimed).length;
   const sources = [['signin', '每日签到', !view.signed ? 1 : 0], ['activities', '每日任务', tasks], ['event', '本周活动', events], ['achievements', '成就与收藏', achievements], ['rank-history', '往期结算与领奖', seasons]];
@@ -921,8 +1117,51 @@ const actions = {
   debug: showDebug,
   "debug-inventory": adjustDebugInventory,
   "debug-complete": finishDebugGame,
+  "debug-opera": () => {
+    if (!DEBUG || !debugUnlockDeck(save, 'opera', location.hostname)) return;
+    persist(); applyTheme(); updateHomeText();
+    if (screen === 'game') render();
+    showDecks();
+  },
+  'play-garden':showPlayGarden,
+  lantern:()=>{lanternHint=null;lanternFx=null;showLantern();},
+  'lantern-rewards':showLanternRewards,
+  'lantern-claim':b=>{if(!lanternMilestones(save).some(m=>m.id===b.dataset.value&&m.ready))return;if(claimAchievement(save,b.dataset.value)){syncTools(save,state);persist();updateHomeText();}showLanternRewards();},
+  'lantern-levels':showLanternLevels,
+  'lantern-level':b=>{if(startLantern(save,+b.dataset.value)){lanternHint=null;lanternFx=null;showLantern();}},
+  'lantern-turn':b=>changeLantern(()=>{lanternHint=null;return turnLantern(save,+b.dataset.value,gameNow());},+b.dataset.value),
+  'lantern-hint':()=>{lanternHint=hintLantern(save);lanternFx=null;showLantern();},
+  'lantern-undo':()=>changeLantern(()=>{lanternHint=null;return undoLantern(save);},save.lantern.games[save.lantern.current]?.history.at(-1),-1),
+  'lantern-next':()=>{if(startLantern(save,save.lantern.current+1)){lanternHint=null;lanternFx=null;showLantern();}},
+  'lantern-restart':()=>{show(tr('重玩本关'),`<p>${tr('恢复本关初始路线，通关记录保留。')}</p><button class="primary" data-action="lantern-reset-confirm">${tr('重新开始')}</button><button class="secondary" data-action="lantern">${tr('继续灯阵')}</button>`);},
+  'lantern-reset-confirm':()=>{restartLantern(save);lanternHint=null;lanternFx=null;showLantern();},
+  collection:showCollection,
+  'collection-target':b=>{const item=COLLECTIBLES.find(c=>c.id===b.dataset.value);if(item){save.collection.court=item.court;persist();showCollection();}},
+  decks:showDecks,
+  quests:showQuests,
+  'court-select':b=>{save.collection.court=+b.dataset.value;persist();showCollection();},
+  'treasure-claim':b=>{if(claimCollectible(save,b.dataset.value)){placeCollectible(save,b.dataset.value);persist();updateHomeText();showCollection();void celebrate(modal,'reward',save.settings.motion);}},
+  'treasure-place':b=>{placeCollectible(save,b.dataset.value);persist();showCollection();},
+  'treasure-go':b=>{const item=COLLECTIBLES.find(c=>c.id===b.dataset.value);if(!item)return;const metric=b.dataset.route||item.metric;if(!collectibleProgress(save,item).routes.some(r=>r.metric===metric))return;if(metric==='lantern')showLantern();else if(metric==='quest')showQuests();else if(metric==='daily')actions.daily();else start();},
+  'deck-preview':b=>previewDeck(b.dataset.value),
+  'deck-equip':b=>{if(equipDeck(save,b.dataset.value)){persist();applyTheme();updateHomeText();if(screen==='game')render();showDecks();}},
+  'quest-select':b=>questIntro(+b.dataset.value),
+  'quest-begin':b=>startQuest(+b.dataset.value),
+  'quest-confirm':b=>startQuest(+b.dataset.value,true),
+  'quest-next':()=>questIntro(state.questId+1),
+  festivals: () => { lastReward = ''; showFestivals(); },
+  'festival-select': b => { lastReward = ''; showFestivals(b.dataset.value); },
+  'festival-mission': b => { const result=claimFestivalMission(save,activeFestivalId,b.dataset.value,gameNow());lastReward=result?tr('灯笼 ×{count}',{count:result.amount}):'';persist();updateHomeText();showFestivals(); },
+  'festival-stage': b => { lastReward='';showGranted(claimFestivalStage(save,activeFestivalId,b.dataset.value,gameNow()));showFestivals(); },
   play: () => start(),
   campaign: showCampaign,
+  focus: ()=>{const route=homeFocus(save,totalLevels(),gameNow()).action;actions[route]();},
+  garden: showGarden,
+  'play-notes': showPlayNotes,
+  "unlock-theme": button=>showUnlock('theme',button.dataset.value),
+  "unlock-frame": button=>showUnlock('frame',button.dataset.value),
+  "equip-reward": button=>{if(claimAndEquip(save,button.dataset.kind,button.dataset.value)){syncTools(save,state);persist();applyTheme();updateHomeText();if(button.dataset.kind==='theme')themes();else showPlayerProfile();}},
+  "claim-all": ()=>{const result=claimAvailable(save,gameNow());syncTools(save,state);persist();updateHomeText();lastReward=tr('已领取 {count} 项奖励',{count:result.count})+' · '+rewardText(result.reward);const panel=document.getElementById('growth-panel');if(panel){panel.outerHTML=growthHTML(lastReward);render();}else showSupplies();},
   "confirm-main": () => { const level = pendingMainLevel; pendingMainLevel = null; if (level !== null) void start(level, false, true); },
   supplies: () => { lastReward = ""; showSupplies(); },
   "claim-rescue": button => {
@@ -974,6 +1213,7 @@ const actions = {
   theme: (button) => {
     if (!save.journey.themes.includes(button.dataset.value)) return;
     save.settings.theme = button.dataset.value;
+    save.settings.operaStage=false;
     applyTheme();
     persist();
     themes();
@@ -998,7 +1238,7 @@ const actions = {
     const entries = Object.values(save.completed);
     show(
       tr("游戏记录"),
-      `<div class="results"><div><small>${tr("完成关卡")}</small><strong>${entries.length}</strong></div><div><small>${tr("最高分")}</small><strong>${Math.max(0, ...entries.map((e) => e.score))}</strong></div></div><p>${tr("当前已解锁第 {level} 关。进度保存在这个浏览器中。", { level: Math.min(save.unlocked, totalLevels()) })}</p><button class="primary" data-action="export">${tr("导出存档")}</button><button class="secondary" data-action="player-profile">${tr("个人资料")}</button><button class="secondary" data-action="restore-backup">${tr("恢复上一份本机备份")}</button><button class="secondary" data-action="records">${tr("个人最佳")}</button><button class="secondary" data-action="import">${tr("导入存档")}</button><p class="subtle">${tr("存档包含主线、挑战、装扮和资料。清理浏览器或更换设备前请先导出；本机备份不能跨设备恢复。")}</p>`,
+      `<div class="results"><div><small>${tr("完成关卡")}</small><strong>${entries.length}</strong></div><div><small>${tr("最高分")}</small><strong>${Math.max(0, ...entries.map((e) => e.score))}</strong></div></div><p>${tr("当前已解锁第 {level} 关。进度保存在这个浏览器中。", { level: Math.min(save.unlocked, totalLevels()) })}</p><button class="primary" data-action="export">${tr("导出存档")}</button><button class="secondary" data-action="player-profile">${tr("个人资料")}</button><button class="secondary" data-action="restore-backup">${tr("恢复上一份本机备份")}</button><button class="secondary" data-action="records">${tr("个人最佳")}</button><button class="secondary" data-action="play-notes">${tr("游玩小记")}</button><button class="secondary" data-action="import">${tr("导入存档")}</button><p class="subtle">${tr("存档包含主线、挑战、装扮和资料。清理浏览器或更换设备前请先导出；本机备份不能跨设备恢复。")}</p>`,
     );
   },
   export: () => {
@@ -1025,12 +1265,13 @@ const actions = {
     renderPlayerProfile();
   },
   "choose-frame": (button) => {
-    if (!save.journey.frames.includes(button.dataset.value)) return;
+    if (!Object.hasOwn(FRAMES,button.dataset.value)) return;
     profileDraft.name = $("#profile-name").value;
     profileDraft.frame = button.dataset.value;
     renderPlayerProfile();
   },
   "save-profile": () => {
+    if(!save.journey.frames.includes(profileDraft.frame))return;
     profileDraft.name = $("#profile-name").value.trim();
     if (!validProfile(profileDraft)) { $("#profile-note").textContent = tr("昵称请输入 1–16 个字符。"); return; }
     save.localProfile = copy(profileDraft);
@@ -1071,7 +1312,7 @@ const actions = {
   },
   event: () => {
     lastReward = "";
-    showActivities("event");
+    openGuide("event",()=>showActivities("event"));
   },
   "claim-sign": () => {
     showGranted(signIn(save, gameNow()));
@@ -1093,6 +1334,8 @@ const actions = {
     state = save.game;
     if (state?.status === "won" && !state.lesson) settleCurrent();
     if (save.dailyGame?.status === "won") { settleDaily(save, save.dailyGame); recordJourneyWin(save, save.dailyGame); }
+    // 已完成的机关存档在导入/启动时补结算；共享结算函数保证不会重复发奖。
+    if (save.questGame?.status === "won") settleQuest(save, save.questGame);
     reconcilePeriods(save, gameNow());
     syncTools(save, state);
     applyTheme();
@@ -1135,6 +1378,7 @@ document.addEventListener("change", (event) => {
         ? "classic"
         : "simple"
       : event.target.checked;
+  if(key==="operaStage")applyTheme();
   if (key === "motion") configureMotion(save.settings.motion);
   persist();
   if (screen === "game") render();
@@ -1144,9 +1388,10 @@ modal.addEventListener("cancel", (event) => {
   if (state?.status === "won" && screen === "game") event.preventDefault();
 });
 modal.addEventListener("close", () => {
+  stopLanternPaint();lanternFx=null;
   if (!modal.open) cancelEffects("panel");
   lastTick = performance.now();
-  if (pendingGuideAction) { const resume = pendingGuideAction; pendingGuideAction = null; resume(); return; }
+  if (pendingGuideAction) { const resume = pendingGuideAction; pendingGuideAction = null; if(acknowledgeGuide(save,pendingGuideId))persist();pendingGuideId=null;resume();return; }
   if (state?.status === "lost" && screen === "game")
     feedback(tr("托盘已满，请撤销或重新开始。"));
   void finishRemainder();
@@ -1179,7 +1424,8 @@ function refreshPeriods(redraw = true) {
   if (screen === "game") render();
   if (!modal.open || pendingGuideAction) return;
   const title = $("#modal-title").textContent;
-  if (title === tr("奖励中心")) showActivities(activeActivityTab || 'tasks');
+  if (title === tr("节日活动")) showFestivals();
+  else if (title === tr("奖励中心")) showActivities(activeActivityTab || 'tasks');
   else if (title === tr("排行榜")) showLeaderboard();
   else if (title === tr("每日挑战")) showDaily();
   else if (title === tr("道具补给与奖励")) showSupplies();
@@ -1189,6 +1435,7 @@ setInterval(() => { tickClock(); refreshPeriods(); }, 1000);
 setInterval(() => { if (state) persist(); }, 5000);
 window.addEventListener("pagehide", persist);
 document.addEventListener("visibilitychange", () => {
+  stopLanternPaint();lanternFx=null;if(!document.hidden&&$("#lantern-art"))paintLantern(lanternView(save));
   lastTick = performance.now();
   persist();
   if (!document.hidden) {
@@ -1201,14 +1448,17 @@ async function boot() {
   loading = true;
   $("#continue").disabled = true;
   try {
-    await catalog.init();
+    await Promise.all([catalog.init(),loadOperaArt()]);
     if (state?.status === "won" && !state.lesson) settleCurrent();
     if (save.dailyGame?.status === "won") { settleDaily(save, save.dailyGame); recordJourneyWin(save, save.dailyGame); }
+    // 已完成的机关存档在导入/启动时补结算；共享结算函数保证不会重复发奖。
+    if (save.questGame?.status === "won") settleQuest(save, save.questGame);
     reconcilePeriods(save, gameNow());
     syncTools(save, state);
     applyTheme();
     applyLanguage();
     home();
+    if (new URLSearchParams(location.search).get("play")==="lantern" && !saveNotice) showLantern();
     if (saveNotice) {
       show(tr("存档提醒"), `<p>${tr(saveNotice)}</p>`);
       saveNotice = "";

@@ -23,10 +23,11 @@ export const TASKS = LIVEOPS.taskSets[0];
 export const EVENT_STAGES = LIVEOPS.events[0].stages;
 export const tasksOf = daily => daily.tasks || TASKS;
 export const eventOf = weekly => weekly.event || LIVEOPS.events[0];
-export const taskCount = (daily, task) => (task.metric || task.id) === 'clears' ? daily.clears.length : daily[task.metric || task.id];
+export const eventCount = weekly => eventOf(weekly).metric==='challenges'?(weekly.challenges||[]).length:weekly.clears.length;
+export const taskCount = (daily, task) => (task.metric || task.id) === 'clears' ? daily.clears.length : (task.metric==='challenges'?(daily.challenges||[]).length:daily[task.metric || task.id]);
 const validReward = r => r && ['hint', 'undo', 'shuffle'].every(k => Number.isInteger(r[k]) && r[k] >= 0 && r[k] <= 100000);
-const validTasks = tasks => Array.isArray(tasks) && tasks.length > 0 && tasks.length <= 10 && new Set(tasks.map(t => t?.id)).size === tasks.length && tasks.every(t => t && /^[a-z0-9-]{1,40}$/.test(t.id) && ['pairs','combo','clears'].includes(t.metric) && typeof t.name === 'string' && t.name.length <= 100 && Number.isInteger(t.target) && t.target > 0 && t.target <= 100000 && validReward(t.reward));
-const validEvent = event => event && typeof event.id === 'string' && event.id.length <= 40 && typeof event.name === 'string' && event.name.length <= 100 && Array.isArray(event.stages) && event.stages.length > 0 && event.stages.length <= 10 && new Set(event.stages.map(s => s?.target)).size === event.stages.length && event.stages.every(s => s && Number.isInteger(s.target) && s.target > 0 && s.target <= 10000 && validReward(s.reward));
+const validTasks = tasks => Array.isArray(tasks) && tasks.length > 0 && tasks.length <= 10 && new Set(tasks.map(t => t?.id)).size === tasks.length && tasks.every(t => t && /^[a-z0-9-]{1,40}$/.test(t.id) && ['pairs','combo','clears','challenges'].includes(t.metric) && typeof t.name === 'string' && t.name.length <= 100 && Number.isInteger(t.target) && t.target > 0 && t.target <= 100000 && validReward(t.reward));
+const validEvent = event => event && (event.metric===undefined || ['clears','challenges'].includes(event.metric)) && typeof event.id === 'string' && event.id.length <= 40 && typeof event.name === 'string' && event.name.length <= 100 && Array.isArray(event.stages) && event.stages.length > 0 && event.stages.length <= 10 && new Set(event.stages.map(s => s?.target)).size === event.stages.length && event.stages.every(s => s && Number.isInteger(s.target) && s.target > 0 && s.target <= 10000 && validReward(s.reward));
 export const emptyActivities = () => ({
   lastSign: "",
   streak: 0,
@@ -73,6 +74,7 @@ export function validActivities(a) {
         d.combo >= 0 &&
         d.combo <= 100 &&
         validClears(d.clears) &&
+        (d.challenges===undefined || (Array.isArray(d.challenges)&&d.challenges.length<=10000&&new Set(d.challenges).size===d.challenges.length&&d.challenges.every(validDate))) &&
         Array.isArray(d.claimed) &&
         new Set(d.claimed).size === d.claimed.length &&
         d.claimed.every((id) =>
@@ -90,10 +92,11 @@ export function validActivities(a) {
         w &&
         (w.event === undefined || validEvent(w.event)) &&
         validClears(w.clears) &&
+        (w.challenges===undefined || (Array.isArray(w.challenges)&&w.challenges.length<=10000&&new Set(w.challenges).size===w.challenges.length&&w.challenges.every(validDate))) &&
         Array.isArray(w.claimed) &&
         new Set(w.claimed).size === w.claimed.length &&
         w.claimed.every((n) =>
-          eventOf(w).stages.some((s) => s.target === n && w.clears.length >= n),
+          eventOf(w).stages.some((s) => s.target === n && eventCount(w) >= n),
         ),
     )
   );
@@ -157,6 +160,10 @@ export function recordClear(save, level, now = Date.now()) {
   if (!daily.clears.includes(level)) daily.clears.push(level);
   if (!weekly.clears.includes(level)) weekly.clears.push(level);
 }
+export function recordDailyClear(save,date,now=Date.now()) {
+  const {daily,weekly}=activityView(save,now);
+  for(const period of [daily,weekly]){period.challenges ||= [];if(!period.challenges.includes(date))period.challenges.push(date);}
+}
 export function claimTask(save, id, now = Date.now()) {
   const { daily } = activityView(save, now),
     task = tasksOf(daily).find((t) => t.id === id);
@@ -175,7 +182,7 @@ export function claimEvent(save, target, now = Date.now()) {
   if (
     !stage ||
     weekly.claimed.includes(target) ||
-    weekly.clears.length < target
+    eventCount(weekly) < target
   )
     return null;
   weekly.claimed.push(target);
@@ -198,7 +205,7 @@ export function settlePastActivities(save, now = Date.now()) {
     if (date >= week) continue;
     const event = eventOf(weekly);
     for (const stage of event.stages) {
-      if (weekly.claimed.includes(stage.target) || weekly.clears.length < stage.target) continue;
+      if (weekly.claimed.includes(stage.target) || eventCount(weekly) < stage.target) continue;
       weekly.claimed.push(stage.target);
       grant(save, stage.reward);
       receipts.push({ date, name: event.name, reward: {...stage.reward} });

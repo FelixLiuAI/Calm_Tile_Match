@@ -1,3 +1,4 @@
+import { reconcileFestivals } from './festivals.mjs';
 import { dayKey, weekKey, settlePastActivities } from './activities.mjs';
 import { rankingView } from './rankings.mjs';
 import { validDate, grantReward } from './journey.mjs';
@@ -53,6 +54,7 @@ export function reconcilePeriods(save, now = Date.now()) {
     delete save.lifecycle.seasons[date];
   }
   Object.keys(save.lifecycle.rescue).sort().slice(0, -35).forEach(key => delete save.lifecycle.rescue[key]);
+  delivered.push(...reconcileFestivals(save, now));
   return { changed: previous !== day, delivered, day, week };
 }
 export function claimSeason(save, week, now = Date.now()) {

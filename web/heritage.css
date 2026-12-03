@@ -1,0 +1,154 @@
+/* 轻国风表现层：不改变牌的位置/尺寸、交互区域与业务流程。 */
+:root { --paper: #f2ebdb; --ink: #39534a; --cinnabar: #a95343; --thread: #c6ae7b; }
+#app { --top: #34594e; --bottom: #172e2c; --accent: #728e76; }
+#app[data-theme="plum"] { --top: #655567; --bottom: #302d40; --accent: #ab91a6; }
+#app[data-theme="blue"] { --top: #426272; --bottom: #203746; --accent: #83a5ae; }
+#landscape { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 1; }
+#app::before { display: none; }
+#app::after { inset: 13px; width: auto; height: auto; aspect-ratio: auto; border: 1px solid #d8cc9c22; border-radius: 3px; box-shadow: inset 0 0 0 4px #d8cc9c05; }
+#app[data-screen="game"] #landscape { opacity: .5; }
+.edition { letter-spacing: 3px; color: #dacda9; font-size: 10px; }
+.round { border: 1px solid #c8b78a88; background: #1e3e3699; color: #eadcbb; box-shadow: none; border-radius: 12px 4px 12px 4px; font-size: 23px; }
+.home-content { position: relative; }
+h1 { display: grid; justify-items: center; gap: 15px; margin: 18px 0 24px; font-family: 'Songti SC','STSong','SimSun',Georgia,serif; text-shadow: 0 2px 10px #09241d40; }
+h1 .home-title { color: #f4e9ce; font-size: clamp(36px,9vw,52px); font-style: normal; line-height: 1.2; letter-spacing: .13em; }
+h1 .home-subtitle { font: 10px Georgia,serif; letter-spacing: 4px; color: #c8bb97; }
+.eyebrow { color: #cccfb7; letter-spacing: 3px; font-size: 11px; }
+.home-note { color: #d1d4be; font-size: 13px; }
+.home-seal { position: absolute; top: 18%; right: 9%; display: grid; place-items: center; width: 25px; height: 49px; writing-mode: vertical-rl; background: #a95343; border: 3px double #e0b49a; color: #f9e1bf; font: 15px 'Songti SC','SimSun',serif; letter-spacing: 4px; transform: rotate(4deg); }
+.hero-tiles { height: 124px; margin: 8px 0 15px; }
+.hero-tile { width: 74px; height: 98px; border-radius: 8px; border: 1px solid #e7e0c8; font-size: 51px; background: linear-gradient(135deg,#fffbed,#e8e6d6); box-shadow: 0 5px 0 #a8b59a,0 8px 0 #4c6b56,0 14px 18px #10282366; }
+.primary { background: linear-gradient(150deg,#607f68,#355d4c); border: 1px solid #ceb983; border-radius: 10px 3px 10px 3px; box-shadow: inset 0 0 0 4px #ffffff08,0 3px 0 #1c3e31,0 6px 12px #10261b26; color: #fbefd5; font-size: 21px; letter-spacing: 1px; }
+.home-links button { color: #e7dbbc; }
+.meta-links button,.journey-links button { background: #173a302e; color: #dfdcc2; border: 1px solid #c6ae7b55; border-radius: 8px 2px 8px 2px; }
+#tray { background: linear-gradient(135deg,#18392e,#355246); border: 2px solid #c8b58a; border-radius: 8px; box-shadow: inset 0 0 0 2px #e8dcad22,0 4px 8px #041f1c55; }
+#board-area::before { content: ''; position: absolute; inset: 12px 8px; border: 1px solid #cab98b20; border-radius: 16px 2px 16px 2px; pointer-events: none; }
+.tile { border-color: #e4ddc8; background: linear-gradient(130deg,#fffcf0,#e7e5d9); }
+.tile.hint,.slot.hint { outline-color: #e4c979; }
+.tool-icon { border: 1px solid #c6b17b; background: linear-gradient(#496953,#294a39); color: #efdfb7; box-shadow: inset 0 0 0 3px #e7dbb311; border-radius: 12px 4px 12px 4px; }
+footer small { background: #9b5243; }
+dialog { background: var(--paper); color: #4c5547; border: 1px solid #bba57b; border-radius: 12px 3px 12px 3px; box-shadow: 0 15px 60px #05171080,inset 0 0 0 5px #dfd2b566; }
+dialog::backdrop { background: #10231ed6; }
+.modal-top { background: linear-gradient(100deg,#e9dec5,#f3eddf); border-bottom: 1px solid #c7b79380; padding: 16px 20px; }
+.modal-top h2 { font-family: 'Songti SC','STSong','SimSun',Georgia,serif; color: #3e5547; letter-spacing: 2px; }
+.modal-top h2::before { content: ''; display: inline-block; width: 6px; height: 18px; margin-right: 10px; background: var(--cinnabar); vertical-align: -2px; }
+.modal-top button { color: #776a52; }
+#modal-content { background-image: repeating-linear-gradient(8deg,transparent 0 6px,#77644702 6px 7px); }
+#modal-content .secondary { border: 1px solid #bbaa85; background: #e8e2d2; color: #4b6150; border-radius: 8px 2px 8px 2px; }
+.task-card,.reward-panel,.results div,.league-summary,.rank-result { background: #e7e3d3; color: #4c5e4d; border-color: #c6b99b; }
+.sign-grid > div { background: #ede7d7; border-color: #d3c5a6; }
+.sign-grid .claimed { background: #e0e7d8; border-color: #9eaf96; }
+.level-grid button,.calendar-grid button { background: #f6f0e2; color: #53614d; border-color: #cfbea0; border-radius: 7px 2px 7px 2px; }
+.level-grid button.current,.calendar-grid button.current { background: #526f59; color: #fff0cc; }
+.victory { width: 86px; height: 86px; display: grid; place-items: center; margin: 4px auto 20px !important; background: var(--cinnabar); border: 5px double #edc9a1; color: #ffe9c6; font: 33px 'Songti SC','SimSun',serif; letter-spacing: 3px; box-shadow: 2px 3px 0 #e2d4b8; border-radius: 3px; transform: rotate(-5deg); }
+.match-ring { border: 1px solid #e4c58c; background: transparent; box-shadow: inset 0 0 0 7px #d8c29412; }
+.match-spark { border-radius: 80% 0 80% 0; background: #b9caa1; box-shadow: none; }
+.celebration-particle { width: 8px; height: 14px; border-radius: 80% 0 80% 0; }
+.deal-stack { background: repeating-linear-gradient(45deg,#476952 0 5px,#54765d 5px 7px); border-color: #dfd6b6; }
+.deal-stack::after { content: '和'; font: 28px 'Songti SC','SimSun',serif; }
+.deal-caption { left: 50%; font: 18px 'Songti SC','SimSun',serif; color: #3e594b; background: linear-gradient(90deg,transparent,#efe5cbe8 18% 82%,transparent); padding: 12px 0; border-block: 1px solid #cdb88780; text-shadow: none; letter-spacing: 3px; }
+@media(max-height:740px) { h1 { margin: 9px 0 12px; gap: 8px; } h1 .home-title { font-size: 36px; } .hero-tiles { height: 80px; margin: 0 0 8px; } .hero-tile { width: 54px; height: 72px; font-size: 38px; } .home-seal { top: 20%; right: 8%; } }
+@media(max-height:650px) { .eyebrow { margin: 4px 0; } h1 { margin: 5px 0 9px; gap: 6px; } h1 .home-title { font-size: 30px; } .home-subtitle { font-size: 8px !important; } .hero-tiles { height: 60px; } .hero-tile { width: 43px; height: 57px; font-size: 30px; } .home-note { margin: 9px 0 0; font-size: 11px; } }
+/* 首页装饰随可用高度收敛，优先保留最小触控尺寸和底部入口。 */
+#home .home-content { min-height: 210px; }
+#home .home-actions { padding: 10px 6px 8px; }
+#home .home-links { margin: 16px 0 10px; }
+#home .meta-links { margin: 8px 0; }
+#home .journey-links { margin: 8px 0; }
+#home .journey-links button { min-height: 44px; padding: 10px 6px; }
+@media(max-height:650px) {
+  #home .home-content { min-height: 170px; }
+  #home .home-content h1 { margin: 5px 0 10px; }
+  #home .hero-tiles { height: 58px; margin: 0; transform: none; }
+  #home .hero-tile { width: 43px; height: 57px; font-size: 30px; }
+  #home .eyebrow { margin: 3px 0; font-size: 10px; letter-spacing: 2px; }
+  #home .home-note { margin: 9px 0 4px; font-size: 11px; }
+  #home .home-actions { padding-top: 8px; }
+  #home .home-links { margin: 12px 0 8px; gap: 18px; }
+  #home .meta-links button { font-size: 12px; min-height: 44px; }
+  #home .home-seal { top: 18%; right: 5%; width: 22px; height: 42px; font-size: 12px; }
+}
+@media(max-height:650px) { #home .hero-tile.center { transform: translateY(-5px); } }
+/* 月亮与梅枝微动：仅首页开启；局内、弹窗、后台和减少动态效果保持静止。 */
+#ambient-moon,#ambient-branch { position: absolute; pointer-events: none; z-index: 0; }
+#ambient-moon { width: 36.92308%; height: auto; aspect-ratio: 1; left: 56.92308%; top: 0; }
+#ambient-branch { left: 0; top: 0; width: 32.82051%; height: 29.48718%; transform-origin: 0 5%; }
+/* 用容器宽度决定月亮直径，容器高度只决定位置，避免高屏把月亮拉成椭圆。 */
+#app[data-screen="game"] :is(#ambient-moon,#ambient-branch) { opacity: .5; }
+@media(prefers-reduced-motion:no-preference) {
+  html[data-motion="on"] #app[data-screen="home"] #ambient-moon { animation: moon-drift 12s ease-in-out infinite; }
+  html[data-motion="on"] #app[data-screen="home"] #ambient-branch { animation: branch-sway 9s ease-in-out infinite; }
+  #app[data-ambient="paused"] :is(#ambient-moon,#ambient-branch),#app:has(dialog[open]) :is(#ambient-moon,#ambient-branch) { animation-play-state: paused !important; }
+}
+@keyframes moon-drift { 0%,100% { transform: translate(0,0); } 25% { transform: translate(1px,-4px); } 75% { transform: translate(-1px,4px); } }
+@keyframes branch-sway { 0%,100% { transform: rotate(0); } 25% { transform: rotate(1deg); } 75% { transform: rotate(-1deg); } }
+
+/* 条件与主按钮一起可见，锁定背景保留点击查看路径。 */
+.swatch small { display:block; font-size:11px; line-height:1.6; font-weight:400; }
+#growth-panel small { display:block; line-height:1.6; margin:5px 0; }
+#daily-goal { flex-shrink:0; margin:0 0 4px; text-align:center; font-size:11px; line-height:1.5; pointer-events:none; }
+/* 主目标收拢在一张纸笺里，进度条只作反馈，不抢过开始按钮。 */
+.focus-card { display:grid; gap:4px; width:100%; margin:12px 0 2px; padding:10px 14px; text-align:left; color:#425c4c; background:linear-gradient(110deg,#f2ead6,#e5e4ce); border:1px solid #c8b58a; border-radius:10px 3px 10px 3px; }
+.focus-caption { display:flex; justify-content:space-between; color:#8c7053; font-size:10px; letter-spacing:1px; }
+.focus-caption i { font-style:normal; font-variant-numeric:tabular-nums; }
+.focus-card b { font-family:'Songti SC',Georgia,serif; font-size:16px; font-weight:600; }
+.focus-card small { font-size:11px; color:#66765b; line-height:1.4; }
+.focus-track { height:3px; background:#cbd0ba; margin-top:3px; border-radius:3px; overflow:hidden; }
+.focus-track span { display:block; height:100%; background:#729879; }
+#garden-art { display:block; width:100%; height:auto; border:1px solid #c6c8ad; border-radius:12px 3px; }
+.garden-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:14px 0; }
+.garden-days span { text-align:center; border:1px solid #c9c8b2; border-radius:5px; padding:8px 0; color:#8a8b7a; font-size:12px; }
+.garden-days .grown { color:#385844; background:#dce5ce; border-color:#92a982; }
+@media(max-height:740px) { #home .home-content { min-height:174px; } .focus-card { margin-top:9px; gap:3px; padding:8px 12px; } }
+@media(max-height:650px) { #home .home-content { min-height:132px; } #home .eyebrow,#home .home-note { display:none; } #home .hero-tiles { height:53px; } #home .home-content h1 { margin:4px 0 9px; } #home .home-title { font-size:30px; } #home .home-links { margin:6px 0; } #home .meta-links { margin:6px 0; } .focus-card { margin-top:8px; } }
+#modal-content .garden-count { margin:10px 0; font-size:15px; color:#486344; }
+#modal-content .garden-copy { margin:10px 0; font-size:14px; line-height:1.55; }
+/* 藏阁用大幅庭院承接奖励，小卡片只承担单件收藏与摆放操作。 */
+.collection-tabs,.court-tabs { display:flex; gap:6px; margin-bottom:12px; }
+.collection-tabs button,.court-tabs button { flex:1; min-height:42px; margin:0!important; padding:8px 4px; font-size:12px; }
+.court-tabs button { background:#e4e2d0; border:1px solid #c9bda0; color:#5d6d54; border-radius:5px; }
+.court-tabs .selected { background:#557762; color:#fff0cf; }
+#court-art { display:block; width:100%; height:auto; border:1px solid #c5b996; border-radius:8px 2px; }
+.collection-caption { font-size:13px; color:#687555; }
+.treasure-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.treasure-card { display:grid; justify-items:center; align-content:start; gap:5px; padding:10px 8px; background:#e7e3d2; border:1px solid #c9bea1; border-radius:9px 3px; }
+.treasure-card.owned { background:#e2e7d4; }
+.treasure-card canvas { width:76px;height:76px; }
+.treasure-card small { font-size:11px; text-align:center; line-height:1.5; }
+.treasure-card button { width:100%; min-height:40px; font-size:13px; margin-top:3px!important; }
+.deck-card { padding:14px 10px; border-bottom:1px solid #c6b895; display:grid; gap:9px; }
+.deck-card small { color:#6d775f; font-size:12px; }
+.deck-samples { display:flex; gap:8px; justify-content:center; padding:12px 0; }
+.deck-samples img { width:20%; max-width:76px; background:#fff9e9; border:1px solid #d1c7ab; border-radius:7px; box-shadow:0 4px 0 #a2b399; }
+.deck-card .primary { font-size:16px; min-height:44px; padding:10px; }
+.quest-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.quest-grid button { display:grid; gap:7px; min-height:85px; padding:10px 6px; background:#e1e6d3; color:#48634c; border:1px solid #a9b59a; border-radius:9px 3px; }
+.quest-grid button:disabled { opacity:.48; }
+.quest-grid b { font-size:13px; }.quest-grid small { font-size:11px; }
+.quest-guide-art { display:flex; justify-content:center; align-items:center; gap:24px; padding:25px; color:#a37a3d; font-size:42px; }
+.quest-guide-art span { background:#f7f0de; border:1px solid #c7b88c; padding:6px 15px; border-radius:8px; }
+.mechanic-badge { position:absolute; top:2px; right:2px; z-index:2; border-radius:4px; padding:2px 4px; background:#8c6a36; color:#fff1c5; font:600 10px sans-serif; line-height:1.2; pointer-events:none; }
+.mechanic-badge.opened { background:#668b69; }.tile.gated { outline:2px solid #b99d70; outline-offset:-3px; }
+#modal-content .collection-tabs .secondary { min-height:44px; padding:8px 4px; font-size:12px; margin:0; }
+#modal-content .treasure-card .secondary { padding:8px 3px; font-size:12px; min-height:40px; }
+#modal-content .deck-card .primary { padding:10px; font-size:16px; min-height:44px; }
+@media(prefers-reduced-motion:no-preference) { .tile.gate-unlocked { animation:gate-bloom .65s ease-out; } }
+@keyframes gate-bloom { 0% { filter:brightness(1.7); outline:3px solid #e7ce81; } 100% { filter:brightness(1); outline:3px solid transparent; } }
+.deck-full { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px; }
+.deck-full div { display:grid; justify-items:center; gap:5px; }
+.deck-full img { width:100%; background:#fff9e9; border:1px solid #d1c7ab; border-radius:7px; }
+.deck-full small { font-size:11px; text-align:center; color:#58705c; }
+#modal-content .deck-card .secondary { padding:7px; min-height:38px; font-size:12px; margin:0; }
+
+/* 梨园套装同时呈现舞台、绣金控件和人物插画；不改变牌局判定。 */
+#app[data-theme="opera"]{--accent:#bf9a5d;--paper:#fff5df;--muted:#d5bda3;background:#263b39}
+#app[data-theme="opera"] .primary{background:linear-gradient(145deg,#a35954,#743c43);border-color:#d8b57b;color:#fff3d8;box-shadow:inset 0 -3px #492e36,0 4px 12px #160e1430}
+#app[data-theme="opera"] .home-subtitle{letter-spacing:.28em;color:#d5b78a}
+#app[data-theme="opera"] .hero-tile{background:#fff5df;overflow:hidden;box-shadow:0 5px 0 #a88a63,0 10px 20px #180e1840}
+#app[data-theme="opera"] .hero-tile img{width:100%;height:100%;object-fit:contain}
+#app[data-theme="opera"] #tray{border-color:#b58d62;background:#362f35aa}
+#app[data-theme="opera"] .home-seal{background:#99514e}
+#opera-gallery-banner{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #bd9b68}
+.opera-caption{text-align:center;color:#9a5a4b;letter-spacing:.12em;font-family:serif}
+.opera-category{display:block;color:#9b6154;font-size:12px;letter-spacing:.1em;margin-bottom:4px}
+html[lang="en"] #app[data-theme="opera"] #home .home-title{font-size:28px;letter-spacing:.06em}

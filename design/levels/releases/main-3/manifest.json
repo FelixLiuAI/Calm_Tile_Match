@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "rulesVersion": "tray-four-v1",
+  "catalogVersion": "main-3",
+  "generatorVersion": "1.2.0",
+  "total": 1000,
+  "chapterSize": 10,
+  "chapterReward": {
+    "hint": 5,
+    "undo": 5,
+    "shuffle": 2
+  },
+  "packs": [
+    {
+      "file": "pack-0001.json",
+      "first": 1,
+      "last": 20
+    },
+    {
+      "file": "pack-0002.json",
+      "first": 21,
+      "last": 40
+    },
+    {
+      "file": "pack-0003.json",
+      "first": 41,
+      "last": 60
+    },
+    {
+      "file": "pack-0004.json",
+      "first": 61,
+      "last": 80
+    },
+    {
+      "file": "pack-0005.json",
+      "first": 81,
+      "last": 100
+    },
+    {
+      "file": "pack-0006.json",
+      "first": 101,
+      "last": 120
+    },
+    {
+      "file": "pack-0007.json",
+      "first": 121,
+      "last": 140
+    },
+    {
+      "file": "pack-0008.json",
+      "first": 141,
+      "last": 160
+    },
+    {
+      "file": "pack-0009.json",
+      "first": 161,
+      "last": 180
+    },
+    {
+      "file": "pack-0010.json",
+      "first": 181,
+      "last": 200
+    },
+    {
+      "file": "pack-0011.json",
+      "first": 201,
+      "last": 220
+    },
+    {
+      "file": "pack-0012.json",
+      "first": 221,
+      "last": 240
+    },
+    {
+      "file": "pack-0013.json",
+      "first": 241,
+      "last": 260
+    },
+    {
+      "file": "pack-0014.json",
+      "first": 261,
+      "last": 280
+    },
+    {
+      "file": "pack-0015.json",
+      "first": 281,
+      "last": 300
+    },
+    {
+      "file": "pack-0016.json",
+      "first": 301,
+      "last": 320
+    },
+    {
+      "file": "pack-0017.json",
+      "first": 321,
+      "last": 340
+    },
+    {
+      "file": "pack-0018.json",
+      "first": 341,
+      "last": 360
+    },
+    {
+      "file": "pack-0019.json",
+      "first": 361,
+      "last": 380
+    },
+    {
+      "file": "pack-0020.json",
+      "first": 381,
+      "last": 400
+    },
+    {
+      "file": "pack-0021.json",
+      "first": 401,
+      "last": 420
+    },
+    {
+      "file": "pack-0022.json",
+      "first": 421,
+      "last": 440
+    },
+    {
+      "file": "pack-0023.json",
+      "first": 441,
+      "last": 460
+    },
+    {
+      "file": "pack-0024.json",
+      "first": 461,
+      "last": 480
+    },
+    {
+      "file": "pack-0025.json",
+      "first": 481,
+      "last": 500
+    },
+    {
+      "file": "pack-0026.json",
+      "first": 501,
+      "last": 520
+    },
+    {
+      "file": "pack-0027.json",
+      "first": 521,
+      "last": 540
+    },
+    {
+      "file": "pack-0028.json",
+      "first": 541,
+      "last": 560
+    },
+    {
+      "file": "pack-0029.json",
+      "first": 561,
+      "last": 580
+    },
+    {
+      "file": "pack-0030.json",
+      "first": 581,
+      "last": 600
+    },
+    {
+      "file": "pack-0031.json",
+      "first": 601,
+      "last": 620
+    },
+    {
+      "file": "pack-0032.json",
+      "first": 621,
+      "last": 640
+    },
+    {
+      "file": "pack-0033.json",
+      "first": 641,
+      "last": 660
+    },
+    {
+      "file": "pack-0034.json",
+      "first": 661,
+      "last": 680
+    },
+    {
+      "file": "pack-0035.json",
+      "first": 681,
+      "last": 700
+    },
+    {
+      "file": "pack-0036.json",
+      "first": 701,
+      "last": 720
+    },
+    {
+      "file": "pack-0037.json",
+      "first": 721,
+      "last": 740
+    },
+    {
+      "file": "pack-0038.json",
+      "first": 741,
+      "last": 760
+    },
+    {
+      "file": "pack-0039.json",
+      "first": 761,
+      "last": 780
+    },
+    {
+      "file": "pack-0040.json",
+      "first": 781,
+      "last": 800
+    },
+    {
+      "file": "pack-0041.json",
+      "first": 801,
+      "last": 820
+    },
+    {
+      "file": "pack-0042.json",
+      "first": 821,
+      "last": 840
+    },
+    {
+      "file": "pack-0043.json",
+      "first": 841,
+      "last": 860
+    },
+    {
+      "file": "pack-0044.json",
+      "first": 861,
+      "last": 880
+    },
+    {
+      "file": "pack-0045.json",
+      "first": 881,
+      "last": 900
+    },
+    {
+      "file": "pack-0046.json",
+      "first": 901,
+      "last": 920
+    },
+    {
+      "file": "pack-0047.json",
+      "first": 921,
+      "last": 940
+    },
+    {
+      "file": "pack-0048.json",
+      "first": 941,
+      "last": 960
+    },
+    {
+      "file": "pack-0049.json",
+      "first": 961,
+      "last": 980
+    },
+    {
+      "file": "pack-0050.json",
+      "first": 981,
+      "last": 1000
+    }
+  ]
+}

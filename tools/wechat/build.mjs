@@ -2,6 +2,8 @@ import {readFile,writeFile,mkdir,readdir,stat,rm} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {verifySolution} from '../../web/core.mjs';
+import {QUEST_LEVELS} from '../../web/expedition.mjs';
+import {LANTERN_LEVELS, lanternReach, rotateMask} from '../../web/lantern-levels.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url)),out=path.join(root,'wechat','dist');
 const appid=process.env.WECHAT_APPID||'',release=process.argv.includes('--release');
 if(appid&&!/^wx[a-f0-9]{16}$/.test(appid))throw Error('WECHAT_APPID must be a valid AppID');
@@ -25,6 +27,10 @@ await compile('mini/ui.mjs');await compile('mini/platform.mjs');await compile('m
 const manifest=JSON.parse(await readFile(path.join(root,'web/levels/manifest.json'),'utf8'));let levelCount=0;
 await mkdir(path.join(out,'levels'),{recursive:true});await writeFile(path.join(out,'levels/manifest.json'),JSON.stringify(manifest));
 for(const pack of manifest.packs){const data=JSON.parse(await readFile(path.join(root,'web/levels',pack.file),'utf8'));for(const level of data.levels){if(!verifySolution(level))throw Error('Invalid solution '+level.number);levelCount++;}await writeFile(path.join(out,'levels',pack.file),JSON.stringify(data));}
+// 主线与机关关都必须具备可执行的解，避免打出不可通关的内容包。
+for(const level of QUEST_LEVELS)if(!verifySolution(level))throw Error('Invalid garden solution '+level.number);
+for(const l of LANTERN_LEVELS){const solved=lanternReach(l,l.solution),initial=lanternReach(l,l.solution.map((m,i)=>rotateMask(m,l.turns[i])));if(!l.goals.every(i=>solved.has(i))||l.goals.every(i=>initial.has(i)))throw Error('Invalid lantern puzzle '+l.id);}
+await mkdir(path.join(out,'art'),{recursive:true});await writeFile(path.join(out,'art/opera-atlas-v2.jpg'),await readFile(path.join(root,'web/art/opera-atlas-v2.jpg')));
 const entry=`const { CanvasGame } = require('./src/mini/ui.js');
 const { createWechatPlatform } = require('./src/mini/platform.js');
 const { createLocalCatalog } = require('./src/mini/catalog.js');
@@ -46,5 +52,5 @@ for(const [name,freq]of [['pick',440],['match',760]]){
 async function files(dir){let result=[];for(const name of await readdir(dir)){const target=path.join(dir,name),s=await stat(target);result.push(...(s.isDirectory()?await files(target):[{path:path.relative(out,target),bytes:s.size}]));}return result;}
 const entries=await files(out),bytes=entries.reduce((a,b)=>a+b.bytes,0);
 if(bytes>4*1024*1024)throw Error('Internal first-package budget exceeded: '+bytes);
-await writeFile(path.join(root,'wechat/build-report.json'),JSON.stringify({version:'0.5.0',release,hasAppId:!!appid,levels:levelCount,modules:modules.size,bytes,files:entries.length,verified:'static build and level certificates; not WeChat runtime approval'},null,2));
-console.log(JSON.stringify({output:out,release,hasAppId:!!appid,levels:levelCount,modules:modules.size,bytes}));
+await writeFile(path.join(root,'wechat/build-report.json'),JSON.stringify({version:'0.5.0',release,hasAppId:!!appid,levels:levelCount,gardenQuests:QUEST_LEVELS.length,lanternPuzzles:LANTERN_LEVELS.length,modules:modules.size,bytes,files:entries.length,verified:'static build and level certificates; not WeChat runtime approval'},null,2));
+console.log(JSON.stringify({output:out,release,hasAppId:!!appid,levels:levelCount,gardenQuests:QUEST_LEVELS.length,lanternPuzzles:LANTERN_LEVELS.length,modules:modules.size,bytes}));

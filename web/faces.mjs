@@ -1,3 +1,4 @@
+import { prepareOperaArt, operaArtRevision } from './opera-art.mjs';
 import { faceCanvas } from "./face-canvas.mjs";
 import { translate } from "./i18n.mjs";
 const cache = new Map();
@@ -5,7 +6,7 @@ const green = "#167152",
   blue = "#254674",
   red = "#b53632";
 export function faceImage(face, style = "simple") {
-  const key = face + style;
+  const key = face + style + (style === "opera" ? operaArtRevision() : "");
   if (cache.has(key)) return cache.get(key);
   const data = faceCanvas(face, style, () => document.createElement("canvas")).toDataURL();
   cache.set(key, data);
@@ -32,3 +33,5 @@ export function faceName(face, language = "zh") {
     }[face] || face,
   );
 }
+
+export function loadOperaArt(){return prepareOperaArt(path=>new Promise((resolve,reject)=>{const image=new Image();const timer=setTimeout(()=>reject(Error('Opera art timeout')),6000);image.onload=()=>{clearTimeout(timer);resolve(image);};image.onerror=()=>{clearTimeout(timer);reject(Error('Opera art unavailable'));};image.src=new URL(path,import.meta.url).href;}));}

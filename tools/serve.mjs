@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = await realpath(fileURLToPath(new URL('../web/', import.meta.url)));
-const types = { '.html': 'text/html', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg':'image/jpeg', '.svg': 'image/svg+xml' };
 // 预览仅提供 web 静态文件，不创建账号、数据库或 API。部署时可直接托管 web 目录。
 const server = http.createServer(async (req, res) => {
   try {

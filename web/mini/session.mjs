@@ -1,10 +1,13 @@
+import { recordFestivalWin } from '../festivals.mjs';
+import { questGame, questUnlocked, settleQuest } from '../expedition.mjs';
+import { trackStart, trackOutcome } from '../retention.mjs';
 import { createSaveStore } from '../storage.mjs';
 import { normalizeSave, settleWin, syncTools, spendTool } from '../progress.mjs';
 import { newGame, gameFromLevel, replayLevel, copy, pick, undo, revive, reshuffle, useHint, finishPlan } from '../core.mjs';
 import { effectiveNow, reconcilePeriods, activeClock, campaignView, needsSwitchConfirmation } from '../lifecycle.mjs';
-import { recordMatch, recordClear } from '../activities.mjs';
+import { recordMatch, recordClear, recordDailyClear } from '../activities.mjs';
 import { dailyGame, recordJourneyMatch, recordJourneyWin, settleDaily } from '../journey.mjs';
-import { recordRankingWin } from '../rankings.mjs';
+import { recordRankingWin, rankingView } from '../rankings.mjs';
 import { analyzeEndgame } from '../advisor.mjs';
 
 // 平台无关会话：所有写操作和结算走同一入口，Canvas 与微信生命周期共享。
@@ -15,13 +18,14 @@ export class GameSession {
     this.notice=loaded.recovered?'当前存档读取异常，已恢复上一份本机备份。':loaded.failed?'存档读取失败，原始数据已尝试备份。':'';
     this.failedSave=false; this.hidden=false; this.paused=true; this.lastTime=now(); this.receipt=null;
     this.reconcile();
-    for(const game of [this.save.game,this.save.dailyGame]) if(game?.status==='won'&&!game.lesson) this.settle(game);
+    for(const game of [this.save.game,this.save.dailyGame,this.save.questGame]) if(game?.status==='won'&&!game.lesson) this.settle(game);
     this.persist();
   }
   time() { return effectiveNow(this.save,this.now()); }
   reconcile() { return reconcilePeriods(this.save,this.time()); }
   persist() {
-    if(this.game?.mode==='daily') this.save.dailyGame=this.game;
+    if(this.game?.mode==='quest')this.save.questGame=this.game;
+    else if(this.game?.mode==='daily') this.save.dailyGame=this.game;
     else this.save.game=this.game;
     this.failedSave=!this.store.write(this.save); return !this.failedSave;
   }
@@ -47,20 +51,27 @@ export class GameSession {
       const nextLesson=main?.lesson&&main.status==='won'&&(main.lessonStage||0)<2?newGame(1,1,true,(main.lessonStage||0)+1):null;
       this.game=level===null&&nextLesson?nextLesson:level!==null?gameFromLevel(this.catalog.get(level)):main&&main.status!=='won'?main:!this.save.lessonDone?newGame(1,1,true):gameFromLevel(this.catalog.get(campaign.next));
     }
-    syncTools(this.save,this.game); this.receipt=null; this.paused=false; this.lastTime=this.now(); this.persist(); return {ok:true};
+    trackStart(this.save,this.game);syncTools(this.save,this.game); this.receipt=null; this.paused=false; this.lastTime=this.now(); this.persist(); return {ok:true};
+  }
+  startQuest(n,confirmed=false){
+    this.tick();this.persist();if(!questUnlocked(this.save,n))return {invalid:true};
+    const old=this.save.questGame;if(old&&old.status!=='won'&&old.questId!==n&&!confirmed)return {confirm:true};
+    this.game=old?.questId===n&&old.status!=='won'?old:questGame(n);
+    trackStart(this.save,this.game);syncTools(this.save,this.game);this.receipt=null;this.paused=false;this.lastTime=this.now();this.persist();return {ok:true};
   }
   restart() {
     if(!this.game) return;
     this.game=this.game.mode==='daily'?dailyGame(this.game.dailyDate,this.time()):replayLevel(this.game);
-    syncTools(this.save,this.game); this.receipt=null; this.persist();
+    trackStart(this.save,this.game);syncTools(this.save,this.game); this.receipt=null; this.persist();
   }
   nextLesson() { this.game=newGame(1,1,true,(this.game.lessonStage||0)+1); syncTools(this.save,this.game); this.persist(); }
   select(id) {
     this.tick(); this.reconcile();
     if(this.hidden||this.paused||!this.game) return {ok:false};
-    const result=pick(this.game,id,activeClock(this.game));
+    trackStart(this.save,this.game);const result=pick(this.game,id,activeClock(this.game));
+    if(result.ok)trackOutcome(this.save,this.game,this.time());
     if(!result.ok) return result;
-    if(result.matched&&!this.game.lesson) {recordMatch(this.save,this.game.combo,this.time());recordJourneyMatch(this.save,this.game);}
+    if(result.matched&&!this.game.lesson&&this.game.mode!=='quest') {recordMatch(this.save,this.game.combo,this.time());recordJourneyMatch(this.save,this.game);}
     if(this.game.status==='won') {
       this.game.finishedAt=this.time();
       if(this.game.lesson) { if((this.game.lessonStage||0)===2) this.save.lessonDone=true; }
@@ -70,9 +81,13 @@ export class GameSession {
   }
   settle(game=this.game) {
     if(game.status!=='won'||game.lesson) return null;
+    trackOutcome(this.save,game,game.finishedAt||this.time());
+    if(game.mode==='quest'){const receipt=settleQuest(this.save,game);syncTools(this.save,game);return receipt;}
+    const rankedAt=game.finishedAt||this.time(),before=rankingView(this.save,'week',rankedAt).me.rank;
     const receipt=game.mode==='daily'?settleDaily(this.save,game):settleWin(this.save,game,this.catalog.manifest.total,this.catalog.manifest.chapterReward);
-    if(!game.rewardsRecorded) { if(game.mode!=='daily') recordClear(this.save,game.level,game.finishedAt||this.time()); game.rewardsRecorded=true; }
-    recordJourneyWin(this.save,game); recordRankingWin(this.save,game); this.reconcile(); syncTools(this.save,game); return receipt;
+    if(!game.rewardsRecorded) { if(game.mode!=='daily') recordClear(this.save,game.level,game.finishedAt||this.time()); else recordDailyClear(this.save,game.dailyDate,game.finishedAt||this.time()); recordFestivalWin(this.save,game,this.time()); game.rewardsRecorded=true; }
+    recordJourneyWin(this.save,game); recordRankingWin(this.save,game); if(receipt&&game.mode!=='daily'){const board=rankingView(this.save,'week',rankedAt);receipt.rank=board.ranked?board.me.rank:null;receipt.climbed=Math.max(0,before-board.me.rank);}
+    this.reconcile(); syncTools(this.save,game); return receipt;
   }
   tool(kind) {
     this.tick(); this.reconcile();
@@ -97,7 +112,7 @@ export class GameSession {
   importSave(raw) {
     const result=normalizeSave(raw); if(result.discardedGame) throw Error('Invalid game');
     this.save=result.data; this.game=this.save.game; this.reconcile();
-    for(const game of [this.save.game,this.save.dailyGame]) if(game?.status==='won'&&!game.lesson) this.settle(game);
+    for(const game of [this.save.game,this.save.dailyGame,this.save.questGame]) if(game?.status==='won'&&!game.lesson) this.settle(game);
     this.persist();
   }
   exportSave() { this.persist(); return copy(this.save); }

@@ -1,7 +1,7 @@
 {
   "version": "0.5.0",
   "target": "wechat-minigame",
-  "status": "engineering-candidate",
+  "status": "internal-testing-candidate",
   "verified": {
     "automatedTests": 151,
     "automatedFailures": 0,
@@ -47,16 +47,17 @@
     "gardenContentBrowserSmoke": true
   },
   "pending": [
-    "User-owned WeChat Mini Game AppID and account setup",
-    "Actual WeChat Developer Tools import and compilation",
     "Android and iOS WeChat device tests, cold start and low-end performance",
     "Real WeChat clipboard permission, storage and update installation tests",
     "Owner-specific platform profile, privacy/contact materials and review",
-    "Human first-week difficulty and reward pacing playtest"
+    "Human first-week difficulty and reward pacing playtest",
+    "Confirm selected trial version and teammate access with the bound WeChat account",
+    "Verify production artifacts exclude DEBUG entry points and debug logic"
   ],
   "deferred": [
     "Advertising SDK and monetization validation, per user scope",
-    "Unity migration"
+    "Cloud saves and real cross-player rankings: not integrated into the WeChat client",
+    "Overseas release and any engine migration: evaluate after domestic WeChat validation"
   ],
   "published": false,
   "retentionValidation": {
@@ -119,5 +120,21 @@
       "Real-player opening win rates and retention",
       "Actual WeChat Developer Tools and device acceptance"
     ]
+  },
+  "internalTestingProgress": {
+    "date": "2026-12-03",
+    "source": "User-supplied developer-tool and backend screenshots; user-reported phone playtest",
+    "sourcePackageVersion": "0.5.0",
+    "uploadedVersion": "0.0.1",
+    "sourceBackupCommit": "0e053af",
+    "uploadToCommitMappingVerified": false,
+    "appIdConfigured": true,
+    "developerToolHomeShown": true,
+    "phonePlaytestReported": true,
+    "developmentUploadSucceeded": true,
+    "trialVersionSettingObserved": "configuration dialog opened; completion receipt not provided",
+    "teammateAccessVerified": false,
+    "fullDeviceMatrixVerified": false,
+    "automatedRegression": "150 passed in sandbox; HTTP service test blocked by localhost EPERM, then passed independently with localhost enabled (151 total)"
   }
 }

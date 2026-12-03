@@ -1,0 +1,11 @@
+---
+description: 国内微信小游戏首发的项目规则与当前状态入口
+alwaysApply: true
+---
+
+# 项目方向
+
+- 遵循仓库根目录 `AGENTS.md`，先读 `CONTEXT.md` 与 `PROJECT_STATUS.md`。
+- 国内微信小游戏优先，先内测再正式发布，海外版本后续规划。
+- 当前实现为 JavaScript + Canvas；Unity/Firebase/Google Play 旧规划不能覆盖当前决定。
+- 已讨论未实施的方案不得描述为已实现；Git 推送与微信上传/发布分别记录。

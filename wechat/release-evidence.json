@@ -1,7 +1,7 @@
 {
   "version": "0.5.0",
   "target": "wechat-minigame",
-  "status": "internal-testing-candidate",
+  "status": "internal-testing",
   "verified": {
     "automatedTests": 208,
     "automatedFailures": 0,
@@ -51,7 +51,7 @@
     "Real WeChat clipboard permission, storage and update installation tests",
     "Owner-specific platform profile, privacy/contact materials and review",
     "Human first-week difficulty and reward pacing playtest",
-    "Confirm teammate access to 0.0.2 with the bound WeChat account"
+    "Confirm teammate access to 0.0.3 with the bound WeChat account"
   ],
   "deferred": [
     "Advertising SDK and monetization validation, per user scope",
@@ -124,8 +124,8 @@
     "date": "2026-12-18",
     "source": "WeChat DevTools upload confirmation and post-upload trial check",
     "sourcePackageVersion": "0.5.0",
-    "uploadedVersion": "0.0.2",
-    "sourceBackupCommit": "a4265c0",
+    "uploadedVersion": "0.0.3",
+    "sourceBackupCommit": "cdb014c",
     "appIdConfigured": true,
     "developerToolHomeShown": true,
     "developmentUploadSucceeded": true,
@@ -133,7 +133,10 @@
     "teammateAccessVerified": false,
     "fullDeviceMatrixVerified": false,
     "submittedForReview": false,
-    "automatedRegression": "192 passed"
+    "automatedRegression": "208 passed",
+    "catalog": "main-6",
+    "localBuildBytes": 3110056,
+    "publicRelease": false
   },
   "collectionUpdate": {
     "date": "2026-12-17",
@@ -197,7 +200,7 @@
   },
   "trailRevision": {
     "date": "2026-12-18",
-    "uploaded": false,
+    "uploaded": true,
     "campaign": "main-6",
     "buildBytes": 3094178,
     "changedMainLevels": 296,
@@ -215,11 +218,12 @@
       "method": "Select first directly available pair in tile order, no parking singles, ignore visual veils. Not human win rates."
     },
     "browser": "Isolated Canvas previews, opera theme quests 13 and 24, clicked bud 1 on quest 13 and verified uncovered markers.",
-    "deviceAcceptance": false
+    "deviceAcceptance": false,
+    "trialVersion": "0.0.3"
   },
   "printAlbum": {
     "date": "2026-12-18",
-    "uploaded": false,
+    "uploaded": true,
     "deviceAcceptance": false,
     "buildBytes": 3106067,
     "testedDecks": 8,
@@ -229,15 +233,32 @@
       12,
       18
     ],
-    "browser": "Isolated Canvas sample. Selected gold trim, played all eight pairs on level 1, saw board and weekly prints, returned to 14/18 and a level 2 link."
+    "browser": "Isolated Canvas sample. Selected gold trim, played all eight pairs on level 1, saw board and weekly prints, returned to 14/18 and a level 2 link.",
+    "trialVersion": "0.0.3"
   },
   "matchMotion": {
     "date": "2026-12-18",
-    "candidate": "0.0.3",
     "releaseBytes": 3110056,
     "matchingMs": 400,
     "finalMs": 660,
     "browser": "Isolated Canvas Opera level 1, normal match and final pair, then settlement",
-    "deviceAcceptance": false
+    "deviceAcceptance": false,
+    "uploaded": true,
+    "trialVersion": "0.0.3"
+  },
+  "previousTrial": {
+    "date": "2026-12-18",
+    "source": "WeChat DevTools upload confirmation and post-upload trial check",
+    "sourcePackageVersion": "0.5.0",
+    "uploadedVersion": "0.0.2",
+    "sourceBackupCommit": "a4265c0",
+    "appIdConfigured": true,
+    "developerToolHomeShown": true,
+    "developmentUploadSucceeded": true,
+    "trialVersionSettingObserved": "DevTools warned that upload replaces the existing trial. After upload it reported the last submission was selected as trial. Verification dialog cancelled without another upload.",
+    "teammateAccessVerified": false,
+    "fullDeviceMatrixVerified": false,
+    "submittedForReview": false,
+    "automatedRegression": "192 passed"
   }
 }

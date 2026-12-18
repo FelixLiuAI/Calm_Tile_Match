@@ -1,5 +1,5 @@
 // wx 适配器只使用小游戏 API；不读取 DOM、不请求账号、不依赖业务服务器。
-export function createWechatPlatform(wx, {version='0.5.0',debug=false}={}) {
+export function createWechatPlatform(wx, {version='0.5.0'}={}) {
   const canvas=wx.createCanvas();
   const info=()=>{
     const value=wx.getWindowInfo?wx.getWindowInfo():wx.getSystemInfoSync();
@@ -11,7 +11,7 @@ export function createWechatPlatform(wx, {version='0.5.0',debug=false}={}) {
   try { update=wx.getUpdateManager?.(); update?.onUpdateReady(()=>{ready=true;}); update?.onUpdateFailed(()=>{updateError=true;}); } catch {}
   const sounds={};
   return {
-    canvas,storage,info,version,debug,
+    canvas,storage,info,version,
     createCanvas:()=>wx.createCanvas(),
     loadImage:path=>new Promise((resolve,reject)=>{const image=wx.createImage();image.onload=()=>resolve(image);image.onerror=reject;image.src=path;}),
     requestFrame:fn=>requestAnimationFrame(fn), cancelFrame:id=>cancelAnimationFrame(id),
@@ -20,7 +20,7 @@ export function createWechatPlatform(wx, {version='0.5.0',debug=false}={}) {
     onError:fn=>{wx.onError?.(()=>fn());wx.onUnhandledRejection?.(()=>fn());},
     updateState:()=>ready?'ready':updateError?'failed':'current',
     applyUpdate:()=>{if(ready) update.applyUpdate();},
-    sound(match) { try {const key=match?'match':'pick';const audio=sounds[key]||(sounds[key]=wx.createInnerAudioContext());audio.src='audio/'+key+'.wav';audio.seek(0);audio.play();}catch{} },
+    sound(match,combo=1) { try {const key=match?'match':'pick';const audio=sounds[key]||(sounds[key]=wx.createInnerAudioContext());audio.src='audio/'+key+'.wav';audio.playbackRate=match?1+.06*Math.min(8,Math.max(0,combo-1)):1;audio.seek(0);audio.play();}catch{} },
     stopAudio(){Object.values(sounds).forEach(audio=>audio.stop());},
     vibrate:()=>wx.vibrateShort?.({type:'light'}),
     confirm:(title,content)=>new Promise(resolve=>wx.showModal({title,content,success:res=>resolve(!!res.confirm),fail:()=>resolve(false)})),

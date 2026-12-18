@@ -3,7 +3,7 @@
   "target": "wechat-minigame",
   "status": "internal-testing-candidate",
   "verified": {
-    "automatedTests": 151,
+    "automatedTests": 192,
     "automatedFailures": 0,
     "campaignLevels": 1000,
     "headlessWechatContract": true,
@@ -17,7 +17,7 @@
     "heldOutLevelReview": true,
     "browserThousandLevelNavigation": true,
     "avatarIllustrations": 12,
-    "avatarFrames": 8,
+    "avatarFrames": 10,
     "profileMigrationAndTryOn": true,
     "heritageTargetedTests": 17,
     "heritageBrowserSmoke": true,
@@ -26,24 +26,24 @@
     "optionalDailyStamps": true,
     "batchRewardIdempotency": true,
     "cosmeticUnlockNavigation": true,
-    "dailyTaskVariants": 4,
+    "dailyTaskVariants": 7,
     "weeklyEventVariants": 3,
-    "achievements": 18,
+    "achievements": 22,
     "campaignRegionNames": 10,
     "firstReleaseBrowserSmoke": true,
-    "finalValidationMode": "Full npm test: 151 passed; independent 1000-level review: zero duplicates and pacing warnings",
+    "finalValidationMode": "Local release build, 191 web and WeChat tests plus 1 isolated localhost HTTP test, 1000 solution certificates, zero duplicate boards and zero pacing warnings.",
     "retentionTargetedTests": 17,
     "sevenActiveWinDays": true,
     "localPlayNotes": true,
     "homeSingleGoal": true,
     "retentionBrowserSmoke": true,
     "adjustedChapterEndLevels": 55,
-    "tileDecks": 5,
-    "newTileIllustrations": 72,
+    "tileDecks": 8,
+    "newTileIllustrations": 126,
     "gardenQuests": 24,
     "gardenQuestCertificates": true,
-    "permanentTreasures": 24,
-    "decoratableCourts": 3,
+    "permanentTreasures": 80,
+    "decoratableCourts": 8,
     "gardenContentBrowserSmoke": true
   },
   "pending": [
@@ -51,8 +51,7 @@
     "Real WeChat clipboard permission, storage and update installation tests",
     "Owner-specific platform profile, privacy/contact materials and review",
     "Human first-week difficulty and reward pacing playtest",
-    "Confirm selected trial version and teammate access with the bound WeChat account",
-    "Verify production artifacts exclude DEBUG entry points and debug logic"
+    "Confirm selected trial version and teammate access with the bound WeChat account"
   ],
   "deferred": [
     "Advertising SDK and monetization validation, per user scope",
@@ -136,5 +135,49 @@
     "teammateAccessVerified": false,
     "fullDeviceMatrixVerified": false,
     "automatedRegression": "150 passed in sandbox; HTTP service test blocked by localhost EPERM, then passed independently with localhost enabled (151 total)"
+  },
+  "collectionUpdate": {
+    "date": "2026-12-17",
+    "target": "local release build only",
+    "uploaded": false,
+    "buildBytes": 2989776,
+    "scriptScan": "No preview/debug entry or debug markers in compiled scripts",
+    "browser": "Isolated local origin. H5 Opera practice, collection route, tutorial, first win, equip and play level 2. Canvas 360x640 home, Opera, ice thaw, map and collection routes.",
+    "automated": "Main-only Opera at 20, lantern-only at 12, idempotent grants and migration, trial modes, safe areas and settlement navigation.",
+    "deviceAcceptance": false
+  },
+  "lobbyUpdate": {
+    "date": "2026-12-18",
+    "target": "local release build only",
+    "uploaded": false,
+    "buildBytes": 3006909,
+    "browser": "Isolated Codex browser, 360x640 and 414x974. Canvas and H5 home, more sheet, claims. Canvas preview quick settlement, equip botanical, re-open at level 2, courtyard and reward dot.",
+    "automated": "Safe areas, direct routes, milestones, claims and first chapter navigation.",
+    "deviceAcceptance": false
+  },
+  "travelUpdate": {
+    "date": "2026-12-18",
+    "target": "local release build only",
+    "uploaded": false,
+    "buildBytes": 3035458,
+    "browser": "Isolated Codex browser. Canvas at 360x640, deck access, map, album, night theme redemption. Preview skip used for setup. Manually exercised ice, hint, resume, mist and undo. H5 album, map, batch claim.",
+    "automated": "Map start, veil reload, stamps, bonuses, background selection, tabs, independent seasonal events and returning player prompts.",
+    "deviceAcceptance": false
+  },
+  "voyageUpdate": {
+    "date": "2026-12-18",
+    "uploaded": false,
+    "buildBytes": 3071644,
+    "browser": "Isolated ego lite H5 at 360x640 for panorama layout. Canvas preview: home, batch claim, panorama, tutorial and first manual pair.",
+    "automated": "150 optional objectives replayed, weekly rollover, duplicate reward and undo prevention, old month stamps, calendar, scene selection, large text hit targets. Development and release rebuilds retained local project binding and private settings.",
+    "inventorySimulation": {
+      "method": "Five new main levels per day from 2026-12-18 for seven days, claim all each day, no tool use or other modes. Not player retention.",
+      "remaining": {
+        "hint": 57,
+        "undo": 63,
+        "shuffle": 31
+      }
+    },
+    "deviceAcceptance": false
   }
 }

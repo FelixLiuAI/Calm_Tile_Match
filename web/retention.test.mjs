@@ -41,7 +41,10 @@ test('only spent tools count; damaged audit is isolated, missing imported stats 
  s=defaults();g=gameFromLevel(level);trackStart(s,g);delete s.retention.stats['main-1'];finish(s,g);assert.doesNotThrow(()=>normalizeSave(s));assert.equal(playNotes(s).starts,1);
 });
 test('home goal prioritizes earned collections then progression and a non-resetting garden',()=>{
- const s=defaults();assert.equal(homeFocus(s,1000,now).action,'play');for(let n=1;n<=10;n++)s.completed[n]={score:100,elapsed:10};assert.equal(homeFocus(s,1000,now).action,'collection');for(const c of COLLECTIBLES)claimCollectible(s,c.id);s.collection.quests[1]={score:100,elapsed:10};for(const c of COLLECTIBLES)claimCollectible(s,c.id);assert.equal(homeFocus(s,1000,now).action,'achievements');claimAchievement(s,'plum');assert.equal(homeFocus(s,1000,now).action,'daily');
+ const s=defaults();assert.equal(homeFocus(s,1000,now).action,'play');for(let n=1;n<=10;n++)s.completed[n]={score:100,elapsed:10};assert.equal(homeFocus(s,1000,now).action,'collection');for(const c of COLLECTIBLES)claimCollectible(s,c.id);s.collection.quests[1]={score:100,elapsed:10};for(const c of COLLECTIBLES)claimCollectible(s,c.id);assert.equal(homeFocus(s,1000,now).action,'achievements');claimAchievement(s,'plum');
+ // 10 关时已有两套达标背景，全部领取后才切到每日目标。
+ assert.equal(homeFocus(s,1000,now).detail,'星夜行舟');
+ assert.ok(claimAchievement(s,'night-table'));assert.equal(homeFocus(s,1000,now).action,'daily');
  for(let n=1;n<=3;n++)s.journey.daily[`2026-11-0${n}`]={score:100,elapsed:10};claimAchievement(s,'blue');for(const c of COLLECTIBLES)claimCollectible(s,c.id);assert.equal(homeFocus(s,1000,now).action,'garden');s.retention.gardenDays=['2026-11-30'];assert.equal(homeFocus(s,1000,now).title,'今日已留足迹');assert.equal(homeFocus(s,1000,now+86400000).value,1);
  assert.equal(paceLabel({level:1}),'轻松入门');assert.equal(paceLabel({level:10,pace:'challenge'}),'巧思一局');
 });

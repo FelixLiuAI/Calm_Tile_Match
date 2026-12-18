@@ -87,10 +87,23 @@ export function drawPortrait(c, avatar='bamboo', frame='plain', size=256) {
   }
   // 极轻的前景光点使材质更细腻，不遮挡面部识别。
   sparkle(60,79,5,'#fff9deaa');circle(193,180,2,'#fff9deaa');c.restore();
-  const rings={plain:['#fff4d7','#c8bba4'],jade:['#d2ead1','#608b78'],gold:['#ffedb8','#b58a45'],lilac:['#e8d8f4','#9a80b7'],ink:['#edf3f0','#a0afb5'],star:['#d9d7ef','#7779a3'],coral:['#f9dce0','#c592a1'],ice:['#e2f4f1','#86b6c5']}[frame];
+  const rings={plain:['#fff4d7','#c8bba4'],jade:['#d2ead1','#608b78'],gold:['#ffedb8','#b58a45'],lilac:['#e8d8f4','#9a80b7'],ink:['#edf3f0','#a0afb5'],star:['#d9d7ef','#7779a3'],coral:['#f9dce0','#c592a1'],ice:['#e2f4f1','#86b6c5'],panda:['#f9e9a1','#2d7163'],opera:['#ffda7f','#912f30']}[frame];
   c.beginPath();c.arc(128,128,108,0,Math.PI*2);c.strokeStyle=grad(...rings);c.lineWidth=8;c.stroke();
   c.beginPath();c.arc(128,128,113,0,Math.PI*2);c.strokeStyle=rings[1];c.lineWidth=1.3;c.stroke();
   c.beginPath();c.arc(128,128,103,0,Math.PI*2);c.strokeStyle='#fff7e6b0';c.lineWidth=1.3;c.stroke();
+  if(frame==='panda'){
+    for(const s of [-1,1]){
+      circle(128+77*s,39,24,'#173e39');circle(128+77*s,39,15,'#678c7c');
+      for(let i=0;i<5;i++)leaf(128+s*(95-i*12),187+i*11,s*.8,'#9bcf87',.62);
+    }
+    circle(128,233,16,'#d65936');sparkle(128,233,12,'#fff2c6');
+  }
+  if(frame==='opera'){
+    for(const s of [-1,1])for(let i=0;i<5;i++){
+      const a=i*.22+.52;leaf(128+s*Math.sin(a)*108,128+Math.cos(a)*108,-s*a,grad('#fee3a0','#bc463b'),.56);
+    }
+    flower(128,19,15,'#bb3931');for(const x of [103,153])sparkle(x,21,9,'#ffd477');
+  }
   if(frame==='plain'){for(let i=0;i<40;i++){const a=i*Math.PI/20;circle(128+Math.cos(a)*108,128+Math.sin(a)*108,1.25,'#fff9ea');}}
   if(frame==='ink'){for(const [a,b]of [[-.7,.7],[2.4,3.8]]){c.beginPath();c.arc(128,128,117,a,b);c.strokeStyle='#c4d1d0';c.lineWidth=1.6;c.stroke();}for(const y of [16,240])sparkle(128,y,5,'#d9e8e5');}
   if(frame==='jade'||frame==='gold'){for(const s of [-1,1])for(let i=0;i<6;i++){const a=(.25+i*.17)*Math.PI;const x=128+s*Math.sin(a)*111,y=128+Math.cos(a)*111;leaf(x,y,s*(-.4-i*.18),frame==='jade'?grad('#b8d7ac','#5c8c70'):grad('#ffe7a0','#bb904a'),.55);}if(frame==='gold'){shape(()=>{c.moveTo(107,22);c.lineTo(109,8);c.lineTo(120,17);c.lineTo(128,3);c.lineTo(137,17);c.lineTo(147,8);c.lineTo(149,22);},grad('#fff0b2','#c39847',0,30));circle(128,20,3,'#fff8dc');}}

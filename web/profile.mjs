@@ -6,12 +6,12 @@ export const AVATARS = {
 };
 export const FRAMES = {
   plain: '珍珠素环', jade: '翠竹青玉', gold: '桂冠流金', lilac: '紫藤花语',
-  ink: '月白银丝', star: '星河月冕', coral: '樱雨花笺', ice: '霜晶之约',
+  ink: '月白银丝', star: '星河月冕', coral: '樱雨花笺', ice: '霜晶之约', opera: '梨园流光', panda:'云游熊猫',
 };
 export const FREE_FRAMES = ['plain', 'lilac', 'ink'];
 export const FRAME_HINTS = {
   plain: '免费使用', lilac: '免费使用', ink: '免费使用', jade: '最高连击达到 8',
-  gold: '累计完成 30 局', star: '完成 100 个主线关卡', coral: '累计配对 1000 次', ice: '完成 7 天每日挑战',
+  gold: '累计完成 30 局', star: '完成 100 个主线关卡', coral: '累计配对 1000 次', ice: '完成 7 天每日挑战', opera:'集齐生旦净丑四枚戏印',panda:'累计七天赢得牌局',
 };
 export const validAvatar = value => Object.hasOwn(AVATARS, value);
 export const validFrame = value => Object.hasOwn(FRAMES, value);

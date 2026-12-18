@@ -12,12 +12,12 @@ export function weekKey(day) {
 const DAY = 86400000;
 export const SIGN_REWARDS = [
   { hint: 2, undo: 1, shuffle: 0 },
-  { hint: 1, undo: 2, shuffle: 0 },
-  { hint: 2, undo: 2, shuffle: 1 },
-  { hint: 2, undo: 3, shuffle: 0 },
-  { hint: 3, undo: 2, shuffle: 1 },
-  { hint: 2, undo: 3, shuffle: 1 },
-  { hint: 5, undo: 5, shuffle: 3 },
+  { hint: 0, undo: 1, shuffle: 0 },
+  { hint: 0, undo: 0, shuffle: 1 },
+  { hint: 1, undo: 0, shuffle: 0 },
+  { hint: 0, undo: 2, shuffle: 0 },
+  { hint: 1, undo: 0, shuffle: 0 },
+  { hint: 1, undo: 1, shuffle: 1 },
 ];
 export const TASKS = LIVEOPS.taskSets[0];
 export const EVENT_STAGES = LIVEOPS.events[0].stages;

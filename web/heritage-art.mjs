@@ -3,11 +3,19 @@ import { drawOperaStage } from './opera-art.mjs';
 // 山水底图静态缓存，月亮与枝条单独缓存后仅改变位置；装饰不参与点击或游戏状态。
 export function drawLandscape(c,width,height,theme='jade',ornaments=true) {
   if(theme==='opera'){drawOperaStage(c,width,height);return;}
-  const colors={jade:['#34594e','#172e2c','#99ad91'],plum:['#655567','#302d40','#ba9fae'],blue:['#426272','#203746','#9ab9bd']}[theme]||['#34594e','#172e2c','#99ad91'];
+  const colors={night:['#223856','#111d34','#99bada'],maple:['#904d40','#372023','#e9ae67'],jade:['#34594e','#172e2c','#99ad91'],plum:['#655567','#302d40','#ba9fae'],blue:['#426272','#203746','#9ab9bd']}[theme]||['#34594e','#172e2c','#99ad91'];
   c.save();c.scale(width/390,height/780);
   const g=c.createLinearGradient(0,0,240,780);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(0,0,390,780);
   const path=(fn,color)=>{c.beginPath();fn();c.closePath();c.fillStyle=color;c.fill();};
 
+  if(theme==='night'||theme==='maple'){
+    const night=theme==='night';
+    c.globalAlpha=night?.48:.27;
+    for(let i=0;i<(night?46:18);i++){
+      c.fillStyle=night?'#ffefc8':i%2?'#ffb257':'#ff8052';
+      c.beginPath();c.ellipse((i*157)%390,(i*i*29)%385,night?1:10,night?1:4,i*.63,0,Math.PI*2);c.fill();
+    }
+  }
   // 远山留出中部的字与牌面，用三层半透明山脊表现水墨远近。
   for(let layer=0;layer<3;layer++){
     const base=540+layer*65;c.globalAlpha=.09+layer*.035;

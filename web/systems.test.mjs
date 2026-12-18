@@ -144,7 +144,8 @@ test("first-clear and chapter rewards settle once even after refresh and replay"
   }
   assert.equal(save.unlocked, 11);
   assert.equal(first.chapter, 1);
-  assert.deepEqual(save.inventory, { hint: 35, undo: 50, shuffle: 17 });
+  // 第 4 关福运与第 7 关寻宝首胜分别额外给一次提示、一次撤销。
+  assert.deepEqual(save.inventory, { hint: 25, undo: 33, shuffle: 11 });
   const before = copy(save.inventory);
   assert.equal(
     settleWin(save, finish(levels[9]), 100, manifest.chapterReward).firstClear,

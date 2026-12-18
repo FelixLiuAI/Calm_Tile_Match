@@ -1,3 +1,7 @@
+import {lobbyView, lobbyLayout, lobbyTargets, moreLinks} from './lobby.mjs';
+import {skyPeriod, sceneItems, lobbyFaces} from './lobby-art.mjs';
+import {claimAvailable} from './engagement.mjs';
+
 import {GUIDE_CONFIG} from './liveops-config.mjs';
 import { startLantern, lanternView, turnLantern, hintLantern } from './lantern.mjs';
 import { recordFestivalWin, festivalViews } from './festivals.mjs';
@@ -8,12 +12,12 @@ import {readFileSync} from 'node:fs';
 import {CanvasGame} from './mini/ui.mjs';
 import {translate} from './i18n.mjs';
 const manifest=JSON.parse(readFileSync(new URL('./levels/manifest.json',import.meta.url)));
-function setup({freshGuides=false}={}){const map=new Map(),ctx=new Proxy({},{get:(_,key)=>key==='measureText'?text=>({width:String(text).length*8}):key==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});const canvas={getContext:()=>ctx};const p={canvas,storage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},info:()=>({width:360,height:640,dpr:1,top:88,bottom:30}),createCanvas:()=>canvas,requestFrame:()=>1,cancelFrame(){},onTouch(){},onHide(){},onShow(){},onResize(){},updateState:()=> 'current',version:'0.5.0'};const ui=new CanvasGame(p,{manifest});if(!freshGuides)ui.s.save.lifecycle.guides=Object.keys(GUIDE_CONFIG);return ui;}
+function setup({freshGuides=false}={}){const map=new Map(),ctx=new Proxy({},{get:(_,key)=>key==='measureText'?text=>({width:String(text).length*8}):key==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});const canvas={getContext:()=>ctx};const p={canvas,now:()=>Date.UTC(2026,11,18,4),storage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},info:()=>({width:360,height:640,dpr:1,top:88,bottom:30}),createCanvas:()=>canvas,requestFrame:()=>1,cancelFrame(){},onTouch(){},onHide(){},onShow(){},onResize(){},updateState:()=> 'current',version:'0.5.0'};const ui=new CanvasGame(p,{manifest});if(!freshGuides)ui.s.save.lifecycle.guides=Object.keys(GUIDE_CONFIG);return ui;}
 
 test('all Canvas menus render in both languages and keep hit regions within small-screen panel',()=>{
   const ui=setup();ui.guide={title:'每天一局新挑战',text:'每天一局新挑战'};
-  for(const lang of ['zh','en'])for(const panel of ['play-garden','lantern','lantern-levels','deck-preview','collection','decks','quests','quest-intro','garden','play-notes','settings','levels','chapters','signin','tasks','event','festivals','supplies','achievements','themes','ranks','seasons','daily','months','profile','records','receipts','help','updates','about','campaign','guide']){
-    ui.s.save.settings.language=lang;ui.panel=panel;ui.scroll=0;ui.draw(1000);
+  for(const lang of ['zh','en'])for(const panel of ['panorama','climb','hunt','show','fortune','album','more','rewards','play-garden','lantern','lantern-levels','deck-preview','collection','decks','quests','quest-intro','garden','play-notes','settings','levels','chapters','signin','tasks','event','festivals','supplies','achievements','themes','ranks','seasons','daily','months','profile','records','receipts','help','updates','about','campaign','guide']){
+    ui.s.save.settings.language=lang;ui.s.save.settings.large=true;ui.panel=panel;ui.scroll=0;ui.draw(1000);
     assert.ok(ui.panelData().title,`${lang}/${panel}`);
     for(const r of ui.targets){assert.ok(r.x>=0&&r.x+r.w<=390);assert.ok(r.y>=ui.top&&r.y+r.h<=ui.height-ui.bottom,`${lang}/${panel}`);}
     ui.scroll=ui.maxScroll;ui.draw(1100);
@@ -67,7 +71,7 @@ test('Canvas batch claim reports gains once without replacing selected profile o
 
 // 首页使用真实微信安全区尺寸，新增目标卡不能挤掉菜单和底部说明。
 test('home primary action, focus card and menu remain inside 360x640 safe area',()=>{
- const ui=setup();for(const lang of ['zh','en']){ui.s.save.settings.language=lang;ui.screen='home';ui.panel=null;ui.draw(1000);assert.equal(ui.targets.length,11);for(const r of ui.targets)assert.ok(r.y>=ui.top&&r.y+r.h<=ui.height-ui.bottom-48,JSON.stringify(r));}
+ const ui=setup();for(const lang of ['zh','en']){ui.s.save.settings.language=lang;ui.screen='home';ui.panel=null;ui.draw(1000);assert.equal(ui.targets.length,10);assert.deepEqual(ui.targets.slice(-4).map(r=>r.id),['levels','daily','rewards','more']);for(const r of ui.targets)assert.ok(r.y>=ui.top&&r.y+r.h<=ui.height-ui.bottom,JSON.stringify(r));}
 });
 
 test('Canvas English copy wraps whole words while Chinese and long words still fit',()=>{
@@ -77,9 +81,9 @@ test('Canvas English copy wraps whole words while Chinese and long words still f
 // 收藏必须实际解锁才允许换装，界面动作应与保存状态一致。
 test('Canvas collection claim, placement and deck equip persist without spending tools',()=>{
  const ui=setup();ui.s.save.completed[1]={score:100,elapsed:10};const before={...ui.s.save.inventory};
- ui.open('collection');ui.panelData().rows.find(r=>r.label==='收藏并摆放').action();
+ ui.s.importSave(ui.s.save);ui.open('collection');
  assert.deepEqual(ui.s.save.collection.claimed,['treasure-1']);assert.deepEqual(ui.s.save.collection.placed,['treasure-1']);
- ui.open('decks');const rows=ui.panelData().rows,index=rows.findIndex(r=>r.text==='四时花木');assert.ok(index>=0);rows.slice(index).find(r=>r.label==='使用这套牌面').action();assert.equal(ui.s.save.settings.deck,'botanical');
+ ui.open('decks');const rows=ui.panelData().rows,index=rows.findIndex(r=>r.text?.includes('四时花木'));assert.ok(index>=0);rows.slice(index).find(r=>r.label==='使用这套牌面').action();assert.equal(ui.s.save.settings.deck,'botanical');
  ui.previewDeck='botanical';ui.open('deck-preview');assert.equal(ui.panelData().rows.filter(r=>r.faces).flatMap(r=>r.faces).length,18);
  ui.open('collection');ui.panelData().rows.find(r=>r.label==='收起').action();assert.deepEqual(ui.s.save.collection.placed,[]);assert.deepEqual(ui.s.save.inventory,before);assert.equal(ui.s.failedSave,false);
 });
@@ -128,7 +132,7 @@ test('Canvas lantern milestones show earned rewards, persist a single claim and 
 
 test('first-entry guides cover direct routes, acknowledge on dismissal, persist and remain rereadable',()=>{
  const ui=setup({freshGuides:true}),original={...ui.s.save.inventory};
- for(const panel of ['lantern','quests','collection','decks','festivals','event','daily','achievements','ranks']){
+ for(const panel of ['lantern','quests','festivals','event','daily','achievements','ranks']){
   ui.open(panel);assert.equal(ui.panel,'guide',panel);const id=ui.guideId;
   assert.ok(!ui.s.save.lifecycle.guides.includes(id),'opening alone must not acknowledge');
   ui.panelData().rows.find(r=>r.label==='跳过说明').action();assert.equal(ui.panel,panel);assert.ok(ui.s.save.lifecycle.guides.includes(id));
@@ -138,10 +142,160 @@ test('first-entry guides cover direct routes, acknowledge on dismissal, persist 
  assert.deepEqual(restored.s.save.inventory,original);assert.equal(restored.s.save.game,null);
  restored.open('settings');restored.panelData().rows.find(r=>r.label==='功能说明').action();assert.equal(restored.panel,'guide-list');assert.ok(restored.panelData().rows.some(r=>r.text===GUIDE_CONFIG.lantern.text));
  for(const lang of ['zh','en']){restored.s.save.settings.language=lang;restored.draw(1000);restored.scroll=restored.maxScroll;restored.draw(1200);for(const t of restored.targets)assert.ok(t.y>=restored.top&&t.y+t.h<=restored.height-restored.bottom);}
- for(const guide of Object.values(GUIDE_CONFIG)){assert.notEqual(translate(guide.title,'en'),guide.title);assert.notEqual(translate(guide.text,'en'),guide.text);}
+ for(const guide of Object.values(GUIDE_CONFIG)){assert.notEqual(translate('en',guide.title),guide.title);assert.notEqual(translate('en',guide.text),guide.text);}
 });
 test('an interrupted first-entry guide returns on restart and collection goals open the correct courtyard',()=>{
  const ui=setup({freshGuides:true});ui.open('lantern');
  const restored=new CanvasGame(ui.p,{manifest});restored.open('lantern');assert.equal(restored.panel,'guide');restored.close();
- restored.openCollectionTarget({court:2});assert.equal(restored.panel,'guide');restored.close();assert.equal(restored.panel,'collection');assert.equal(restored.s.save.collection.court,2);
+ restored.openCollectionTarget({court:2});assert.equal(restored.panel,'collection');assert.equal(restored.s.save.collection.court,2);
+});
+
+test('win to equip, collection, and ranks always returns to an actionable settlement',async()=>{
+ const ui=setup({freshGuides:true});
+ const level=JSON.parse(readFileSync(new URL('./levels/pack-0001.json',import.meta.url))).levels[0];
+ ui.s.catalog.get=()=>structuredClone(level);ui.s.save.settings.motion=false;ui.s.save.settings.autoFinish=false;
+ ui.s.save.lessonDone=true;await ui.start(1);
+ for(const id of level.solution)ui.take(id);
+ assert.equal(ui.panel,'win');
+ const press=label=>{const row=ui.panelData().rows.find(r=>r.label===label);assert.ok(row&&!row.disabled,label);row.action();};
+ press('立即使用');assert.equal(ui.panel,'win');assert.equal(ui.s.save.settings.deck,'botanical');
+ press('查看山水游记');assert.equal(ui.panel,'collection');ui.close();assert.equal(ui.panel,'win');
+ press('排行榜');assert.equal(ui.panel,'guide');ui.close();assert.equal(ui.panel,'ranks');ui.close();
+ assert.equal(ui.panel,'win');assert.ok(ui.panelData().rows.some(r=>r.label==='第 2 关'));
+});
+test('daily replacement names the right save and a cancelled replacement keeps the old tray',async()=>{
+ const ui=setup();ui.s.save.settings.motion=false;ui.s.now=()=>Date.parse('2026-12-17T15:00:00+08:00');
+ await ui.start(null,'2026-12-17');const before=structuredClone(ui.s.game);
+ ui.p.confirm=async(title,body)=>{assert.equal(title,'更换挑战？');assert.ok(body.includes('主线牌局不受影响'));return false;};
+ await ui.start(null,'2026-12-16');assert.equal(ui.s.game.dailyDate,before.dailyDate);assert.deepEqual(ui.s.game.tiles,before.tiles);
+ ui.p.confirm=async()=>true;await ui.start(null,'2026-12-16');assert.equal(ui.s.game.dailyDate,'2026-12-16');
+});
+
+test('all campaign boards fit a 360 by 640 safe area with readable tile widths',()=>{
+ const ui=setup();
+ for(const pack of manifest.packs){
+  const levels=JSON.parse(readFileSync(new URL('./levels/'+pack.file,import.meta.url))).levels;
+  for(const g of levels){
+   ui.s.game=g;
+   for(const r of ui.layout().values()){
+    assert.ok(r.w*ui.scale>=32,g.number);
+    assert.ok(r.y>ui.top+160&&r.y+r.h<ui.height-ui.bottom-51,g.number);
+    assert.ok(r.x>=0&&r.x+r.w<=390,g.number);
+   }
+  }
+ }
+});
+test('a new player finds and tries Opera without touching the campaign, lost panels return to recovery',async()=>{
+ const ui=setup({freshGuides:true});ui.s.save.settings.motion=false;
+ await ui.start();const prior=structuredClone(ui.s.game);
+ ui.open('decks');
+ assert.equal(ui.panel,'decks');assert.equal(ui.panelData().rows.find(r=>r.deck).deck,'opera');
+ ui.panelData().rows.find(r=>r.label==='免费试玩').action();
+ assert.equal(ui.trial.id,'opera');ui.draw(1050);
+ ui.panelData().rows.find(r=>r.label==='春风破冰').action();ui.draw(1100);
+ assert.equal(ui.trial.kind,2);
+ ui.panelData().rows.find(r=>r.label==='去收集').action();
+ assert.ok(ui.panelData().rows.some(r=>r.text?.includes('20 关')));
+ assert.deepEqual(ui.s.game,prior);assert.equal(ui.s.save.settings.deck,'classic');
+ ui.s.game.status='lost';ui.open('supplies');ui.close();assert.equal(ui.panel,'lost');
+});
+
+test('home keeps all ten taps disjoint within the safe area on short and tall phones',()=>{
+ for(const [h,top,bottom] of [[630,100,34],[693,95,33],[844,106,46],[960,92,30],[980,5,0]]){
+  const areas=lobbyTargets(lobbyLayout(h,top,bottom),{goal:{action:'play'}},s=>s);
+  for(const [i,a] of areas.entries()){
+   assert.ok(a.y>=top&&a.y+a.h<=h-bottom&&a.h>=44&&a.x>=0&&a.x+a.w<=390);
+   for(const b of areas.slice(i+1))assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
+  }
+ }
+});
+test('more sheet reaches each feature directly, previews the quest requirement and dismisses outside',()=>{
+ for(const [i,id] of ['album','lantern','quests','ranks'].entries()){
+  const ui=setup();ui.draw(1000);ui.targets.find(t=>t.id==='more').action();ui.draw(1100);
+  assert.equal(ui.panel,'more');assert.equal(ui.panelData().rows[2].detail,'主线过 3 关开放');
+  ui.targets[0].action();assert.ok(!ui.panel);
+  ui.open('more');ui.draw(1200);ui.targets[2+i].action();assert.equal(ui.panel,id);
+  assert.equal(ui.s.save.unlocked,1);
+ }
+});
+test('home progress prompts, actual reward dot, deck and placed decorations use the local save',()=>{
+ const save=setup({freshGuides:true}).s.save,now=Date.UTC(2026,11,18,3);
+ const read=()=>lobbyView(save,1000,now,s=>s);
+ assert.equal(read().goal.action,'play');assert.equal(read().dot,false);
+ save.completed[1]=true;assert.equal(read().dot,true);
+ claimAvailable(save,now);assert.equal(read().dot,false);
+ for(let i=2;i<=10;i++){
+  save.completed[i]=true;
+  if(i===3){assert.equal(read().goal.action,'quests');assert.doesNotMatch(moreLinks(save)[2].detail,/开放/);}
+  if(i===5)assert.equal(read().goal.action,'daily');
+  if(i===10)assert.equal(read().goal.action,'chapter-one');
+ }
+ save.completed[11]=true;
+ save.collection.claimed=[1,2,3,4,5].map(i=>'treasure-'+i);assert.equal(read().goal.action,'opera');
+ save.collection.claimed.push('treasure-6');assert.equal(read().goal.action,'decks');
+ save.settings.deck='opera';assert.notEqual(read().goal.action,'decks');
+ assert.notDeepEqual(lobbyFaces(save.settings.deck),lobbyFaces('classic'));
+ save.collection.placed=['treasure-1'];assert.equal(sceneItems(save)[0].name,'青竹');
+ save.collection.placed=[];assert.equal(sceneItems(save).length,0);
+ assert.deepEqual([5,9,16,19].map(h=>skyPeriod(Date.UTC(2026,11,18,h-8))),['dawn','day','dusk','night']);
+});
+
+test('chapter completion opens the completed chapter and regular map still follows progress',()=>{
+ const ui=setup();ui.s.save.unlocked=11;
+ for(let i=1;i<=10;i++)ui.s.save.completed[i]=true;
+ ui.draw(1000);ui.targets.find(t=>t.id==='chapter-one').action();
+ assert.equal(ui.panel,'levels');assert.equal(ui.levelPage,0);
+ ui.close();ui.homeAction('levels');assert.equal(ui.levelPage,1);
+});
+
+test('all album and rewards tabs are reachable on short screens, including role and seasonal destinations',()=>{
+ const ui=setup();
+ for(const lang of ['zh','en'])for(const panel of ['album','rewards']){
+  ui.s.save.settings.language=lang;ui.open(panel);
+  for(let tab=0;tab<4;tab++){
+   ui.hubTab=tab;ui.scroll=0;ui.draw(1000);
+   const rows=ui.panelData().rows;
+   assert.ok(rows.some(row=>panel==='album'?row.entry:row.card));
+   ui.scroll=ui.maxScroll;ui.draw(1200);
+   for(const target of ui.targets)assert.ok(target.y>=ui.top&&target.y+target.h<=ui.height-ui.bottom);
+  }
+ }
+ ui.open('album');ui.hubTab=2;
+ const entries=ui.panelData().rows.map(r=>r.entry).filter(Boolean);
+ ui.enterAlbum(entries.find(e=>e.page===3));assert.equal(ui.panel,'levels');assert.equal(ui.levelPage,3);
+ ui.enterAlbum(entries.find(e=>e.event===FESTIVALS[1].id));assert.equal(ui.panel,'festivals');
+ assert.equal(ui.festivalId,FESTIVALS[1].id);ui.draw(1500);
+});
+
+test('first landscape is optional, selectable and persists on restart',()=>{
+ const ui=setup(),s=ui.s.save;
+ ui.open('panorama');assert.ok(!ui.panelData().rows.some(r=>r.go==='wear-scene'));
+ for(let n=1;n<=20;n++)s.completed[n]={elapsed:32,score:300};
+ ui.open('panorama');ui.draw(1500);
+ ui.panelData().rows.find(r=>r.go==='wear-scene').action();
+ assert.equal(ui.panel,null);
+ const restored=new CanvasGame(ui.p,{manifest});
+ assert.equal(restored.s.save.voyage.scene,0);
+ restored.open('panorama');restored.panelData().rows.find(r=>r.go==='wear-scene').action();
+ assert.equal(restored.s.save.voyage.scene,-1);
+});
+
+test('weekend treasure opens a separate playable memory board only after three different clears',()=>{
+ const ui=setup();ui.s.now=()=>Date.parse('2026-12-19T12:00:00+08:00');
+ ui.s.save.voyage.week='2026-12-14';ui.open('hunt');
+ assert.ok(!ui.panelData().rows.some(r=>r.go==='secret'));
+ ui.s.save.voyage.weekend=['m1','m2','m3'];
+ ui.panelData().rows.find(r=>r.go==='secret').action();
+ assert.equal(ui.panel,'trial');assert.equal(ui.trial.secret,'2026-12-14');ui.draw(1600);
+});
+
+test('calendar aligns Mondays, handles leap years, disables future dates and starts selected day',()=>{
+ const ui=setup();ui.open('daily');ui.month='2024-02';
+ const calendar=()=>ui.panelData().rows.find(r=>r.calendar).calendar;
+ assert.equal(calendar().offset,3);assert.equal(calendar().count,29);
+ ui.month='2026-12';ui.draw(1000);ui.scroll=ui.maxScroll;ui.draw(1400);
+ const cells=ui.targets.filter(t=>t.w===44);
+ assert.equal(cells.filter(t=>t.disabled).length,13);
+ let chosen;ui.start=(_,date)=>{chosen=date;};
+ cells.filter(t=>!t.disabled).at(-1).action();assert.equal(chosen,'2026-12-18');
 });

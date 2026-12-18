@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../../wechat/dist/',import.meta.url));
@@ -14,9 +14,9 @@ test('built WeChat game boots, renders and survives hide/show without DOM, fetch
   const cache=new Map();function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const wrapped=vm.runInContext('(function(require,module,exports){'+readFileSync(file,'utf8')+'\n})',sandbox,{filename:file});wrapped(url=>load(path.resolve(path.dirname(file),url)),module,module.exports);return module.exports;}
   load(path.join(root,'game.js'));
   const frame=(time)=>{const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(time));};
-  frame(100);assert.ok(drawn.includes('CALM TILE MATCH'));
+  frame(100);assert.ok(drawn.includes('悠悠闯关乐'));
   // 点击新用户首页的开始按钮，验证构建产物真正走到教学绘制。
-  const point={clientX:195,clientY:322};events.start({touches:[point]});events.end({changedTouches:[point]});frame(1500);frame(1600);
+  const point={clientX:195,clientY:660};events.start({touches:[point]});events.end({changedTouches:[point]});frame(1500);frame(1600);
   assert.ok(drawn.some(text=>String(text).includes('配对教学')));
   events.hide();assert.equal(frames.size,0);assert.ok(storage.has('calm-tile-match.wechat.v1'));
   events.show();frame(2200);events.resize();frame(2300);
@@ -27,6 +27,10 @@ test('built WeChat game boots, renders and survives hide/show without DOM, fetch
 test('release package is offline, has no debug command and stays within internal package budget',()=>{
   const report=JSON.parse(readFileSync(new URL('../../wechat/build-report.json',import.meta.url)));
   assert.equal(report.levels,1000);assert.ok(report.bytes<4*1024*1024);
-  const source=readFileSync(path.join(root,'src/mini/ui.js'),'utf8');assert.equal(source.includes('debugComplete'),false);assert.equal(source.includes('data-action'),false);
+  // 扫描整包而非只看按钮是否显示，覆盖入口、平台开关、跳关、调试翻译与库存函数。
+  for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.js'))){
+    assert.doesNotMatch(file,/debug/i);
+    assert.doesNotMatch(readFileSync(path.join(root,file),'utf8'),/debug|一键完成当前局|解锁并使用京剧主题|仅本机调试|data-action/i,file);
+  }
   const project=JSON.parse(readFileSync(path.join(root,'project.config.json')));assert.equal(project.compileType,'game');assert.equal(project.setting.urlCheck,true);
 });

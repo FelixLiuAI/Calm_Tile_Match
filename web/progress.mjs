@@ -1,6 +1,9 @@
+import {emptyVoyage,normalizeVoyage} from './voyage.mjs';
+import {stageBonus,stageFeat} from './stages.mjs';
+import { emptyAdventure, normalizeAdventure, finishStreak, checkStar } from './adventure.mjs';
 import { emptyLantern, normalizeLantern } from './lantern.mjs';
 import { emptyFestivals, normalizeFestivals } from './festivals.mjs';
-import { emptyCollection, normalizeCollection, deckOwned } from './collection.mjs';
+import { emptyCollection, normalizeCollection, deckOwned, DECKS, collectEarned } from './collection.mjs';
 import { emptyRetention, normalizeRetention, trackTool } from './retention.mjs';
 import { markTool } from './challenge.mjs';
 import { emptyLifecycle, normalizeLifecycle, activeClock } from "./lifecycle.mjs";
@@ -29,12 +32,15 @@ export const defaults = () => ({
     operaStage:true,
     sound: true,
     vibration: false,
+    large:false,
     motion: true,
     autoFinish: true,
   },
   game: null,
   questGame:null,
   collection:emptyCollection(),
+  adventure:emptyAdventure(),
+  voyage:emptyVoyage(),
   dailyGame: null,
   journey: emptyJourney(),
   retention: emptyRetention(),
@@ -76,15 +82,16 @@ export function normalizeSave(raw) {
   // 根据连续通关记录计算解锁，避免损坏的 unlocked 字段越过未完成关卡。
   while (data.completed[data.unlocked] && data.unlocked < MAX_LEVELS)
     data.unlocked++;
-  data.lessonDone = raw.lessonDone === true;
-  for (const key of ["sound", "vibration", "motion", "autoFinish", "operaStage"])
+  // 地图可直接选第 1 关，已有主线通关记录的玩家继续时不应再回到教学。
+  data.lessonDone = raw.lessonDone === true || !!data.completed[1];
+  for (const key of ["large", "sound", "vibration", "motion", "autoFinish", "operaStage"])
     if (typeof raw.settings?.[key] === "boolean")
       data.settings[key] = raw.settings[key];
   for (const [key, values] of Object.entries({
     language: ["zh", "en"],
-    theme: ["jade", "plum", "blue"],
+    theme: ["jade", "plum", "blue", "night", "maple"],
     face: ["simple", "classic"],
-    deck:["classic","botanical","tea","animals","opera"],
+    deck:DECKS.map(d=>d.id),
   }))
     if (values.includes(raw.settings?.[key]))
       data.settings[key] = raw.settings[key];
@@ -127,11 +134,23 @@ export function normalizeSave(raw) {
   data.festivals=normalizeFestivals(raw.festivals);
   data.lantern=normalizeLantern(raw.lantern);
   data.collection=normalizeCollection(raw.collection);
-  if(!deckOwned(data,data.settings.deck))data.settings.deck='classic';
+  data.adventure=normalizeAdventure(raw.adventure);
+  data.voyage=normalizeVoyage(raw.voyage,data);
+
   data.retention = normalizeRetention(raw.retention);
   data.ranking = normalizeRanking(raw.ranking);
   data.lifecycle = normalizeLifecycle(raw.lifecycle);
   data.journey = normalizeJourney(raw.journey, data.completed, data.settings.theme);
+  // 旧档的日期挑战已经有真实通关记录，按对应月份补记纪念章，不补发道具。
+  if(raw.voyage===undefined){
+    const monthly=new Map();
+    for(const date of Object.keys(data.journey.daily)){
+      const month=date.slice(0,7),count=(monthly.get(month)||0)+1;
+      monthly.set(month,count);
+      if(count===5)data.voyage.stamps.push('month-'+month);
+    }
+    data.voyage.best=data.adventure.streak;
+  }
   if (raw.localProfile !== undefined) {
     if (!validProfile(raw.localProfile)) throw Error("Invalid local profile");
     data.localProfile = copy(raw.localProfile);
@@ -182,6 +201,7 @@ export function normalizeSave(raw) {
   } catch {
     discardedGame = true;
   }
+  if(data.lessonDone&&data.completed[1]&&data.game?.lesson)data.game=null;
   if (data.game && !data.game.lesson && data.game.level > data.unlocked) {
     data.game = null;
     discardedGame = true;
@@ -206,6 +226,9 @@ export function normalizeSave(raw) {
     for (const step of game.history) if (step.lastMatch > activeClock(game)) step.lastMatch = activeClock(game);
     game.clockVersion = 1;
   }
+  // 老存档只有历史完成记录也可补齐，无需重复通关或重新领取。
+  collectEarned(data);
+  if(!deckOwned(data,data.settings.deck))data.settings.deck='classic';
   return { data, discardedGame, migrated: raw.version !== SAVE_VERSION };
 }
 function addReward(data, reward) {
@@ -222,10 +245,15 @@ export function spendTool(data, game, operation) {
   syncTools(data, game);
   const before={...game.tools};
   const result = operation(game);
-  for(const kind of TOOL_KEYS)if(game.tools[kind]<before[kind]){markTool(game,kind);trackTool(data,game);}
+  for(const kind of TOOL_KEYS)if(game.tools[kind]<before[kind]){if(kind==='undo')game.usedUndo=true;markTool(game,kind);trackTool(data,game,kind);}
+  if(game.playAudit&&(Array.isArray(result)?result.length:result))game.playAudit.clean=false;
   // 核心层只在操作成功时扣除；无配对、无历史、锁定洗牌都不能扣库存。
   data.inventory = { ...game.tools };
   return result;
+}
+// 首章保留原补给，其后按章给提示和撤销，奇数章额外给洗牌。地图与两端结算共用。
+export function chapterPrize(chapter,configured){
+  return chapter===1?configured:{hint:1,undo:1,shuffle:chapter%2};
 }
 export function settleWin(data, game, total, chapterReward) {
   if (
@@ -237,6 +265,7 @@ export function settleWin(data, game, total, chapterReward) {
   )
     return null;
   if (!validReward(chapterReward)) throw Error("Invalid chapter reward");
+  if(game.level===1)data.lessonDone=true;
   const old = data.completed[game.level];
   const reward = { hint: 0, undo: 0, shuffle: 0 };
   data.completed[game.level] = {
@@ -244,9 +273,16 @@ export function settleWin(data, game, total, chapterReward) {
     elapsed: Math.min(old?.elapsed ?? Infinity, game.elapsed),
   };
   if (!old) {
-    const firstReward = validReward(game.reward)
+    // 首章保留教学补给。之后按短缺品种发一件，库存充足时只增加游历经验。
+    const short=['hint','undo','shuffle'].find(k=>data.inventory[k]<({hint:5,undo:6,shuffle:2})[k]);
+    const firstReward = game.level>10 ? {hint:+(short==="hint"),undo:+(short==="undo"),shuffle:+(short==="shuffle")} : game.level>3
+      ? {hint:+(game.level%2===0&&game.level%10!==0),undo:game.level%2,shuffle:+(game.level%10===0)}
+      : validReward(game.reward)
       ? game.reward
       : { hint: 2, undo: 3, shuffle: 1 };
+    // 特殊关奖励复用首次通关记录。重玩、恢复已结算存档均不会重复领取。
+    const bonus=stageBonus(game);
+    if(bonus){addReward(data,{hint:0,undo:0,shuffle:0,[bonus]:1});reward[bonus]++;}
     addReward(data, firstReward);
     for (const key of TOOL_KEYS) reward[key] += firstReward[key];
   }
@@ -262,11 +298,16 @@ export function settleWin(data, game, total, chapterReward) {
   ) {
     data.chapters[chapter] = true;
     chapterUnlocked = chapter;
+    chapterReward=chapterPrize(chapter,chapterReward);
     addReward(data, chapterReward);
     for (const key of TOOL_KEYS) reward[key] += chapterReward[key];
   }
   while (data.completed[data.unlocked] && data.unlocked < total)
     data.unlocked++;
+  const star=checkStar(data,game),chest=old?null:finishStreak(data,game);
   syncTools(data, game);
-  return { firstClear: !old, chapter: chapterUnlocked, reward };
+  const feat=stageFeat(game)&&!data.voyage.feats.includes(game.level)&&data.voyage.feats.length<1000;
+  if(feat)data.voyage.feats.push(game.level);
+  data.voyage.best=Math.max(data.voyage.best,data.adventure.streak);
+  return { feat, star, chest, firstClear: !old, chapter: chapterUnlocked, reward, ...collectEarned(data) };
 }

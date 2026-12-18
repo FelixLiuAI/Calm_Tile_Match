@@ -10,7 +10,11 @@ export function debugUnlockDeck(save, id, hostname) {
     if (save.collection.claimed.length >= deck.need) break;
     if (!save.collection.claimed.includes(item.id)) save.collection.claimed.push(item.id);
   }
-  return equipDeck(save, id);
+  // 调试试穿不标记玩家已浏览新牌面，保留此前的发现提示。
+  const seen=save.collection.deckSeen;
+  const ok=equipDeck(save,id);
+  save.collection.deckSeen=seen;
+  return ok;
 }
 
 export function debugComplete(game) {
@@ -23,6 +27,8 @@ export function debugComplete(game) {
   game.score += remainingPairs * 100;
   game.combo = 0;
   game.status = 'won';
+  // 测试跳关仍显示普通结算，但不作为实际完成无撤销挑战或连胜的依据。
+  if(game.playAudit)game.playAudit.starEligible=false;
   game.debugCompleted = true;
   return true;
 }

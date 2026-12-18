@@ -1,6 +1,6 @@
 // 首版离线运营配置。修改下一期配置不会改变已开始周期的任务/活动快照。
 export const LIVEOPS = {
-  version: 2,
+  version: 3,
   anchorDay: '2026-11-30',
   taskSets: [
     [
@@ -54,13 +54,29 @@ export const LIVEOPS = {
   ],
 };
 const cycleIndex = (period, unit, length) => ((Math.floor((Date.parse(period) - Date.parse(LIVEOPS.anchorDay)) / unit) % length) + length) % length;
-export const tasksForDay = day => structuredClone(LIVEOPS.taskSets[cycleIndex(day, 86400000, LIVEOPS.taskSets.length)]);
-export const eventForWeek = week => structuredClone(LIVEOPS.events[cycleIndex(week, 7 * 86400000, LIVEOPS.events.length)]);
+// 新周期降低重复道具产出，不动存档中的在途任务与历史补发。
+const small=(kind,n=1)=>({hint:0,undo:0,shuffle:0,[kind]:n});
+const variants=[
+ [['pairs',16,'配对 16 次'],['clears',2,'完成 2 个不同关卡'],['combo',5,'达成 5 连击']],
+ [['combo',3,'达成 3 连击'],['challenges',1,'完成 1 个日期挑战'],['pairs',32,'配对 32 次']],
+ [['clears',1,'完成 1 个主线关卡'],['pairs',18,'配对 18 次'],['combo',4,'达成 4 连击']]
+].map((set,i)=>set.map(([metric,target,name],j)=>({id:'trip-'+i+'-'+j,metric,target,name,reward:small(['hint','undo','shuffle'][j])})));
+export const tasksForDay = day => {
+ if(day<'2026-12-18')return structuredClone(LIVEOPS.taskSets[cycleIndex(day,86400000,LIVEOPS.taskSets.length)]);
+ const sets=[...LIVEOPS.taskSets,...variants];
+ const tasks=structuredClone(sets[(cycleIndex(day,86400000,sets.length)+5)%sets.length]);
+ return tasks.map((task,i)=>({...task,reward:small(['hint','undo','shuffle'][i])}));
+};
+export function eventForWeek(week){
+ const event=structuredClone(LIVEOPS.events[cycleIndex(week,7*86400000,LIVEOPS.events.length)]);
+ if(week>='2026-12-14')event.stages.forEach((s,i)=>{s.reward=small(['hint','undo','shuffle'][i],i===2?1:2);});
+ return event;
+}
 export const GUIDE_CONFIG = {
-  lantern: { title:'先点亮第一盏灯', text:'点击道路顺时针旋转，让灯源连到所有灯笼。两块道路的接口要对齐。没有倒计时，提示和撤销免费；通关能获得永久里程碑与庭院藏品。' },
-  quests: { title:'带着金钥去游园', text:'完成 3 个主线关卡后开启。先消除钥匙牌开锁，再学习配对催花；每种机关入场前都有说明。游历与主线分别保存，通关可以收集庭院藏品。' },
-  collection: { title:'把旅途收获摆进庭院', text:'主线、每日挑战、机关游历和灯阵都能带来藏品。同一藏品的多条条件任选其一，达标后领取并摆放；藏品不会消耗，累计数量还能解锁整套牌面。' },
-  decks: { title:'换一套喜欢的牌面', text:'先预览全部图案，再选择使用。收藏 1、4、6、8 件藏品依次解锁花木、茶点、京剧与动物牌面；只换外观，配对规则不变。' },
+  lantern: { title:'先点亮第一盏灯', text:'点击道路顺时针旋转，让灯源连到所有灯笼。两块道路的接口要对齐。没有倒计时，提示和撤销免费；通关能获得永久里程碑与旅途藏品。' },
+  quests: { title:'带着金钥去探索', text:'完成 3 个主线关卡后开启。先消除钥匙牌开锁，再学习配对催花；每种机关入场前都有说明。游历与主线分别保存，通关可以收集旅途藏品。' },
+  collection: { title:'把旅途收获摆进画卷', text:'藏品就是画卷里的风物。比如过第 1 关得青竹，自动摆进画卷，还会解锁花木牌面。收起不影响数量。' },
+  decks: { title:'换一套喜欢的牌面', text:'想换京剧？先免费试玩。过关自动得风物，集齐 6 件后点「使用这套牌面」。点「去收集」就能找到下一件。' },
   festivals: { title:'逛灯会，留住纪念', text:'节日按公布日期开放，可选麻将或灯阵完成任务。先收取灯笼，再领取灯景奖励；同一奖励只领一次，纪念章永久保留。活动外仍可免费玩灯阵。' },
   event: { title:'按自己的节奏领收获', text:'每日任务与每周活动随本机日期更新。完成目标后可手动领取或一键领取；不需要连续登录，也不用为参与活动购买门票。' },
   shuffle: { title: '洗牌已解锁', text: '洗牌会重新排列剩余牌，并把托盘里的牌一起放回。每次消耗一个洗牌道具，不能撤销洗牌。' },

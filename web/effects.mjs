@@ -155,13 +155,13 @@ export function pulse(element, kind, enabled) {
   return runMotion(enabled,fx=>fx.play(element,frames,{duration:kind==='warning'?220:260}),'feedback');
 }
 export function enterHome(home, enabled) {
-  return runMotion(enabled,fx=>Promise.all(['.home-content','.home-actions'].map((selector,index)=>fx.play(home.querySelector(selector),[{transform:'translateY(12px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:220,delay:index*45}))),'screen');
+  return runMotion(enabled,fx=>Promise.all(['#home-art'].map((selector,index)=>fx.play(home.querySelector(selector),[{transform:'translateY(12px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:220,delay:index*45}))),'screen');
 }
 export function enterPanel(modal, fresh, enabled) {
   cancelEffects('panel');
   return runMotion(enabled,fx=>{
     const work=[fx.play(fresh?modal:modal.querySelector('#modal-content'),fresh?[{transform:'translateY(14px) scale(.96)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1}]:[{opacity:.4},{opacity:1}],{duration:fresh?190:110})];
-    [...modal.querySelectorAll('.task-card,.league-row,.level-grid button,.sign-grid > div')].slice(0,10).forEach((element,index)=>work.push(fx.play(element,[{transform:'translateY(6px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:160,delay:index*12})));
+    [...modal.querySelectorAll('.task-card,.journey-art,.travel-card,.album-item,.league-row,.level-grid button,.sign-grid > div')].slice(0,10).forEach((element,index)=>work.push(fx.play(element,[{transform:'translateY(6px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:160,delay:index*12})));
     return Promise.all(work);
   },'panel');
 }

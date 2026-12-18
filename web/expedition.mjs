@@ -1,8 +1,9 @@
+import { collectEarned } from './collection.mjs';
 import { GARDEN_RULES } from './mechanics.mjs';
 import { gameFromLevel, verifySolution, copy } from './core.mjs';
 import { FACES } from './level-format.mjs';
 export const QUEST_COUNT=24;
-export const QUEST_TITLES=['初识金钥','双门迎客','曲径开门','竹影寻钥','连环小径','桥畔两门','回廊寻宝','竹庭开宴','初见花苞','花间露珠','双枝含苞','莲池初绽','绕池寻芳','层层花开','花径回环','荷塘盛景','钥启花开','梅院双径','花影重门','月下寻芳','庭前连环','繁花曲廊','四时同游','游园圆满'];
+export const QUEST_TITLES=['初识金钥','双门迎客','曲径开门','竹影寻钥','连环小径','桥畔两门','回廊寻宝','竹庭开宴','初见花苞','花间露珠','双枝含苞','莲池初绽','绕池寻芳','层层花开','花径回环','荷塘盛景','钥启花开','梅院双径','花影重门','月下寻芳','庭前连环','繁花曲廊','四时同游','游历圆满'];
 // 24 个独立配置：三条双列小径，按阅读顺序引入单机关、多机关和组合。
 // 每对牌的布局与依赖经过真实 pick 重放验证；不把主线随机局当作机关教学。
 function design(n){
@@ -32,6 +33,6 @@ export function settleQuest(save,g){
  const old=save.collection.quests[g.questId],reward=old?{hint:0,undo:0,shuffle:0}:{hint:1,undo:1,shuffle:0};
  save.collection.quests[g.questId]={score:Math.max(old?.score||0,g.score),elapsed:Math.min(old?.elapsed??Infinity,g.elapsed)};
  for(const k of ['hint','undo','shuffle'])save.inventory[k]=Math.min(100000,save.inventory[k]+reward[k]);
- return {firstClear:!old,reward:copy(reward)};
+ return {firstClear:!old,reward:copy(reward),...collectEarned(save)};
 }
 export function questGuide(n){return questKind(n)==='lock'?'先配对带金钥标记的两张牌，打开同一路径上的锁。':questKind(n)==='bloom'?'先配对花苞上一排的两张牌，收集两滴花露，让花苞开放。':'金钥开锁，邻近配对催花。观察同一路径上的先后顺序。';}

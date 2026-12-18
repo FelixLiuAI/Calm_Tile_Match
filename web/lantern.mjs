@@ -1,3 +1,4 @@
+import { collectEarned } from './collection.mjs';
 import { LANTERN_LEVELS, rotateMask, lanternReach } from './lantern-levels.mjs';
 import { recordFestivalLantern } from './festivals.mjs';
 export const emptyLantern = () => ({current:1,games:{},completed:{}});
@@ -21,6 +22,7 @@ export function turnLantern(save,index,now=Date.now()){
     const old=save.lantern.completed[id];save.lantern.completed[id]={moves:Math.min(old?.moves??Infinity,g.moves),clears:Math.min(1000000,(old?.clears||0)+1)};
     // 独立玩法不消耗麻将道具；每期按不同关卡计数，重玩可以参加新一期。
     recordFestivalLantern(save,id,now);
+    collectEarned(save);
   }
   return true;
 }

@@ -2,7 +2,7 @@
 // 这是产品运营排期，不是法定假期表。参与后会冻结配置，后续改表不追改玩家奖励。
 export const FESTIVALS = [{
   id: 'spring-lantern-2027', revision: 2, enabled: true,
-  name: '新春灯会', description: '闯关拾灯，点亮新春庭院。', skin: 'lantern',
+  name: '新春灯会', description: '闯关拾灯，点亮新春画卷。', skin: 'lantern',
   startsAt: '2027-01-30T00:00:00+08:00',
   endsAt: '2027-02-21T00:00:00+08:00',
   claimUntil: '2027-02-24T00:00:00+08:00', unlockClears: 3,
@@ -20,3 +20,15 @@ export const FESTIVALS = [{
     {id: 'moon', name: '满庭灯火', target: 16, reward: {hint: 5, undo: 5, shuffle: 2}},
   ],
 }];
+
+// 两段独立的季节活动沿用现有四阶段玩法，按各自的 ID 保存任务和永久纪念章。
+for(const [id,name,description,badge,start,end,close] of [
+ ['lotus-2027','夏夜荷灯','在荷塘边拾灯，点亮夏夜。','荷香入梦','06-12','06-27','06-30'],
+ ['moon-2027','秋山月会','循着月色，点亮山间的灯。','桂影满月','09-10','09-26','09-29']
+]){
+ const date=d=>'2027-'+d+'T00:00:00+08:00';
+ const base=FESTIVALS[0];
+ FESTIVALS.push({...base,id,revision:1,name,description,badge,startsAt:date(start),endsAt:date(end),claimUntil:date(close),
+  missions:base.missions.map(m=>({...m})),
+  stages:base.stages.map((s,i)=>({...s,reward:{...s.reward},name:(id==='lotus-2027'?['莲叶','流萤','画舫','夏夜荷灯']:['秋风','山路','桂树','秋山月会'])[i]}))});
+}

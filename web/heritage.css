@@ -84,6 +84,11 @@ dialog::backdrop { background: #10231ed6; }
 @keyframes branch-sway { 0%,100% { transform: rotate(0); } 25% { transform: rotate(1deg); } 75% { transform: rotate(-1deg); } }
 
 /* 条件与主按钮一起可见，锁定背景保留点击查看路径。 */
+#app[data-theme="night"] { --top:#223856; --bottom:#111d34; --accent:#99bada; }
+#app[data-theme="maple"] { --top:#904d40; --bottom:#372023; --accent:#e9ae67; }
+.theme-grid { flex-wrap:wrap; }
+.swatch[data-value="night"] { background:#223856; }
+.swatch[data-value="maple"] { background:#904d40; }
 .swatch small { display:block; font-size:11px; line-height:1.6; font-weight:400; }
 #growth-panel small { display:block; line-height:1.6; margin:5px 0; }
 #daily-goal { flex-shrink:0; margin:0 0 4px; text-align:center; font-size:11px; line-height:1.5; pointer-events:none; }
@@ -152,3 +157,74 @@ dialog::backdrop { background: #10231ed6; }
 .opera-caption{text-align:center;color:#9a5a4b;letter-spacing:.12em;font-family:serif}
 .opera-category{display:block;color:#9b6154;font-size:12px;letter-spacing:.1em;margin-bottom:4px}
 html[lang="en"] #app[data-theme="opera"] #home .home-title{font-size:28px;letter-spacing:.06em}
+
+/* 画面与微信共用。保留独立可聚焦的原生按钮，点击范围由同一份布局给出。 */
+#home {padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overflow:hidden;margin:auto;width:min(100%,72dvh);min-width:min(100%,340px);background:#133e37}
+#home-art {width:100%;height:100%;min-height:0;display:block;flex:1}
+#home-controls {position:absolute;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#home-controls button {position:absolute;padding:0;margin:0;min-height:0;border:none;background:transparent;color:transparent;box-shadow:none;font-size:0;touch-action:manipulation}
+#home-controls button:active {background:#fff7d41c;border-radius:14px}
+#home-controls button:focus-visible {outline:3px solid #ffdc89;outline-offset:-4px;border-radius:12px}
+#app[data-screen=home] :is(#landscape,#ambient-moon,#ambient-branch),#app[data-screen=home]::after {display:none}
+#modal.more-sheet {margin:auto auto 0;width:min(100%,520px);border-radius:24px 24px 0 0;background:#fff6df;padding-bottom:env(safe-area-inset-bottom,0px)}
+#modal .more-row {width:100%;min-height:56px;display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;border-bottom:1px solid #dbcfb4;color:#234d40;font-size:16px}
+#modal .more-row small {color:#716148;font-size:13px}
+.wear-link{color:#ffedba;background:#234d42;border:1px solid #c8b582;border-radius:7px;font-size:13px;padding:5px 12px}
+.tile-trial{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tile-trial button{padding:0;background:#fffbed;border:3px solid transparent;border-radius:9px;box-shadow:0 3px #7a907b}
+.tile-trial button[aria-pressed=true]{border-color:#bb6e2b;background:#ffdd93}
+.tile-trial button{position:relative;aspect-ratio:144/180}
+.tile-trial button.paired{visibility:hidden}
+.tile-trial button.fog{background:#37665d;color:#f8df9c;font-size:28px}
+.tile-trial button.frozen{opacity:.78;background:#8cbfde}
+.tile-trial button.frozen img{opacity:.48}
+.tile-trial button b{position:absolute;left:0;top:0;padding:2px 6px;font-size:13px;background:#9c572d;color:#fff9de;border-radius:5px}
+.tile-trial button.frozen b{background:#365d7b}
+.tile-trial img,.trail-map canvas{width:100%;display:block}
+.trail-map{position:relative;overflow:hidden;border-radius:12px}
+.trail-map button{position:absolute;transform:translate(-50%,-50%);width:15%;height:32%;background:transparent;border:0;box-shadow:none}
+#modal .court-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#modal .court-tabs button{font-size:12px;padding:4px;min-height:40px}
+
+/* 游记章节、奖励页与图鉴。触控区域直接跟随共享画布的坐标。 */
+.trail-map button{width:13%;height:17.6%;min-height:0;padding:0;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+ .trail-map button.current{animation:trail-pulse 2s infinite ease-in-out}
+}
+@keyframes trail-pulse{50%{box-shadow:0 0 0 6px #ffe182a8}}
+.hub-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 12px}
+#modal .hub-tabs button{padding:5px 0;min-width:0;font-size:14px;min-height:44px;background:#e8dfca;color:#375548}
+#modal .hub-tabs button[aria-pressed=true]{background:#305849;color:#fff0ba}
+#modal .travel-card,#modal .album-item{display:block;width:100%;padding:0;border:0;border-radius:10px;overflow:hidden;margin:10px 0;background:#e2e9d5;box-shadow:0 1px 2px #10302726}
+.travel-card canvas{width:100%;display:block}
+#modal .album-item{display:grid;grid-template-columns:52px 1fr auto;align-items:center;text-align:left;gap:12px;padding:8px 14px;color:#345246}
+.album-item small{display:block;margin-top:5px;color:#735832}
+.album-item img,.album-item canvas{width:48px;height:53px;object-fit:contain}
+.album-item .unseen{filter:grayscale(1);opacity:.42}
+#board .tile.veil{display:grid;place-items:center;background:#b4d4e4;color:#224250;font-size:14px}
+#board .gold-tile:after{content:'◆';position:absolute;top:0;right:0;background:#ab6522;color:#ffda86;font-size:12px}
+.combo-ink,.win-wave{position:fixed;z-index:99;left:50%;top:28%;pointer-events:none;transform:translate(-50%,-50%);animation:combo-ink .62s forwards}
+.combo-ink{background:#a23d29ed;color:#fff0c4;font:700 29px serif;padding:6px;border:3px double #ffdba0}
+.win-wave{width:48px;height:48px;border:2px solid #ffdb80;border-radius:50%;box-shadow:0 0 18px #ffc963;animation-name:win-wave}
+@keyframes combo-ink{to{transform:translate(-50%,-150%) rotate(-10deg);opacity:0}}
+@keyframes win-wave{to{transform:translate(-50%,-50%) scale(13);opacity:0}}
+#modal button.claim-travel{font-size:16px;line-height:1.35;min-height:50px;padding:10px 5px}
+#board .tile.veil.blocked{background:#758e8a;color:#e1e6e3}
+
+/* 山河画片与收获详情。大字模式不改变牌的实际坐标，避免取牌误触。 */
+#travel-art { display:block; width:100%; height:auto; border-radius:14px 3px; outline:1px solid #bd9858; margin:12px 0 18px; }
+#board .gold-tile:after { content:attr(data-mark); border-radius:0 4px 0 7px; padding:1px 3px; font:600 11px/15px serif; color:#fff5ce; background:#aa561d; }
+.win-details { background:#dbc99c36; padding:12px; margin:12px 0; border-radius:12px; }
+.win-details summary { color:#405e50; cursor:pointer; padding:5px; font-weight:600; }
+#modal-content .journey-link { color:#744c21; background:linear-gradient(135deg,#fff4cb,#f1d597); }
+.big-print #modal-content :is(p,.secondary,.primary,.setting,summary) { font-size:18px; line-height:1.45; white-space:normal; height:auto; min-height:44px; }
+.big-print #modal-content small { font-size:15px; }
+.big-print #board .tile { overflow:hidden; }
+.big-print #board .tile img { transform:scale(1.11); }
+.big-print #level-label,.big-print #daily-goal { font-size:16px; }
+.big-print #board .tile.veil { font-size:18px; }
+@media (prefers-reduced-motion:no-preference) {
+ html[data-motion="on"] .journey-link { animation:paper-in .48s cubic-bezier(.18,.8,.26,1) both; }
+ html[data-motion="on"] .travel-card:active { transform:scale(.985); }
+}
+@keyframes paper-in { from {opacity:.25; transform:translateY(9px)} to {opacity:1;transform:translateY(0)} }

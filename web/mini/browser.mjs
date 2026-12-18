@@ -28,7 +28,7 @@ const platform={
   confirm:async(title,body)=>confirm(title+'\n'+body),rename:async value=>prompt('昵称 / Nickname',value),
   exportFile:async text=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=url;a.download='calm-tile-match-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},
   importFile:()=>new Promise((resolve,reject)=>{const input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=async()=>{const f=input.files[0];if(!f||f.size>2*1024*1024)reject(Error('Invalid file'));else resolve(await f.text());};input.oncancel=()=>reject(Error('Cancelled'));input.click();}),
-  sound(match){const audio=new Audio('../audio/'+(match?'match':'pick')+'.wav');audio.play().catch(()=>{});},stopAudio(){},vibrate:()=>navigator.vibrate?.(15),
+  sound(match,combo=1){const audio=new Audio('../audio/'+(match?'match':'pick')+'.wav');audio.preservesPitch=false;audio.playbackRate=match?1+.06*Math.min(8,Math.max(0,combo-1)):1;audio.play().catch(()=>{});},stopAudio(){},vibrate:()=>navigator.vibrate?.(15),
 };
 try {
   const manifest=await (await fetch('../levels/manifest.json')).json(),levels=new Map();

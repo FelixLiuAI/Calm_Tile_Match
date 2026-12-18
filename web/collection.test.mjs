@@ -17,13 +17,13 @@ test('lantern-only play collects eight permanent items and unlocks opera without
  for(let n=1;n<=20;n++){
   startLantern(save,n);let moves=0;
   while(!lanternView(save).won){const h=hintLantern(save);turnLantern(save,h.index,Date.parse('2026-12-01'));assert.ok(++moves<80);}
-  for(const item of collectionReady(save)){assert.ok(claimCollectible(save,item.id));assert.equal(claimCollectible(save,item.id),false);placeCollectible(save,item.id);}
+  assert.deepEqual(collectionReady(save),[]); // 通关时已自动放入画卷，不再靠测试代领。
   save=normalizeSave(copy(save)).data;
   if(n===10)assert.equal(equipDeck(save,'opera'),false);
   if(n===12){assert.equal(save.collection.claimed.length,6);assert.equal(equipDeck(save,'opera'),true);assert.equal(nextDeck(save).id,'animals');}
  }
  assert.equal(save.collection.claimed.length,8);assert.equal(save.collection.placed.length,8);assert.deepEqual(save.inventory,inventory);
- assert.deepEqual(save.completed,{});assert.deepEqual(save.collection.quests,{});assert.deepEqual(save.journey.daily,{});assert.equal(nextCollectible(save,'lantern'),null);assert.equal(nextDeck(save),null);
+ assert.deepEqual(save.completed,{});assert.deepEqual(save.collection.quests,{});assert.deepEqual(save.journey.daily,{});assert.equal(nextCollectible(save,'lantern'),null);assert.equal(nextDeck(save).id,'porcelain');
 });
 test('original collection routes stay valid and either route grants the same item only once',()=>{
  const save=defaults(),stone=COLLECTIBLES[1];
@@ -64,10 +64,10 @@ test('switching main, daily and garden retains all three independent unfinished 
 test('debug clears never award garden completion or bypass the sequential gate',()=>{
  const s=defaults();for(let n=1;n<=3;n++)s.completed[n]={score:100,elapsed:10};const g=questGame(1);finish(g);g.debugCompleted=true;const balance=copy(s.inventory);assert.equal(settleQuest(s,g).firstClear,false);assert.deepEqual(s.inventory,balance);assert.equal(questUnlocked(s,2),false);
 });
-test('24 permanent treasures claim once, place freely and unlock all decks with no tool cost',()=>{
+test('80 permanent treasures claim once, place freely and unlock all decks with no tool cost',()=>{
  const s=defaults(),balance=copy(s.inventory);assert.equal(equipDeck(s,'animals'),false);assert.equal(claimCollectible(s,'treasure-1'),false);
- for(let i=1;i<=30;i++)s.completed[i]={score:100,elapsed:10};for(let i=1;i<=24;i++)s.collection.quests[i]={score:100,elapsed:10};for(let i=1;i<=5;i++)s.journey.daily[`2026-11-0${i}`]={score:100,elapsed:10};
- for(const c of COLLECTIBLES){assert.equal(claimCollectible(s,c.id),true);assert.equal(claimCollectible(s,c.id),false);assert.equal(placeCollectible(s,c.id),true);}for(const d of DECKS)assert.ok(equipDeck(s,d.id));assert.deepEqual(s.inventory,balance);assert.equal(s.collection.placed.length,24);assert.ok(placeCollectible(s,'treasure-1'));assert.equal(s.collection.placed.length,23);const restored=normalizeSave(s).data;assert.deepEqual(restored.collection,s.collection);assert.equal(restored.settings.deck,DECKS.at(-1).id);
+ for(let i=1;i<=1000;i++)s.completed[i]={score:100,elapsed:10};for(let i=1;i<=24;i++)s.collection.quests[i]={score:100,elapsed:10};for(let i=1;i<=16;i++)s.journey.daily[`2026-11-${String(i).padStart(2,'0')}`]={score:100,elapsed:10};
+ for(const c of COLLECTIBLES){assert.equal(claimCollectible(s,c.id),true);assert.equal(claimCollectible(s,c.id),false);assert.equal(placeCollectible(s,c.id),true);}for(const d of DECKS)assert.ok(equipDeck(s,d.id));assert.deepEqual(s.inventory,balance);assert.equal(s.collection.placed.length,80);assert.ok(placeCollectible(s,'treasure-1'));assert.equal(s.collection.placed.length,79);const restored=normalizeSave(s).data;assert.deepEqual(restored.collection,s.collection);assert.equal(restored.settings.deck,DECKS.at(-1).id);
 });
 test('old saves migrate and malformed collection ownership/gates are rejected or isolated',()=>{
  const raw=defaults();delete raw.collection;delete raw.settings.deck;assert.deepEqual(normalizeSave(raw).data.collection,emptyCollection());assert.equal(normalizeSave(raw).data.settings.deck,'classic');

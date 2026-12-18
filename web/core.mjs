@@ -1,3 +1,4 @@
+import {stageKind,stageMatch} from './stages.mjs';
 import { GARDEN_RULES, gateBlocked, mechanicLabel, validMechanics } from './mechanics.mjs';
 import { validPlayAudit } from './retention.mjs';
 import { validGoal } from './challenge.mjs';
@@ -117,6 +118,20 @@ export function deal(tiles, rng, pairFaces = null) {
   remaining.forEach((t) => (t.place = "board"));
   return true;
 }
+// 教学按当前可选牌引导。玩家先点了别的牌时，优先帮他配掉托盘里的牌。
+export function lessonCue(g) {
+  if(!g?.lesson||g.status!=='playing')return {ids:[],message:''};
+  const stage=g.lessonStage||0;
+  const face=['dot1','red','green'][stage];
+  const preferred=g.tiles.filter(t=>t.face===face&&isFree(g.tiles,t)).map(t=>t.id);
+  if(g.tray.length)return {ids:hint(g),message:'再选一张相同的牌，完成配对。'};
+  if(preferred.length===2)return {ids:preferred,message:[
+    '先配对两端的圆纹牌，解锁中间的红中。',
+    '上下相邻不影响配对。试试先消除中间的两张红中。',
+    '先配对上层的绿发，解锁被覆盖的底牌。'
+  ][stage]};
+  return {ids:hint(g),message:'配对亮框里的两张牌，清空牌桌。'};
+}
 function lessonTiles(stage) {
   const tiles = [0, 1, 2, 3].map((index) => ({
     id: index,
@@ -174,6 +189,7 @@ export function pick(state, id, now = Date.now()) {
     bestCombo: state.bestCombo,
     lastMatch: state.lastMatch,
   };
+  if(state.stageFaces)Object.assign(before,{stageWon:!!state.stageWon,stageMiss:!!state.stageMiss,keyFound:!!state.keyFound});
   state.history.push(before);
   const tile = state.tiles[id];
   tile.place = "tray";
@@ -187,6 +203,7 @@ export function pick(state, id, now = Date.now()) {
     state.combo = now - state.lastMatch < 8000 ? state.combo + 1 : 1;
     state.lastMatch = now;
     state.bestCombo = Math.max(state.bestCombo, state.combo);
+    if(state.stageFaces)stageMatch(state,tile);
     state.score += 100 + Math.min(10, state.combo - 1) * 20;
   } else state.tray.push(id);
   if (state.tray.length === 4) {state.status = "lost";state.failedAttempts=(state.failedAttempts||0)+1;}
@@ -250,6 +267,7 @@ export function reshuffle(state) {
     if (!deal(next.tiles, rng, pairs)) return false;
   }
   next.history = [];
+  if(next.revealed)next.revealed=[];
   next.tools.shuffle--;
   next.shuffleCount = (state.shuffleCount ?? 0) + 1;
   next.combo = 0;
@@ -258,9 +276,15 @@ export function reshuffle(state) {
   return true;
 }
 export function validGame(s) {
+  if(['stageWon','stageMiss','keyFound'].some(k=>s?.[k]!==undefined&&typeof s[k]!=='boolean'))return false;
+  if(s?.stageFaces!==undefined&&(!Array.isArray(s.stageFaces)||s.stageFaces.length!==2||s.stageFaces.some(f=>!faces.includes(f))))return false;
+  if(s?.tier!==undefined&&(s.mode!=='daily'||![0,2,4,6].includes(s.tier)||(s.tier&&s.tier!==s.level)))return false;
   if(s?.rulesVersion===GARDEN_RULES && (s.mode!=='quest'||!Number.isInteger(s.questId)||s.questId<1||s.questId>24||s.questId!==s.level))return false;
   if(s?.mode==='quest'&&s.rulesVersion!==GARDEN_RULES)return false;
   if(!validMechanics(s?.tiles,s?.rulesVersion))return false;
+  if(s?.revealed!==undefined&&(!Array.isArray(s.revealed)||s.revealed.length>s.tiles.length||
+    new Set(s.revealed).size!==s.revealed.length||s.revealed.some(id=>!Number.isInteger(id)||id<0||id>=s.tiles.length)))return false;
+  if(s?.customDeck!==undefined&&typeof s.customDeck!=='boolean')return false;
   if(s?.rulesVersion===GARDEN_RULES && (!s.initialTiles||s.tiles.some((t,i)=>JSON.stringify(t.gate)!==JSON.stringify(s.initialTiles[i]?.gate)||t.key!==s.initialTiles[i]?.key||t.face!==s.initialTiles[i]?.face)))return false;
 
   if(!validGoal(s?.dailyGoal)||!validPlayAudit(s?.playAudit)||(s?.failedAttempts!==undefined&&(!Number.isInteger(s.failedAttempts)||s.failedAttempts<0||s.failedAttempts>1e8)))return false;
@@ -348,7 +372,7 @@ export function validGame(s) {
             "score",
             "combo",
             "bestCombo",
-            "lastMatch",
+            "lastMatch", "stageWon", "stageMiss", "keyFound",
           ].includes(k),
         ) &&
         validGame({ ...s, ...h, status: "playing", history: [] }),
@@ -414,6 +438,13 @@ export function gameFromLevel(level) {
     pace: level.pace,
     tools: { hint: 0, undo: 0, shuffle: 0 },
   });
+  // 从证书解的前几对选目标，保证每关有至少一条兼得路线，不把整份解写进存档。
+  if(['treasure','luck','bloom'].includes(stageKind(level.number))){
+    const first=[...new Set(level.solution.slice(0,12).map(i=>level.tiles[i].face))];
+    const idx=level.seed%Math.max(1,Math.min(4,first.length));
+    if(first.length>=2)state.stageFaces=[first[0],first[1]];
+    if(stageKind(level.number)==='luck'&&state.stageFaces)state.stageFaces[0]=first[idx];
+  }
   return state;
 }
 export function replayLevel(state) {
@@ -437,6 +468,7 @@ export function replayLevel(state) {
     tiles: state.initialTiles,
     solution: state.initialTiles.map((tile) => tile.id),
   });
+  if(state.stageFaces)replay.stageFaces=[...state.stageFaces];else delete replay.stageFaces;
   if(state.mode==='quest'){replay.mode='quest';replay.questId=state.questId;}
   return replay;
 }

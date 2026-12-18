@@ -1,6 +1,6 @@
 {
-  "name": "Calm Tile Match",
-  "short_name": "Calm Match",
+  "name": "悠悠闯关乐",
+  "short_name": "悠悠闯关乐",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

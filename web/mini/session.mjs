@@ -1,6 +1,6 @@
 import { visit } from '../adventure.mjs';
 import { recordFestivalWin } from '../festivals.mjs';
-import { questGame, questUnlocked, settleQuest } from '../expedition.mjs';
+import { legacyQuest, questGame, questUnlocked, settleQuest } from '../expedition.mjs';
 import { trackStart, trackOutcome } from '../retention.mjs';
 import { createSaveStore } from '../storage.mjs';
 import { normalizeSave, settleWin, syncTools, spendTool } from '../progress.mjs';
@@ -9,7 +9,7 @@ import { effectiveNow, reconcilePeriods, activeClock, campaignView, needsSwitchC
 import { recordMatch, recordClear, recordDailyClear } from '../activities.mjs';
 import { dailyTier,dailyGame, recordJourneyMatch, recordJourneyWin, settleDaily } from '../journey.mjs';
 import { recordRankingWin, rankingView } from '../rankings.mjs';
-import { analyzeEndgame } from '../advisor.mjs';
+import { adviceForHint } from '../advisor.mjs';
 
 // 平台无关会话：所有写操作和结算走同一入口，Canvas 与微信生命周期共享。
 export class GameSession {
@@ -54,10 +54,13 @@ export class GameSession {
     }
     trackStart(this.save,this.game);syncTools(this.save,this.game); this.receipt=null; this.paused=false; this.lastTime=this.now(); this.persist(); return {ok:true};
   }
-  startQuest(n,confirmed=false){
+  startQuest(n,confirmed=false,upgrade=false){
     this.tick();this.persist();if(!questUnlocked(this.save,n))return {invalid:true};
-    const old=this.save.questGame;if(old&&old.status!=='won'&&old.questId!==n&&!confirmed)return {confirm:true};
-    this.game=old?.questId===n&&old.status!=='won'?old:questGame(n);
+    const old=this.save.questGame;
+    // 已开始的旧版机关局默认按原布局续玩，玩家明确换版并确认后才替换。
+    if(upgrade&&!legacyQuest(this.save,n))return {invalid:true};
+    if(old&&old.status!=='won'&&(old.questId!==n||upgrade)&&!confirmed)return {confirm:true};
+    this.game=!upgrade&&old?.questId===n&&old.status!=='won'?old:questGame(n);
     trackStart(this.save,this.game);syncTools(this.save,this.game);this.receipt=null;this.paused=false;this.lastTime=this.now();this.persist();return {ok:true};
   }
   restart() {
@@ -95,7 +98,7 @@ export class GameSession {
     if(!this.game||this.hidden) return {ok:false};
     if(kind==='revive') { const ok=revive(this.game); this.persist(); return {ok}; }
     let advice;
-    if(kind==='hint') { advice=analyzeEndgame(this.game); if(advice.status==='unsolvable') return {ok:false,blocked:true}; }
+    if(kind==='hint') { advice=adviceForHint(this.game); if(advice.status==='unsolvable') return {ok:false,blocked:true}; }
     const value=spendTool(this.save,this.game,game=>{
       if(kind==='hint'&&advice.status==='solved') {
         if(game.level>1&&game.tools.hint<=0) return [];

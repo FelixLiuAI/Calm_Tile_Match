@@ -21,3 +21,22 @@ test('distinguishes a provably blocked tray from a board needing an unlocking mo
   for (const id of advice.plan) pick(game, id);
   assert.equal(game.status, 'won');
 });
+
+test('crossings offer a playable single-tile hint even when no visible pair remains',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {hint,gameFromLevel}=await import('./core.mjs');
+  const {adviceForHint}=await import('./advisor.mjs');
+  const read=file=>JSON.parse(readFileSync(new URL('./levels/'+file,import.meta.url)));
+  let checked=0;
+  for(const pack of read('manifest.json').packs)for(const level of read(pack.file).levels){
+    if(!level.crossing)continue;
+    const g=gameFromLevel(level);
+    for(let pair=hint(g);pair.length;pair=hint(g))for(const id of pair)assert.ok(pick(g,id).ok);
+    assert.equal(g.status,'playing');
+    const result=adviceForHint(g);
+    assert.equal(result.status,'solved','level '+level.number);
+    for(const id of result.plan)assert.ok(pick(g,id).ok);
+    assert.equal(g.status,'won');checked++;
+  }
+  assert.equal(checked,296);
+});

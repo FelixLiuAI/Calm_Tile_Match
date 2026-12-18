@@ -1,5 +1,13 @@
 // 中文作为默认文案键，旧存档缺少语言设置时继续使用中文。
 export const english = {
+  '使用':'Use','解锁':'Unlocked','素边':'Plain','青玉边':'Jade','鎏金边':'Gold','朱漆边':'Lacquer','点牌边切换':'Tap a trim to apply',
+  '牌谱':'Album','新入牌谱':'New print','登高赠图':'Climb gift','查看牌谱':'Tile album','待解锁':'Locked',
+  '去第 {n} 关补图':'Find a print on level {n}','再集 {n} 图解锁{name}':'{n} more for {name}','全套集齐':'Set complete','本套三款牌边均可使用':'All three trims are available.',
+  '集图不解锁套装，收集风物后可使用。':'These prints are yours. Collect scenery to unlock the tile set.',
+  '使用本套通关第 {n} 关可补新图':'Use this set on level {n} to earn a missing print.',
+  '通关收录一张本局缺图，重玩也算。登高另赠当期牌图。':'Win to keep one missing print from the board, even on replays. Climb for bonus prints.',
+  '本周不同关各赠一图':'1 per unique win','本周前十个不同胜局，各送一张当期缺图。集齐后仍可得印章。':'The first 10 different wins this week each give a missing featured print. You can still earn seals after completing the set.',
+  '再赢 {n} 局得{name}':'{n} more wins for {name}',
   '星夜':'Starry sky','枫林':'Maples','星夜行舟':'Starlit voyage','枫林漫步':'Maple walk',
   '星夜背景':'Starry background','枫林背景':'Maple background',
   '更多':'More','活动奖励':'Rewards','暂无待领奖励':'All caught up','选关 · 挑战星':'Levels · Stars',
@@ -818,4 +826,24 @@ Object.assign(english,{
  '消邻牌或点冰，配两对全融':'Tap ice or match neighbors','雾只留一张，再点取牌':'Peek one · Tap twice to take',
  '配对 16 次':'Match 16 pairs','达成 5 连击':'Combo of 5','达成 3 连击':'Combo of 3','配对 32 次':'Match 32 pairs','配对 18 次':'Match 18 pairs',
  '福':'Luck','花':'Bud','本期已结束':'Event ended'
+});
+
+Object.assign(english,{
+ '苞':'B','露':'D',
+ '点锁查看钥匙':'Tap a lock to locate its keys',
+ '点花苞查看露珠':'Tap a bud to locate its dew',
+ '点机关查看关联牌':'Tap a gate to locate its tiles',
+ '配对标出的两把钥匙开锁':'Match both marked keys to unlock',
+ '给标出的露珠牌找同款':'Match each marked dew tile',
+ '只剩一格，先配托盘里的牌':'One slot left. Match a tray tile.',
+ '这是旧版未完牌局。可继续原局，或换新版重新挑战。':'A previous layout is in progress. Resume it or start the new layout.',
+ '继续原局':'Resume original board','换新版重新挑战':'Start the new layout',
+ '先找两张带钥匙的同款牌。配对后，同号的锁会打开。':'Match the two keys (K) to open the lock (L) with the same number.',
+ '先消除两张露珠牌，给同号花苞浇水。':'Match the two dew tiles (D) to water the bud (B) with the same number.',
+ '上层四张牌压住了花径。露珠牌要各自找同款，先拆上层再接花露。':'Four upper tiles cover the path. Peel back the top layer and match each dew tile separately.',
+ '先从两侧拆牌，为钥匙腾出通路。配对同号钥匙开锁，暂存单牌时留出空位。':'Start at the edges to uncover the keys. Match both keys to open their lock. Keep a tray slot free.',
+ '同号露珠可能在不同牌面上。分别找同款消除，集齐两滴，花苞就会开放。':'Dew tiles with the same number can have different faces. Match each with its twin to open the bud.',
+ '同号钥匙开锁，露珠催花。点锁或花苞查看关联牌，给托盘留一个空位。':'Keys open locks and dew opens buds. Tap a lock or bud to see the linked tiles. Keep a slot free.',
+ '没有可以取的牌了，撤销或重新开始。':'No accessible tiles left. Undo or restart.',
+ '这局无法继续清空，可以撤销或重开。检查不扣提示。':'No path to a clear. Undo or restart. No hint spent.'
 });

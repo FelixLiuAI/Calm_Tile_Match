@@ -13,21 +13,44 @@ for(const [deck,zh,en] of [['porcelain','青瓷','Porcelain'],['lanterns','花�
 }
 // 大字和轮廓共同编码花色，避免小屏仅靠细微色差辨认。
 function heirloom(c,i,deck){
- const ink=['#244e89','#1d7480','#46508e'][i%3],red=['#b23930','#a84f29','#8a3446'][i%3];
- if(deck==='porcelain'){
+ // 形状和大字都能区分图案，避免小屏只能靠辨色。
+ const shape=i%3,palette=Math.floor(i/3);
+ const ink=['#214f8a','#086d70','#4d518f','#28658d','#367557','#493979'][palette];
+ const red=['#b03426','#95305e','#22695e','#ad5620','#594987','#234f80'][palette];
+ let baseline=102;
+ if(deck==='porcelain'&&shape===1){
+   P(c,[[48,26],[96,26],[88,48],[114,68],[111,109],[94,132],[50,132],[33,109],[30,68],[56,48]],ink);
+   E(c,72,89,38,35,'#fffdf3');L(c,[[47,25],[97,25]],ink,7);L(c,[[53,36],[91,36]],'#fff4d4',3);
+   L(c,[[48,134],[96,134]],ink,6);baseline=105;
+ }else if(deck==='porcelain'&&shape===2){
+   L(c,[[56,131],[88,131]],ink,10);P(c,[[12,56],[132,56],[112,111],[91,128],[53,128],[32,111]],ink);
+   E(c,72,55,60,15,ink);E(c,72,54,53,9,'#fffdf3');E(c,72,54,42,5,'#a1c5c9');
+   P(c,[[23,67],[121,67],[103,111],[90,122],[54,122],[41,111]],'#fffdf3');baseline=110;
+ }else if(deck==='porcelain'){
   E(c,72,87,53,54,ink);E(c,72,87,50,51,'#fffdf3');
   for(let j=0;j<16;j++){c.save();c.translate(72,87);c.rotate(j*Math.PI/8);E(c,0,-43,3,6,ink);c.restore();}
   E(c,72,87,36,37,ink);E(c,72,87,34,35,'#f1f6f8');
  }else if(deck==='lanterns'){
   L(c,[[72,17],[72,144]],'#bc8b43',4);
   for(const y of [39,126])L(c,[[50,y],[94,y]],'#986539',9);
-  E(c,72,82,53,43,red);E(c,72,82,41,43,'#d8583b');E(c,72,82,33,42,red);
+  if(!shape){E(c,72,82,56,43,red);E(c,72,82,45,43,'#f2a959');E(c,72,82,41,42,red);}
+  else{
+   const points=shape===1?[[38,35],[106,35],[114,112],[97,123],[47,123],[30,112]]:[[72,23],[132,81],[72,137],[12,81]];
+   P(c,points,red);L(c,[...points,points[0]],'#b78642',4);
+   if(shape===1)for(const yy of [45,113])L(c,[[40,yy],[104,yy]],'#ffda86',3);
+  }
+  baseline=99;
   for(let k=-2;k<=2;k++)L(c,[[72+k*3,131],[72+k*5,146]],'#c19549',3);
  }else{
-  c.save();c.translate(72,84);c.rotate(-.07);c.fillStyle=red;c.fillRect(-48,-48,96,96);
-  c.strokeStyle='#ffebc5';c.lineWidth=2;c.strokeRect(-43,-43,86,86);c.restore();
+  c.save();c.translate(72,84);c.rotate(-.07);
+  for(const [r,color] of [[52,red],[46,'#fff4d4'],[43,red]]){
+   if(shape===0){c.fillStyle=color;c.fillRect(-r,-r,r*2,r*2);}
+   if(shape===1)E(c,0,0,r,r,color);
+   if(shape===2)P(c,[[-r,-r*.6],[-r*.6,-r],[r*.6,-r],[r,-r*.6],[r,r*.6],[r*.6,r],[-r*.6,r],[-r,r*.6]],color);
+  }
+  c.restore();
  }
- c.fillStyle=deck==='porcelain'?ink:'#fff0c9';c.textAlign='center';c.font='bold 51px serif';c.fillText(emblems[i],72,102);
+ c.fillStyle=deck==='porcelain'?ink:'#fff0c9';c.textAlign='center';c.font='bold '+(deck==='porcelain'&&shape===2?43:51)+'px serif';c.fillText(emblems[i],72,baseline);
 }
 export function deckFaceName(face,deck,lang='zh'){const i=FACES.indexOf(face);return (lang==='en'?EN:DECK_NAMES)[deck]?.[i]||face;}
 const E=(c,x,y,rx,ry,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();};
@@ -268,7 +291,10 @@ export function drawTravelCard(c,x,y,w,h,item){
  c.save();c.translate(x,y);c.scale(w/330,h/92);
  const [bg,ink,art]=[['#f6e3c4','#a14a30',6],['#dce9d9','#346650',0],['#d9e7ec','#346284',15],['#f3dbcd','#98412c',16]][item.style];
  c.fillStyle=bg;c.fillRect(0,0,330,92);
- E(c,284,40,29,29,'#fff7d6a6');drawTreasure(c,art,254,11,59);
+ E(c,284,40,29,29,'#fff7d6a6');
+ if(item.artDeck){
+  c.save();c.translate(256,8);c.scale(.39,.39);c.fillStyle='#fff9e8';c.fillRect(0,0,144,184);drawDeckFace(c,FACES[0],item.artDeck);c.restore();
+ }else drawTreasure(c,art,254,11,59);
  c.fillStyle=ink;c.fillRect(0,0,4,92);
  if(item.total){
   c.fillStyle='#233f351b';c.fillRect(15,73,163,5);c.fillStyle=ink;c.fillRect(15,73,Math.min(1,item.value/item.total)*163,5);

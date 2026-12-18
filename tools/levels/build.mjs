@@ -40,7 +40,7 @@ for (let i = 0; i < levels.length; i += 20) {
 const manifest = {
   schemaVersion: LEVEL_SCHEMA,
   rulesVersion: RULES_VERSION,
-  catalogVersion: "main-5",
+  catalogVersion: "main-6",
   generatorVersion: GENERATOR_VERSION,
   total: levels.length,
   chapterSize: 10,
@@ -59,7 +59,7 @@ await writeFile(
       total: levels.length,
       verifiedSolutions: levels.length,
       duplicateBoards: 0,
-      method: "12 seeded greedy simulations for frozen levels 1–100; 24 for new levels; NOT human win rate",
+      method: "12 seeded simulations for unchanged levels 1–100; 24 for crossings and later levels; NOT human win rate",
       levels: levels.map((l) => ({
         number: l.number,
         template: l.template,

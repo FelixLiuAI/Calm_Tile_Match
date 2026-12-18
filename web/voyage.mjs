@@ -1,3 +1,4 @@
+import {validatePrints,recordPrints,weeklyDeck,printView} from './prints.mjs';
 import {trialBoard} from './adventure.mjs';
 import {dayKey,weekKey} from './activities.mjs';
 
@@ -25,7 +26,7 @@ export function selectScene(save,i){
 export function normalizeVoyage(v,save){
  if(v===undefined)return emptyVoyage();
  const list=(a,max,re)=>Array.isArray(a)&&a.length<=max&&new Set(a).size===a.length&&a.every(x=>typeof x==='string'&&re.test(x));
- if(!v||!Number.isInteger(v.scene)||v.scene< -1||v.scene>=SCENES.length||
+ if(!v||!validatePrints(v,save)||!Number.isInteger(v.scene)||v.scene< -1||v.scene>=SCENES.length||
     typeof v.week!=='string'||(v.week&&(!/^\d{4}-\d\d-\d\d$/.test(v.week)||!Number.isFinite(Date.parse(v.week))||weekKey(v.week)!==v.week))||
     !list(v.wins,10,/^(m|q)\d{1,5}$|^d\d{4}-\d\d-\d\d$/)||!list(v.weekend,3,/^(m|q)\d{1,5}$|^d\d{4}-\d\d-\d\d$/)||
     !list(v.stamps,4096,/^(peak|box|month|secret|hill|ridge)-\d{4}-\d\d(-\d\d)?$/)||
@@ -47,9 +48,11 @@ export function recordVoyage(save,g,now){
  if(g.lesson||g.debugCompleted||g.status!=='won')return;
  const day=dayKey(now),week=weekKey(day),v=save.voyage;
 
+ const id=g.mode==='daily'?'d'+g.dailyDate:g.mode==='quest'?'q'+g.questId:'m'+g.level;
+ // 回拨日期不能刷新登高奖励，正常消除仍可补齐永久牌谱。
+ recordPrints(save,g,now,week>v.week||week===v.week&&v.wins.length<10&&!v.wins.includes(id));
  if(week<v.week)return;
  if(v.week!==week){v.week=week;v.wins=[];v.weekend=[];}
- const id=g.mode==='daily'?'d'+g.dailyDate:g.mode==='quest'?'q'+g.questId:'m'+g.level;
  const stamp=key=>{if(!v.stamps.includes(key)&&v.stamps.length<4096){v.stamps.push(key);}};
  if(v.wins.length<10&&!v.wins.includes(id))v.wins.push(id);
  if(v.wins.length===3)stamp('hill-'+week);
@@ -97,11 +100,12 @@ export function voyageCards(save,now,tr){
  const card=(action,title,detail,value,total,style)=>({action,title:tr(title),detail:tr(detail),value:Math.min(value,total),total,style});
  const weekend=[6,0].includes(new Date(today).getUTCDay());
  const opera=[8,18,28,38],role=opera.filter(n=>save.completed[n]).length;
- const scene=sceneView(save);
+ const scene=sceneView(save),featured=weeklyDeck(now);
+ const climbDetail=printView(save,featured.id).count===18?tr('本周赢十个不同牌局，获凌云印'):tr(featured.name)+' · '+tr('本周不同关各赠一图');
  const cards=[
   card('panorama','山河拼图',tr(scene.name)+' · '+tr('集齐可设为首页'),scene.pieces,6,1),
   card('garden','七日游历','赢满七天，领取云游熊猫头像框',days,7,2),
-  card('climb','登高挑战','本周赢十个不同牌局，获凌云印',active?v.wins.length:0,10,3),
+  {...card('climb','登高挑战',climbDetail,active?v.wins.length:0,10,3),artDeck:featured.id},
   card('daily','四季雅集',tr('本月挑战五天')+' · '+tr(sealName('month-'+month)),targets,5,1),
   card('show','梨园开戏','集齐四枚戏印，点亮戏台',role,4,3),
   card('fortune','福运连胜','主线连胜开宝箱',((save.adventure.streak-1)%10+1),10,0)
@@ -158,11 +162,19 @@ export function voyagePanel(save,now,id,tr,index){
    text(tr('主线首胜连续 3、5、10 关各开一次宝箱。满盘会中断，已获奖励保留。'));
    button('继续闯关','play',null,false,true);
  }else if(card){
-   text(card.detail);
-   if(id==='climb')text(tr('三层初登，六层远眺，十层凌云。每枚印章 +10 XP。'));
+   text(card.detail+(id==='climb'?'   '+card.value+'/10':''));
+   if(id==='climb'){
+     const deck=weeklyDeck(now),v=printView(save,deck.id);
+     const next=[3,6,10].find(n=>n>card.value);
+     rows.push({samples:deck.id,faces:[...v.missing,...v.found].slice(0,4)});
+     text(tr('本周前十个不同胜局，各送一张当期缺图。集齐后仍可得印章。'));
+     button(tr('查看牌谱')+' · '+tr(deck.name)+' '+v.count+'/18','deck-preview',deck.id);
+     if(next)text(tr('再赢 {n} 局得{name}',{n:next-card.value,name:tr(({3:'初登印',6:'远眺印',10:'凌云印'})[next])}));
+     text(tr('三层初登，六层远眺，十层凌云。每枚印章 +10 XP。'));
+   }
    if(id==='hunt'&&card.value===3)button(v.stamps.includes('secret-'+v.week)?'重玩隐藏关':'开启隐藏关','secret',null,false,true);
    text(tr('周一重置。主线、机关或每日挑战均可，重复同一局只计一次。'));
-   rows.push({card:{...card,action:'levels'}});
+   if(id!=='climb')rows.push({card:{...card,action:'levels'}});
    if(card.value===card.total)text('✓ '+tr('已收入印章册'));
    button('去主线闯关','play',null,false,true);button('去每日挑战','daily');button('查看印章','role-stamps');
  }else text(tr('每周六、周日开放'));

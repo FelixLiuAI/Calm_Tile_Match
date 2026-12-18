@@ -12,7 +12,7 @@ import {
   FACES,
   validateLevel,
 } from "../../web/level-format.mjs";
-export const GENERATOR_VERSION = "1.4.0";
+export const GENERATOR_VERSION = "1.5.0";
 // 首发前的显式调优表：只调整这些开场关，其余已发布牌阵逐字段保持不变。
 export const OPENING_TUNING = {
   4:{faces:6,minRate:1},5:{faces:6,pace:'normal',minRate:1},
@@ -162,7 +162,7 @@ export function generateLevel(number, attempt = 0) {
     id: `main-${String(number).padStart(5, "0")}`,
     revision: opening ? 3 : [10, 15].includes(number) ? 2 : 1,
     seed,
-    generatorVersion: opening ? GENERATOR_VERSION : later ? "1.3.0" : "1.1.0",
+    generatorVersion: opening ? "1.4.0" : later ? "1.3.0" : "1.1.0",
     template,
     pace,
     reward: { hint: 2, undo: 3, shuffle: 1 },
@@ -290,7 +290,60 @@ export function buildLevels(count, { runs = 12 } = {}) {
       throw new Error(
         `No accepted candidate for level ${n}; nothing published`,
       );
-    levels.push(accepted);
+    // 旧目录的抽样次序独立保留，新版只替换白名单牌面，最后统一复核去重。
+    levels.push(needsCrossing(n)?weaveCrossing(accepted):accepted);
   }
+  if(new Set(levels.map(fingerprint)).size!==levels.length)throw Error('Duplicate crossing layout');
   return levels;
+}
+
+// 只重排指定关卡。前 14 关、休息关、特殊机关目标的原始配置保持不变。
+export function needsCrossing(n){
+  return n>=15&&(n%5===0||(n>=23&&n%10===3));
+}
+// 选两处不同的上下遮挡，让两张上层牌的同伴互藏在对方下面。
+// 两种牌各只有一对，因此无论走哪条路，都要暂存至少两张不同的牌。
+// 其余牌沿已验证的拆牌顺序两两配对，最多额外占一格。几何、奖励和机关不变。
+export function weaveCrossing(base){
+  const rng=random(base.seed^0x54a6b923);
+  const {tiles,solution}=base;
+  const covers=[];
+  for(const a of tiles)for(const b of tiles)
+    if(a.z===b.z+1&&Math.abs(a.x-b.x)<2&&Math.abs(a.y-b.y)<2)covers.push([a.id,b.id]);
+  const options=[];
+  for(const [a,b] of covers)for(const [c,d] of covers){
+    if(a>=c||b===d||tiles[a].z!==tiles[c].z)continue;
+    const far=(i,j)=>Math.hypot(tiles[i].x-tiles[j].x,tiles[i].y-tiles[j].y)>2.9;
+    if(far(a,d)&&far(c,b))options.push([a,b,c,d]);
+  }
+  const palette=[...new Set(tiles.map(t=>t.face))];
+  const available=gameFromLevel(base).tiles;
+  const free=available.filter(t=>isFree(available,t)).map(t=>t.id);
+  const count=base.pace==='challenge'?4:5;
+  let best=null,penalty=Infinity;
+  const adjacent=tiles.map(t=>tiles.find(u=>u.z===t.z&&u.y===t.y&&u.x===t.x+2)?.id);
+  for(let attempt=0;attempt<160&&options.length;attempt++){
+    const [a,b,c,d]=options[Math.floor(rng()*options.length)];
+    const [one,two,...others]=shuffled(palette,rng);
+    const deal=[];
+    deal[a]=deal[d]=one;deal[b]=deal[c]=two;
+    const rest=solution.filter(i=>!deal[i]);
+    const bag=shuffled(Array.from({length:rest.length/2},(_,i)=>others[i%others.length]),rng);
+    rest.forEach((id,i)=>deal[id]=bag[Math.floor(i/2)]);
+    const seen=new Set();let pairs=0;
+    for(const i of free){if(seen.delete(deal[i]))pairs++;else seen.add(deal[i]);}
+    if(pairs===0)continue;
+    const beside=adjacent.filter((j,i)=>j!==undefined&&deal[i]===deal[j]).length;
+    const cost=beside*4+Math.max(0,pairs-count)*2+Math.abs(pairs-2)*.2;
+    if(cost>=penalty)continue;
+    const candidate={...base,revision:base.revision+1,generatorVersion:GENERATOR_VERSION,
+      tiles:tiles.map(t=>({...t,face:deal[t.id]})),crossing:[a,b,c,d]};
+    const metrics=measure(candidate,24);
+    const min=base.number<=30 ? .72 : base.pace==='normal' ? .67 : .5;
+    if(metrics.greedyWinRate<min)continue;
+    best={...candidate,metrics};penalty=cost;
+    if(!cost)break;
+  }
+  if(!best||!verifySolution(best))throw Error('No safe crossing on '+base.number);
+  return best;
 }

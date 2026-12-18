@@ -3,7 +3,7 @@
   "target": "wechat-minigame",
   "status": "internal-testing-candidate",
   "verified": {
-    "automatedTests": 192,
+    "automatedTests": 208,
     "automatedFailures": 0,
     "campaignLevels": 1000,
     "headlessWechatContract": true,
@@ -11,7 +11,7 @@
     "smallScreen360x640": true,
     "accountRequiredForGameplay": false,
     "businessServerRequired": false,
-    "catalogVersion": "main-5",
+    "catalogVersion": "main-6",
     "levelTemplates": 16,
     "uniquePairingBoards": 1000,
     "heldOutLevelReview": true,
@@ -31,7 +31,7 @@
     "achievements": 22,
     "campaignRegionNames": 10,
     "firstReleaseBrowserSmoke": true,
-    "finalValidationMode": "Local release build, 191 web and WeChat tests plus 1 isolated localhost HTTP test, 1000 solution certificates, zero duplicate boards and zero pacing warnings.",
+    "finalValidationMode": "207 web and WeChat tests plus one isolated localhost HTTP test. All passed. 1000 solution certificates verified.",
     "retentionTargetedTests": 17,
     "sevenActiveWinDays": true,
     "localPlayNotes": true,
@@ -51,7 +51,7 @@
     "Real WeChat clipboard permission, storage and update installation tests",
     "Owner-specific platform profile, privacy/contact materials and review",
     "Human first-week difficulty and reward pacing playtest",
-    "Confirm selected trial version and teammate access with the bound WeChat account"
+    "Confirm teammate access to 0.0.2 with the bound WeChat account"
   ],
   "deferred": [
     "Advertising SDK and monetization validation, per user scope",
@@ -121,20 +121,19 @@
     ]
   },
   "internalTestingProgress": {
-    "date": "2026-12-03",
-    "source": "User-supplied developer-tool and backend screenshots; user-reported phone playtest",
+    "date": "2026-12-18",
+    "source": "WeChat DevTools upload confirmation and post-upload trial check",
     "sourcePackageVersion": "0.5.0",
-    "uploadedVersion": "0.0.1",
-    "sourceBackupCommit": "0e053af",
-    "uploadToCommitMappingVerified": false,
+    "uploadedVersion": "0.0.2",
+    "sourceBackupCommit": "a4265c0",
     "appIdConfigured": true,
     "developerToolHomeShown": true,
-    "phonePlaytestReported": true,
     "developmentUploadSucceeded": true,
-    "trialVersionSettingObserved": "configuration dialog opened; completion receipt not provided",
+    "trialVersionSettingObserved": "DevTools warned that upload replaces the existing trial. After upload it reported the last submission was selected as trial. Verification dialog cancelled without another upload.",
     "teammateAccessVerified": false,
     "fullDeviceMatrixVerified": false,
-    "automatedRegression": "150 passed in sandbox; HTTP service test blocked by localhost EPERM, then passed independently with localhost enabled (151 total)"
+    "submittedForReview": false,
+    "automatedRegression": "192 passed"
   },
   "collectionUpdate": {
     "date": "2026-12-17",
@@ -166,7 +165,7 @@
   },
   "voyageUpdate": {
     "date": "2026-12-18",
-    "uploaded": false,
+    "uploaded": true,
     "buildBytes": 3071644,
     "browser": "Isolated ego lite H5 at 360x640 for panorama layout. Canvas preview: home, batch claim, panorama, tutorial and first manual pair.",
     "automated": "150 optional objectives replayed, weekly rollover, duplicate reward and undo prevention, old month stamps, calendar, scene selection, large text hit targets. Development and release rebuilds retained local project binding and private settings.",
@@ -178,6 +177,67 @@
         "shuffle": 31
       }
     },
+    "deviceAcceptance": false
+  },
+  "previousInternalTestingProgress": {
+    "date": "2026-12-03",
+    "source": "User-supplied developer-tool and backend screenshots; user-reported phone playtest",
+    "sourcePackageVersion": "0.5.0",
+    "uploadedVersion": "0.0.1",
+    "sourceBackupCommit": "0e053af",
+    "uploadToCommitMappingVerified": false,
+    "appIdConfigured": true,
+    "developerToolHomeShown": true,
+    "phonePlaytestReported": true,
+    "developmentUploadSucceeded": true,
+    "trialVersionSettingObserved": "configuration dialog opened; completion receipt not provided",
+    "teammateAccessVerified": false,
+    "fullDeviceMatrixVerified": false,
+    "automatedRegression": "150 passed in sandbox; HTTP service test blocked by localhost EPERM, then passed independently with localhost enabled (151 total)"
+  },
+  "trailRevision": {
+    "date": "2026-12-18",
+    "uploaded": false,
+    "campaign": "main-6",
+    "buildBytes": 3094178,
+    "changedMainLevels": 296,
+    "unchangedMainLevels": 704,
+    "questRevision": 2,
+    "questCount": 24,
+    "minimumOccupiedSlots": {
+      "one": 3,
+      "two": 16,
+      "three": 5
+    },
+    "directPairOnlyClears": {
+      "previous": 584,
+      "current": 456,
+      "method": "Select first directly available pair in tile order, no parking singles, ignore visual veils. Not human win rates."
+    },
+    "browser": "Isolated Canvas previews, opera theme quests 13 and 24, clicked bud 1 on quest 13 and verified uncovered markers.",
+    "deviceAcceptance": false
+  },
+  "printAlbum": {
+    "date": "2026-12-18",
+    "uploaded": false,
+    "deviceAcceptance": false,
+    "buildBytes": 3106067,
+    "testedDecks": 8,
+    "printsPerDeck": 18,
+    "edgeThresholds": [
+      6,
+      12,
+      18
+    ],
+    "browser": "Isolated Canvas sample. Selected gold trim, played all eight pairs on level 1, saw board and weekly prints, returned to 14/18 and a level 2 link."
+  },
+  "matchMotion": {
+    "date": "2026-12-18",
+    "candidate": "0.0.3",
+    "releaseBytes": 3110056,
+    "matchingMs": 400,
+    "finalMs": 660,
+    "browser": "Isolated Canvas Opera level 1, normal match and final pair, then settlement",
     "deviceAcceptance": false
   }
 }

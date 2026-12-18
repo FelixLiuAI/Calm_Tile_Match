@@ -1,12 +1,29 @@
 import { drawDeckFace } from './collection-art.mjs';
 // 纯 Canvas 牌面绘制：浏览器和微信小游戏共享，不访问 DOM。
 const green="#167152", blue="#254674", red="#b53632";
-export function faceCanvas(face, style, createCanvas) {
+// 内收的四角纹避开牌面中心。大牌模式裁切外圈时仍能看到内侧短线。
+function trim(canvas,c,edge){
+  if(!edge)return canvas;
+  const [ink,light]=[['#166450','#86bd96'],['#a06318','#f5ce65'],['#a33429','#df9862']][edge-1];
+  c.save();
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+    c.save();c.translate(dx>0?0:144,dy>0?0:184);c.scale(dx,dy);
+    c.strokeStyle=ink;c.lineWidth=5;c.lineJoin='round';
+    c.beginPath();c.moveTo(7,42);c.lineTo(7,7);c.lineTo(39,7);c.stroke();
+    c.strokeStyle=light;c.lineWidth=3;
+    c.beginPath();c.moveTo(13,29);c.lineTo(13,13);c.lineTo(27,13);c.stroke();
+    if(edge>1){c.translate(14,14);c.rotate(Math.PI/4);c.fillStyle=ink;c.fillRect(-5,-5,10,10);c.fillStyle=light;c.fillRect(-2,-2,4,4);}
+    if(edge===3){c.fillStyle=ink;c.fillRect(7,7,9,3);c.fillRect(7,7,3,9);}
+    c.restore();
+  }
+  c.restore();return canvas;
+}
+export function faceCanvas(face, style, createCanvas,edge=0) {
   const canvas = createCanvas();
   canvas.width = 144;
   canvas.height = 184;
   const c = canvas.getContext("2d");
-  if(drawDeckFace(c,face,style))return canvas;
+  if(drawDeckFace(c,face,style))return trim(canvas,c,edge);
   c.lineCap = "round";
   c.lineJoin = "round";
   const circle = (x, y, r, color) => {
@@ -132,5 +149,5 @@ export function faceCanvas(face, style, createCanvas) {
       c.fillText("萬", 72, 149);
     }
   }
-  return canvas;
+  return trim(canvas,c,edge);
 }

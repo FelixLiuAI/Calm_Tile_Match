@@ -67,11 +67,11 @@ export function drawSeal(c,text,x,y,size=40) {
   c.save();c.translate(x+size/2,y+size/2);c.rotate(-.065);c.fillStyle='#a95243';c.fillRect(-size/2,-size/2,size,size);c.strokeStyle='#f5dfbd';c.lineWidth=1;c.strokeRect(-size/2+3,-size/2+3,size-6,size-6);c.fillStyle='#fff0d2';c.textAlign='center';c.textBaseline='middle';c.font=`${size*.36}px serif`;
   const letters=Array.from(text);if(letters.length===2){c.fillText(letters[0],0,-size*.19);c.fillText(letters[1],0,size*.19);}else {c.font=`${size*.25}px serif`;c.fillText(text,0,0);}c.restore();
 }
-// 叶片与水波取代硬质彩屑；调用者控制时长及减少动态效果设置。
+// 机关解锁与结算只飘落叶片，调用者控制时长及减少动态效果设置。
 export function drawPetals(c,x,y,p,kind='match') {
   c.save();c.globalAlpha=Math.max(0,1-p);const n=kind==='match'?6:14;
   for(let i=0;i<n;i++){const a=i*Math.PI*2/n,dist=(kind==='match'?40:110)*p;c.save();c.translate(x+Math.cos(a)*dist,y+Math.sin(a)*dist*.5+(kind==='match'?-10:65)*p*p);c.rotate(a+p*2);c.fillStyle=['#dfc793','#b7c7a2','#cfb4c5'][i%3];c.beginPath();c.moveTo(-5,0);c.quadraticCurveTo(0,-5,7,0);c.quadraticCurveTo(1,5,-5,0);c.fill();c.restore();}
-  c.strokeStyle='#dfc793';c.lineWidth=1.5;c.beginPath();c.arc(x,y,8+p*(kind==='match'?32:65),0,Math.PI*2);c.stroke();c.restore();
+  c.restore();
 }
 
 // 七景画卷：同一矢量画稿供 H5 和微信使用，无外部图片或字体。

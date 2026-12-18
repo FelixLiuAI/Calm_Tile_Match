@@ -1,3 +1,5 @@
+import {pairFrame,drawMatch,MATCH_MS,LAST_MS} from '../match-motion.mjs';
+import {EDGES,albumGoal,chooseEdge,edgeFor,printView,printReceipts} from '../prints.mjs';
 import {chapterPrize} from '../progress.mjs';
 import {earnedSeals,secretBoard,finishSecret,arrival,journeySteps,traveler,voyagePanel,selectScene,dailyLabel,sceneView,sealName} from '../voyage.mjs';
 import {drawJourneyArt} from '../panorama.mjs';
@@ -18,8 +20,8 @@ import { drawFestival } from '../festival-art.mjs';
 import { FACES } from '../level-format.mjs';
 import { DECKS, COURTS, COLLECTIBLES, albumMonth, albumCount, deckProgress, deckOrder, routesFor, routeLabel, collectibleProgress, nextCollectible, nextDeck, collectionMetricName, claimCollectible, placeCollectible, deckOwned, equipDeck, collectionReady } from '../collection.mjs';
 import { drawTravelCard, drawCourt, drawTreasure, drawTrail, trailDots } from '../collection-art.mjs';
-import { QUEST_COUNT, QUEST_TITLES, questUnlocked, questGuide, questKind } from '../expedition.mjs';
-import { gateProgress } from '../mechanics.mjs';
+import { legacyQuest, QUEST_COUNT, QUEST_TITLES, questUnlocked, questGuide, questKind } from '../expedition.mjs';
+import { trailBadge,gateClue,trailGoal } from '../mechanics.mjs';
 import { playNotes, paceLabel } from '../retention.mjs';
 import { eventCount } from '../activities.mjs';
 import { chapterView, unlockView, claimAndEquip, metricName, prizeName, rewardQueue, claimAvailable, growthView } from '../engagement.mjs';
@@ -107,14 +109,14 @@ export class CanvasGame {
     }
     if(line){this.text(line,x,y+row*23,size,color);row++;}return row*23;
   }
-  face(face,style=stageDeck(this.s.game,this.s.save.settings)) {const key=face+style+(style==='opera'?operaArtRevision():'');if(!this.faces.has(key)){this.faces.set(key,faceCanvas(face,style,()=>this.p.createCanvas()));if(this.faces.size>54)this.faces.delete(this.faces.keys().next().value);}return this.faces.get(key);}
+  face(face,style=stageDeck(this.s.game,this.s.save.settings),edge=edgeFor(this.s.save,style)) {const key=face+style+edge+(style==='opera'?operaArtRevision():'');if(!this.faces.has(key)){this.faces.set(key,faceCanvas(face,style,()=>this.p.createCanvas(),edge));if(this.faces.size>54)this.faces.delete(this.faces.keys().next().value);}return this.faces.get(key);}
   portrait(avatar,frame,x,y,size) {
     const key=avatar+':'+frame;
     if(!this.portraits.has(key)){this.portraits.set(key,portraitCanvas(avatar,frame,()=>this.p.createCanvas()));if(this.portraits.size>32)this.portraits.delete(this.portraits.keys().next().value);}
     this.ctx.drawImage(this.portraits.get(key),x,y,size,size);
   }
   tile(tile,rect,free=true,alpha=1,scale=1) {
-    const c=this.ctx;c.save();c.globalAlpha=alpha;c.translate(rect.x+rect.w/2,rect.y+rect.h/2);c.scale(scale,scale);
+    const c=this.ctx;c.save();c.globalAlpha=alpha;c.translate(rect.x+rect.w/2,rect.y+rect.h/2);if(rect.angle)c.rotate(rect.angle);c.scale(scale,scale);
     this.box(-rect.w/2+2,-rect.h/2+4,rect.w,rect.h,'#738d68',6);this.box(-rect.w/2,-rect.h/2,rect.w,rect.h,free?'#f7f6e9':'#b8c6ab',6);
     const veil=tileVeil(this.s.game,tile,this.revealed||new Set());
     if(veil){
@@ -125,7 +127,15 @@ export class CanvasGame {
       c.drawImage(img,img.width*pad,img.height*pad,img.width*(1-2*pad),img.height*(1-2*pad),-rect.w/2,-rect.h/2,rect.w,rect.h);
     }
     const mark=tileMark(this.s.game,tile);if(mark){this.box(rect.w/2-16,-rect.h/2,16,16,'#c2832c',6);this.text(this.tr(mark),rect.w/2-8,-rect.h/2+8,this.english()?7:10,'#fff6ac','center');}
-    const gate=gateProgress(this.s.game?.tiles||[],tile);if(tile.key||gate){this.box(rect.w/2-26,-rect.h/2+2,24,15,gate?.open?'#698e6c':'#92713f',3);this.text(gate&&!gate.open?(gate.kind==='lock'?this.tr('锁'):`${gate.count}/2`):tile.key?this.tr('钥'):'✓',rect.w/2-14,-rect.h/2+10,9,'#fff0c8','center');}
+    const badge=trailBadge(this.s.game,tile,key=>this.tr(key));
+    if(badge){
+      const x=badge.left?-rect.w/2+1:rect.w/2-26,y=-rect.h/2+2;
+      this.box(x,y,24,16,badge.open?'#417459':badge.dew?'#1e6378':'#885320',4);
+      this.text(badge.label,x+12,y+7,10,'#fff5dc','center');
+      if(badge.dew&&!badge.open&&badge.count!=null){
+        for(let i=0;i<2;i++)this.box(x+3+i*10,y+13,8,2,i<badge.count?'#fcda77':'#83acb7',1);
+      }
+    }
     if(this.hints.includes(tile.id)){c.strokeStyle='#efd18c';c.lineWidth=3;c.strokeRect(-rect.w/2+2,-rect.h/2+2,rect.w-4,rect.h-4);}c.restore();
   }
   layout() {
@@ -209,31 +219,41 @@ export class CanvasGame {
     this.text(g.lesson?this.tr('配对教学 · {step} / 3',{step:(g.lessonStage||0)+1}):g.mode==='quest'?this.tr('游历第 {level} 关',{level:g.questId}):g.mode==='daily'?g.dailyDate:this.tr('第 {level} 关',{level:g.level})+' · '+this.tr(stageNames[mainStage(g)]||paceLabel(g)),195,this.top+12,14,'#d9e5ce','center');
     this.button(this.tr('换牌面'),65,this.top+24,77,()=>this.open('decks'),{h:38});
     this.text(g.score,195,this.top+39,24,'#fff0bf','center');this.box(83,this.top+65,224,76,g.tray.length>=3?'#8e674b':'#274c3e',6);drawScrollCorners(this.ctx,85,this.top+67,220,72,'#c6b588');
-    for(let i=0;i<4;i++){const r=this.trayRect(i);this.box(r.x,r.y,r.w,r.h,'#ffffff12',5);const id=g.tray[i];if(id!==undefined&&!(this.fx?.kind==='pick'&&!this.fx.matched&&this.fx.tile.id===id))this.tile(g.tiles[id],r);}
+    const fx=this.fx,elapsed=fx?Math.max(0,now-fx.started):0;
+    const last=g.status==='won',finish=last?{x:195,y:this.top+162+(this.height-this.top-this.bottom-216)*.45}:null;
+    const pair=fx?.kind==='pick'&&fx.matched?pairFrame(fx.source,fx.mate,finish,elapsed):null;
+    for(let i=0;i<4;i++){
+      const r=this.trayRect(i);this.box(r.x,r.y,r.w,r.h,'#ffffff12',5);
+      const id=g.tray[i];
+      if(id===undefined||fx?.kind==='pick'&&!fx.matched&&fx.tile.id===id)continue;
+      // 逻辑已移除配对。右侧保留的牌等碰牌后再填空，避免与正在合拢的牌重叠。
+      if(pair&&i>=fx.index)r.x+=(this.trayRect(i+1).x-r.x)*(1-pair.slide);
+      this.tile(g.tiles[id],r);
+    }
     this.text(this.tr('剩余 {count} 张',{count:g.tiles.filter(t=>t.place!=='matched').length}),18,this.top+156,12,'#c6d5be');this.text(clock(g.elapsed),370,this.top+156,12,'#c6d5be','right');if(g.mode==='daily')this.text(this.tr(goalDescription(g)),195,this.height-this.bottom-70,11,goalMissed(g)?'#eab6a6':'#ead49d','center');
-    const rects=this.layout(),fx=this.fx,elapsed=fx?now-fx.started:0;
+    const rects=this.layout();
     for(const tile of g.tiles.filter(t=>t.place==='board').sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x)){
       const original=rects.get(tile.id);let r={...original},alpha=1,scale=1;
       if(fx?.kind==='deal') {const index=g.tiles.filter(t=>t.place==='board').indexOf(tile),p=Math.max(0,Math.min(1,(elapsed-80-index/Math.max(1,g.tiles.length-1)*350)/550));r.x+=(195-r.x-r.w/2)*(1-ease(p));r.y+=(this.height-this.bottom-125-r.y)*(1-ease(p));alpha=Math.min(1,p*5);scale=.5+.5*ease(p);}
       if(fx?.kind==='restore'&&fx.before?.has(tile.id)){const old=fx.before.get(tile.id),p=ease(Math.min(1,elapsed/300));r.x=old.x+(r.x-old.x)*p;r.y=old.y+(r.y-old.y)*p;}
       this.tile(tile,r,isFree(g.tiles,tile),alpha,scale);this.targets.push({...original,action:()=>this.take(tile.id)});
     }
-    if(fx?.kind==='pick'){
-      const p=ease(Math.min(1,elapsed/180)),r={x:fx.source.x+(fx.target.x-fx.source.x)*p,y:fx.source.y+(fx.target.y-fx.source.y)*p,w:fx.source.w+(fx.target.w-fx.source.w)*p,h:fx.source.h+(fx.target.h-fx.source.h)*p};
-      if(!fx.matched||elapsed<180){this.tile(fx.tile,r);if(fx.matched&&fx.mate)this.tile(fx.tile,fx.mate);}
-      if(fx.unlocked?.length&&elapsed>=180){const q=Math.min(1,(elapsed-180)/280);for(const id of fx.unlocked){const target=rects.get(id);if(target)drawPetals(this.ctx,target.x+target.w/2,target.y+target.h/2,q);}}
-      if(fx.matched&&elapsed>=180){const q=Math.min(1,(elapsed-180)/280);for(const rect of [fx.target,fx.mate])this.tile(fx.tile,{...rect,x:rect.x+(195-rect.x-rect.w/2)*q,y:rect.y-12*q},true,1-q,1+.1*Math.sin(q*Math.PI)-.8*q);drawPetals(this.ctx,195,this.top+101,q);
-       const c=this.ctx,word=fx.earned?'✦':comboWord(g.combo);
-       c.save();
-       if(fx.earned)drawPetals(c,195,this.top+122,q,'reward');
-       if(word){c.globalAlpha=Math.sin(q*Math.PI);drawSeal(c,word,171,this.top+80-q*28,48);}
-       if(g.status==='won'){
-         const u=Math.min(1,(elapsed-180)/670);
-         c.globalAlpha=1-u;c.strokeStyle='#ffe599';c.lineWidth=4;
-         for(let j=0;j<3;j++){c.beginPath();c.arc(195,this.top+101,Math.max(1,u*390-j*47),0,Math.PI*2);c.stroke();}
-       }
-       c.restore();
+    if(pair){
+      const c=this.ctx,q=pair.progress,word=fx.earned?'✦':comboWord(g.combo);
+      pair.tiles.forEach((r,i)=>{if(r.alpha>0)this.tile(i?fx.tile:fx.partner,r,true,r.alpha,r.scale);});
+      drawMatch(c,pair,last,!!word);
+      if(word&&!last&&q>0){
+        c.save();c.globalAlpha=Math.sin(q*Math.PI);
+        drawSeal(c,word,pair.x-16,pair.y-18-16*q,32);c.restore();
       }
+      if(fx.unlocked?.length&&q>0)for(const id of fx.unlocked){
+        const target=rects.get(id);
+        if(target)drawPetals(c,target.x+target.w/2,target.y+target.h/2,q);
+      }
+    }else if(fx?.kind==='pick'){
+      const p=ease(Math.min(1,elapsed/180));
+      const r={x:fx.source.x+(fx.target.x-fx.source.x)*p,y:fx.source.y+(fx.target.y-fx.source.y)*p,w:fx.source.w+(fx.target.w-fx.source.w)*p,h:fx.source.h+(fx.target.h-fx.source.h)*p};
+      this.tile(fx.tile,r);
     }
     if(!g.lesson&&(!g.mode||g.mode==='main')&&starGoal(g.level))this.text('☆ '+this.tr(starGoal(g.level)),195,this.top+155,12,'#ffda93','center');
     if(mainStage(g)&&!starGoal(g.level)){
@@ -249,12 +269,12 @@ export class CanvasGame {
     }
     if(g.lesson)this.wrap(this.tr(cue.message),25,this.top+177,342,12,'#ffe5a1');
     if(fx?.kind==='deal'&&!g.lesson){const a=Math.min(1,elapsed/160)*Math.min(1,Math.max(0,(1050-elapsed)/250));this.ctx.save();this.ctx.globalAlpha=a;this.box(100,this.top+182,190,42,'#eee4cc',2);drawScrollCorners(this.ctx,103,this.top+185,184,36,'#bca574');cTitle(this.ctx,g.mode==='daily'?g.dailyDate:this.tr('第 {level} 关',{level:g.level}),195,this.top+203,18,'#3d5c49');this.ctx.restore();}
-    if(g.mode==='quest')this.text(this.tr(questKind(g.questId)==='lock'?'金钥配对开锁':questKind(g.questId)==='bloom'?'相邻配对催花':'金钥开锁 · 花露催花'),195,this.height-this.bottom-70,12,'#ebd8a3','center');
+    if(g.mode==='quest')this.text(this.clueText&&this.hints.length?this.clueText:trailGoal(g,k=>this.tr(k)),195,this.height-this.bottom-70,12,'#ebd8a3','center');
     const y=this.height-this.bottom-51;['shuffle','hint','undo'].forEach((kind,i)=>this.button(`${this.tr({shuffle:'洗牌',hint:'提示',undo:'撤销'}[kind])} ${g.level===1&&kind!=='shuffle'?this.tr('免费'):this.s.save.inventory[kind]}`,18+i*124,y,112,()=>this.tool(kind),{disabled:kind==='shuffle'&&(g.level<6||g.mode==='quest')}));
   }
   animate(kind,data={},done=()=>{}) {
     if(!this.s.save.settings.motion||this.p.reducedMotion?.()){done();return;}
-    this.busy=true;this.s.pause(true);this.fx={kind,...data,started:this.lastFrame,duration:kind==='deal'?1050:kind==='pick'?data.matched?(this.s.game?.status==='won'?850:490):180:300,done};
+    this.busy=true;this.s.pause(true);this.fx={kind,...data,started:this.lastFrame,duration:kind==='deal'?1050:kind==='pick'?data.matched?(this.s.game?.status==='won'?LAST_MS:MATCH_MS):180:300,done};
   }
   finishFx(){if(!this.fx)return;const done=this.fx.done;this.fx=null;this.busy=false;this.s.pause(!!this.panel||this.screen!=='game');done();}
   open(panel,skipGuide=false){
@@ -288,27 +308,29 @@ export class CanvasGame {
     this.panel=null;this.showGrowth=false;this.screen='game';this.hints=[];this.notice='';
     this.animate('deal',{},()=>{if(this.s.game.status==='lost')this.open('lost');else if(!this.s.game.mode&&this.s.game.level>=6&&!this.s.save.lifecycle.guides.includes('shuffle')){this.guideId='shuffle';this.guide=GUIDE_CONFIG.shuffle;this.open('guide');}});
   }
-  async startQuest(n,confirmed=false){
-    const result=this.s.startQuest(n,confirmed);
-    if(result.confirm){if(await this.p.confirm(this.tr('替换未完游历？'),this.tr('当前游历将被替换，主线和每日挑战残局保留。')))return this.startQuest(n,true);return;}
+  async startQuest(n,confirmed=false,upgrade=false){
+    const result=this.s.startQuest(n,confirmed,upgrade);
+    if(result.confirm){if(await this.p.confirm(this.tr('替换未完游历？'),this.tr('当前游历将被替换，主线和每日挑战残局保留。')))return this.startQuest(n,true,upgrade);return;}
     if(!result.ok)return;this.panel=null;this.showGrowth=false;this.screen='game';this.hints=[];this.notice='';this.animate('deal',{},()=>{if(this.s.game.status==='lost')this.open('lost');});
   }
   take(id) {
     if(this.busy||this.panel||this.hidden)return;
-    const g=this.s.game,tile=g.tiles[id];if(!tile||!isFree(g.tiles,tile)){this.notice=this.tr(blockedReason(g.tiles,tile));return;}
+    const g=this.s.game,tile=g.tiles[id];if(!tile||!isFree(g.tiles,tile)){const clue=tile&&g.mode==='quest'?gateClue(g,tile,k=>this.tr(k)):null;
+      if(clue){this.hints=clue.ids;this.clueText=clue.text;this.notice='';return;}
+      this.notice=this.tr(blockedReason(g.tiles,tile));this.noticeUntil=this.lastFrame+2000;return;}
     if(revealTile(g,tile)){
       this.s.persist();this.notice='';if(this.s.save.settings.sound)this.p.sound?.(false);return;
     }
     const source=this.layout().get(id),target=this.trayRect(g.tray.length),index=g.tray.findIndex(i=>g.tiles[i].face===tile.face),mate=index>=0?this.trayRect(index):null;
     const wasSpecial=g.stageWon;
-    const result=this.s.select(id);if(!result.ok)return;this.hints=[];this.notice='';
+    const result=this.s.select(id);if(!result.ok)return;this.clueText='';this.hints=[];this.notice='';
     if(this.s.save.settings.sound)this.p.sound?.(result.matched,g.combo);if(this.s.save.settings.vibration)this.p.vibrate?.();
-    this.animate('pick',{source,target,mate,tile:{...tile},earned:!wasSpecial&&g.stageWon,matched:result.matched,unlocked:result.unlocked},()=>{if(g.status==='won'){if(g.lesson&&(g.lessonStage||0)<2){this.s.nextLesson();this.animate('deal');return;}this.open('win');this.celebration=this.lastFrame;}else if(g.status==='lost')this.open('lost');});
+    this.animate('pick',{source,target,mate,index,partner:g.tiles[result.ids[1]],tile:{...tile},earned:!wasSpecial&&g.stageWon,matched:result.matched,unlocked:result.unlocked},()=>{if(g.status==='won'){if(g.lesson&&(g.lessonStage||0)<2){this.s.nextLesson();this.animate('deal');return;}this.open('win');this.celebration=this.lastFrame;}else if(g.status==='lost')this.open('lost');else if(g.mode==='quest'&&!g.tiles.some(t=>isFree(g.tiles,t)))this.open('blocked');});
   }
   tool(kind) {
     if(this.busy)return;const before=this.layout();this.s.game?.tray.forEach((id,i)=>before.set(id,this.trayRect(i)));const result=this.s.tool(kind);
     if(!result.ok){if(result.blocked)this.open('blocked');else this.open('supplies');return;}
-    this.close();this.hints=result.ids||[];
+    this.close();this.clueText='';this.hints=result.ids||[];
     if(kind==='revive'&&this.s.game.failedAttempts>=2){
       this.hints=hint(this.s.game);revealHints(this.s.game,this.hints);this.s.persist();
       this.notice=this.tr(this.hints.length?'先试试高亮的一对，免费':'先从边缘取牌，腾出空间');this.noticeUntil=this.lastFrame+2200;
@@ -344,6 +366,7 @@ export class CanvasGame {
   async restart(){if(await this.p.confirm(this.tr('重新开始？'),this.tr('将恢复本关初始牌局，已消耗的道具不会返还。通关记录会保留。'))){this.s.restart();this.close();this.animate('deal');}}
   routeVoyage(row){
     const {go,value}=row;
+    if(go==='deck-preview'){this.previewDeck=value;this.open('deck-preview');return;}
     if(go==='secret'){
       const t=secretBoard(this.s.save,this.s.time());
       if(t){this.trial=t;this.open('trial');}else this.open('rewards');
@@ -400,9 +423,12 @@ export class CanvasGame {
         }
         const earned=earnedSeals(save,g,tr);
         if(earned)text(earned);
+        const prints=printReceipts(save,g,tr);
+        const showPrints=()=>{if(prints.length)rows.push({prints});};
         // 继续按钮先于可滚动的成长明细，小屏无需翻完奖励列表才能继续。
-        if(!g.lesson&&g.mode==='quest'){button(tr(g.questId<QUEST_COUNT?'下一处风景':'查看旅途藏品'),()=>{if(g.questId<QUEST_COUNT){this.questSelected=g.questId+1;this.open('quest-intro');}else this.open('collection');});collectionGoal('quest');nav('机关游历','quests');break;}
+        if(!g.lesson&&g.mode==='quest'){button(tr(g.questId<QUEST_COUNT?'下一处风景':'查看旅途藏品'),()=>{if(g.questId<QUEST_COUNT){this.questSelected=g.questId+1;this.open('quest-intro');}else this.open('collection');});showPrints();collectionGoal('quest');nav('机关游历','quests');break;}
         if(!g.lesson){if(g.mode==='daily')nav('每日挑战','daily');else button(g.level===this.s.catalog.manifest.total?tr('主线已全部完成'):tr('第 {level} 关',{level:g.level+1}),()=>this.start(g.level===this.s.catalog.manifest.total?null:g.level+1));}
+        showPrints();
         if(!g.mode||g.mode==='main'){
           const tip=this.s.receipt?.firstClear&&milestone(save,g.level);
           const piece=arrival(save,g,this.s.receipt,tr);
@@ -420,7 +446,7 @@ export class CanvasGame {
         if(!g.lesson&&this.showGrowth){const growth=growthView(save,g,this.s.catalog.manifest.total,now);text(tr('成长与收获'));if(g.mode!=='daily'){text(tr(growth.chapter.name)+` · ${growth.chapter.done}/${growth.chapter.total}`);if(this.s.receipt?.rank)text(tr('周榜第 {rank} 名',{rank:this.s.receipt.rank})+' · '+tr('上升 {count} 名',{count:this.s.receipt.climbed}));}for(const task of growth.tasks)text(`${tr(task.name)} · ${task.value}/${task.target}`);for(const a of growth.next)text(`${tr(a.name)} · ${a.value}/${a.target}`);button(tr('领取全部已达标奖励')+` · ${growth.ready}`,()=>this.claimAll(),!growth.ready);}
 
         nav('排行榜','ranks');button(tr('返回首页'),()=>{this.screen='home';this.close();});break;
-      case 'blocked':title=tr('这条路线走不通');text(tr('已确认当前残局无法直接清空。可以撤销、洗牌或重开；这次检查不扣提示。'));button(tr('撤销上一步'),()=>this.tool('undo'),!g.history.length||(g.level>1&&save.inventory.undo===0));button(tr('洗牌'),()=>this.tool('shuffle'),g.mode==='quest'||g.level<6||save.inventory.shuffle===0);button(tr('重新开始'),()=>this.restart());nav('道具补给与奖励','supplies');break;
+      case 'blocked':title=tr('这条路线走不通');text(tr(g.mode==='quest'?'这局无法继续清空，可以撤销或重开。检查不扣提示。':'已确认当前残局无法直接清空。可以撤销、洗牌或重开；这次检查不扣提示。'));button(tr('撤销上一步'),()=>this.tool('undo'),!g.history.length||(g.level>1&&save.inventory.undo===0));if(g.mode!=='quest')button(tr('洗牌'),()=>this.tool('shuffle'),g.level<6||save.inventory.shuffle===0);button(tr('重新开始'),()=>this.restart());nav('道具补给与奖励','supplies');break;
       case 'lost':title=tr('托盘满了');text(tr((g.failedAttempts||0)>=2?'这局可以慢慢来。先免费放回托盘，或用提示寻找突破口。':'四个位置已被占满。可以撤销上一步，或将托盘里的牌放回棋盘后继续。'));button(tr('放回棋盘 · 免费复活'),()=>this.tool('revive'));button(tr('撤销上一步'),()=>this.tool('undo'));button(tr('重新开始'),()=>this.restart());nav('道具补给与奖励','supplies');break;
       case 'campaign':title=tr('主线已全部完成');text(L('已完成当前全部关卡，继续挑战每日牌局，或重玩喜欢的关卡。','All current levels cleared. Try daily challenges or replay a favorite.'));nav('每日挑战','daily');nav('选择关卡','levels');nav('成就与收藏','achievements');break;
       case 'more':
@@ -493,7 +519,7 @@ export class CanvasGame {
           rows.push({deck:d.id});text(deckProgress(save,d,tr));
           button(tr(selected?'使用中':owned?'使用这套牌面':'去收集'),()=>{if(owned)this.wear(d.id);else{this.wanted=d;this.open('routes');}},selected,true);
           button(tr('免费试玩'),()=>this.tryDeck(d.id));
-          button(tr('查看全部 18 款牌面'),()=>{this.previewDeck=d.id;this.open('deck-preview');});
+          button(tr('查看牌谱')+' · '+printView(save,d.id).count+'/18',()=>{this.previewDeck=d.id;this.open('deck-preview');});
         }break;
       }
       case 'routes':{
@@ -523,14 +549,29 @@ export class CanvasGame {
         if(trial.kind)text(tr('试玩不影响进度和道具。'));
         nav('返回牌面套装','decks');break;
       }
-      case 'deck-preview': {const deck=this.previewDeck||'classic';title=tr(DECKS.find(d=>d.id===deck).name);if(deck==='opera')text(tr('生旦净丑，各有风华。人物、行头与乐器，同赏一台好戏。'));for(let i=0;i<FACES.length;i+=4)rows.push({deck,faces:FACES.slice(i,i+4)});nav('返回牌面套装','decks');break;}
+      case 'deck-preview': {
+        const deck=this.previewDeck||'classic',d=DECKS.find(d=>d.id===deck);
+        const v=printView(save,deck),{goal,route}=albumGoal(save,deck,tr);
+        title=tr(d.name)+' · '+tr('牌谱')+' '+v.count+'/18';
+        text(goal+(v.owned&&v.tier?'　·　'+tr('点牌边切换'):''));
+        rows.push({edges:deck,view:v});
+        text(tr('通关收录一张本局缺图，重玩也算。登高另赠当期牌图。'));
+        if(v.owned&&v.next&&v.next<=save.unlocked&&save.settings.deck===deck)
+          button(tr('去第 {n} 关补图',{n:v.next}),()=>this.start(v.next),false,true);
+        else text(route);
+        if(!v.owned)button(tr('去收集'),()=>{this.wanted=d;this.open('routes');},false,true);
+        else if(save.settings.deck!==deck)button(tr('使用这套牌面'),()=>this.wear(deck),false,true);
+        if(deck==='opera')text(tr('生旦净丑，各有风华。人物、行头与乐器，同赏一台好戏。'));
+        for(let i=0;i<FACES.length;i+=4)rows.push({deck,faces:FACES.slice(i,i+4),found:v.found});
+        nav('返回牌面套装','decks');break;}
       case 'quests': {
         title=tr('机关游历');text(tr('24 处小景：金钥开锁、花露催花，再试组合机关。'));text(tr('完成 3 个主线关卡后开启；游历进度独立保存。'));
         const unfinished=save.questGame;if(unfinished&&unfinished.status!=='won')button(tr('继续游历第 {level} 关',{level:unfinished.questId}),()=>{this.questSelected=unfinished.questId;this.open('quest-intro');});
         for(let n=1;n<=QUEST_COUNT;n++)button(`${save.collection.quests[n]?'✓ ':''}${n} · ${tr(QUEST_TITLES[n-1])}`,()=>{this.questSelected=n;this.open('quest-intro');},!questUnlocked(save,n));nav('查看旅途藏品','collection');break;
       }
       case 'quest-intro': {
-        const n=this.questSelected||1;title=tr(QUEST_TITLES[n-1]);text(tr(questGuide(n)));text(tr('解开机关后，仍需清空所有牌。机关关可提示、撤销和免费复活，不使用洗牌。'));button(tr('进入游历'),()=>this.startQuest(n),!questUnlocked(save,n));nav('机关游历','quests');break;
+        const n=this.questSelected||1;title=tr(QUEST_TITLES[n-1]);const legacy=legacyQuest(save,n);text(tr(questGuide(n,legacy)));text(tr('解开机关后，仍需清空所有牌。机关关可提示、撤销和免费复活，不使用洗牌。'));button(tr(legacy?'继续原局':'进入游历'),()=>this.startQuest(n),!questUnlocked(save,n));
+        if(legacy)button(tr('换新版重新挑战'),()=>this.startQuest(n,false,true));nav('机关游历','quests');break;
       }
 
       case 'settings':
@@ -771,7 +812,7 @@ export class CanvasGame {
     this.homeAction(item.action);
     if(item.page!==undefined)this.levelPage=item.page;
     if(item.frame||item.avatar)Object.assign(this.profileDraft,item.frame?{frame:item.frame}:{avatar:item.avatar});
-    if(item.deck)this.focusDeck=item.deck;
+    if(item.deck)this.previewDeck=item.deck;
   }
   drawPanel() {
     if(this.panel==='lantern'||this.panel==='lantern-levels')return this.drawLanternPanel();
@@ -784,6 +825,34 @@ export class CanvasGame {
     const clipTarget=()=>{const t=this.targets[this.targets.length-1],lo=Math.max(start,t.y),hi=Math.min(end,t.y+t.h);t.y=lo;t.h=Math.max(0,hi-lo);};
     for(const row of rows){
       // 长列表中不可见的画稿不提前创建纹理，保留占位高度和点击位置。
+      if(row.prints){
+        if(y+68>=start&&y<end)row.prints.forEach((item,i)=>{
+          const w=row.prints.length===1?330:162,x=30+i*168;
+          this.box(x,y,w,64,i?'#f3dfb9':'#dce9d9',7);
+          c.drawImage(this.face(item.face,item.id==='classic'?this.s.save.settings.face:item.id),x+4,y+5,42,54);
+          c.textAlign='left';c.textBaseline='middle';c.fillStyle='#315348';
+          c.font='bold 13px sans-serif';c.fillText(item.label+' ›',x+50,y+21,w-55);
+          c.font='12px sans-serif';c.fillText(item.detail,x+50,y+43,w-55);
+          this.targets.push({x,y,w,h:64,action:()=>{this.previewDeck=item.id;this.open('deck-preview');}});clipTarget();
+        });
+        y+=74;continue;
+      }
+      if(row.edges){
+        const v=row.view,id=row.edges,style=id==='classic'?this.s.save.settings.face:id;
+        if(y+125>=start&&y<end)EDGES.forEach((name,i)=>{
+          const x=31+i*83,active=v.edge===i;
+          this.box(x,y,78,121,active?'#305c4c':'#e5dbc5',7);
+          this.box(x+12,y+6,54,69,'#fff8e9',5);
+          c.drawImage(this.face('dot1',style,i),x+12,y+6,54,69);
+          this.text(this.tr(name),x+39,y+87,12,active?'#fff8e9':'#344b40','center');
+          this.text(active?'✓':v.tier<i?v.count+'/'+i*6:this.tr(v.owned?'使用':'待解锁'),x+39,y+108,12,active?'#ffe8a3':'#785431','center');
+          if(!active&&v.owned&&v.tier>=i){
+            this.targets.push({x,y,w:78,h:121,action:()=>this.s.mutate(s=>chooseEdge(s,id,i))});clipTarget();
+          }
+        });
+        y+=133;continue;
+      }
+      if(row.samples)row.deck=row.samples;
       const artHeight=row.deck?(row.deck==='opera'?124:108):row.treasure!==undefined?78:row.court!==undefined?236:0;
       if(artHeight&&(y>end||y+artHeight<start)){y+=artHeight;continue;}
       if(row.panorama||row.cast){
@@ -878,7 +947,10 @@ export class CanvasGame {
       else if(row.operaBanner){drawOperaBanner(c,30,y,330,138);y+=154;}
       else if(row.court!==undefined){drawCourt(c,30,y,330,220,row.court,this.s.save.collection.placed);y+=236;}
       else if(row.treasure!==undefined){drawTreasure(c,row.treasure,35,y,64);this.text(this.tr(COLLECTIBLES[row.treasure].name),118,y+34,16,'#4c664d');y+=78;}
-      else if(row.deck){for(const [i,face]of (row.faces||['dot1','dot5','bam3','red']).entries()){this.box(32+i*82,y,70,91,'#fff9e9',6);c.drawImage(this.face(face,row.deck==='classic'?this.s.save.settings.face:row.deck),32+i*82,y,70,91);if(row.deck==='opera')this.text(this.tr(OPERA_GROUPS[FACES.indexOf(face)]),67+i*82,y+102,10,'#915548','center');}y+=row.deck==='opera'?124:108;}
+      else if(row.deck){for(const [i,face]of (row.faces||['dot1','dot5','bam3','red']).entries()){this.box(32+i*82,y,70,91,'#fff9e9',6);c.drawImage(this.face(face,row.deck==='classic'?this.s.save.settings.face:row.deck),32+i*82,y,70,91);if(row.found?.includes(face)){
+        this.box(32+i*82,y,19,19,'#267256',7);this.text('✓',42+i*82,y+10,13,'#ffffff','center');
+      }
+      if(row.deck==='opera')this.text(this.tr(OPERA_GROUPS[FACES.indexOf(face)]),67+i*82,y+102,10,'#915548','center');}y+=row.deck==='opera'?124:108;}
       else if(row.garden!==undefined){drawGarden(c,30,y,330,174,row.garden);y+=190;}
       else if(row.seal){const age=this.lastFrame-this.celebration,scale=this.s.save.settings.motion&&!this.p.reducedMotion?.()&&age>=0&&age<320?.7+.3*ease(age/320):1;c.save();c.translate(195,y+42);c.scale(scale,scale);drawSeal(c,row.seal,-35,-35,70);c.restore();y+=98;}
       else if(row.portrait){this.box(30,y,330,174,'#e7e8da');this.portrait(row.portrait.avatar,row.portrait.frame,133,y+1,124);this.text(this.tr(AVATARS[row.portrait.avatar]),195,y+136,16,'#425c4d','center');this.text(this.tr(FRAMES[row.portrait.frame]),195,y+158,12,'#827569','center');y+=186;}
@@ -890,16 +962,18 @@ export class CanvasGame {
     c.restore();this.maxScroll=Math.max(0,y+this.scroll-end);this.scroll=Math.min(this.scroll,this.maxScroll);
     if(this.maxScroll>0){const track=end-start,h=Math.max(24,track*track/(track+this.maxScroll));this.box(368,start+(track-h)*this.scroll/this.maxScroll,3,h,'#9f9e80',1);}
     const age=this.lastFrame-this.celebration;if(this.celebration&&this.s.save.settings.motion&&!this.p.reducedMotion?.()&&age>=0&&age<700){
-      drawPetals(c,195,top+130,age/700,'reward');
-      if(this.panel==='win'&&this.s.receipt?.firstClear){
-        const f=age/700;c.save();c.globalAlpha=1-f*f;
-        const items=this.s.receipt.items||[];
-        for(let i=0;i<3;i++){
-          const x=195+(i-1)*98*f,yy=top+170+48*f-78*Math.sin(f*Math.PI);
-          if(i===1&&items.length)drawTreasure(c,COLLECTIBLES.findIndex(item=>item.id===items[0].id),x-20,yy-20,40);
-          else this.text(i===0?'+XP':'✦',x,yy,18,'#ad652a','center');
+      if(this.panel!=='win')drawPetals(c,195,top+130,age/700,'reward');
+      else if(!this.s.game.lesson&&this.scroll===0){
+        // 结算的奖励放到印章两侧，避免盖住印文与分数；滑动时让出阅读区。
+        const f=age/700,items=this.s.receipt?.items||[];
+        for(const side of [-1,1]){
+          const x=195+side*(64+46*ease(f)),y=top+127-19*Math.sin(f*Math.PI);
+          drawPetals(c,x,y,f);
+          c.save();c.globalAlpha=Math.sin(f*Math.PI);
+          if(side===1&&items.length)drawTreasure(c,COLLECTIBLES.findIndex(item=>item.id===items[0].id),x-18,y-18,36);
+          else this.text(side===-1&&this.s.receipt?.firstClear?'+XP':'✦',x,y,16,'#ad652a','center');
+          c.restore();
         }
-        c.restore();
       }
     }
   }

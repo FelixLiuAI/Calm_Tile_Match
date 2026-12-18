@@ -1,3 +1,4 @@
+import {pairFrame,drawMatch,LAST_MS,MATCH_MS} from './match-motion.mjs';
 // 动效是可取消的表现层，不持有游戏状态。规则先结算、先保存，动画中断不会回滚或重复发奖。
 const sessions = new Set();
 export const motionAllowed = enabled => Boolean(enabled && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -20,8 +21,8 @@ async function runMotion(enabled, sequence, scope = 'board') {
   const context = {
     get stopped() { return stopped; },
     cleanup(fn) { cleanups.push(fn); },
-    node(className, styles, host = document.body) {
-      const element = document.createElement('div');
+    node(className, styles, host = document.body, tag = 'div') {
+      const element = document.createElement(tag);
       element.className = className;
       element.setAttribute('aria-hidden', 'true');
       Object.assign(element.style, styles);
@@ -60,38 +61,57 @@ async function runMotion(enabled, sequence, scope = 'board') {
 }
 const rectStyle = rect => ({left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px'});
 const pop = [{transform:'scale(.86)',opacity:.3},{transform:'scale(1.06)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}];
-export function animatePick({button, source, target, mate, mateRect, createFace, enabled}) {
+export function animatePick({button, source, target, mate, mateRect, createFace, enabled, finish=null, accent=''}) {
   return runMotion(enabled, async fx => {
     const partnerImage = mate?.querySelector('img');
     const original = button.style.visibility, partnerOriginal = partnerImage?.style.visibility;
     fx.cleanup(() => { button.style.visibility = original; if (partnerImage) partnerImage.style.visibility = partnerOriginal; });
-    const flying = fx.node('tile-flight', rectStyle(source));
-    flying.append(createFace());
     button.style.visibility = 'hidden';
-    await fx.play(flying, [
-      {transform:'translate(0,0) scale(1)',opacity:1},
-      {transform:`translate(${target.left-source.left}px,${target.top-source.top}px) scale(${target.width/source.width},${target.height/source.height})`,opacity:1},
-    ], {duration:180,easing:'cubic-bezier(.25,.65,.3,1)'});
-    if (fx.stopped || !mateRect) return;
-    flying.remove();
-    if (partnerImage) partnerImage.style.visibility = 'hidden';
-    const x=(target.left+target.width/2+mateRect.left+mateRect.width/2)/2;
-    const y=(target.top+target.height/2+mateRect.top+mateRect.height/2)/2;
-    const work=[mateRect,target].map(rect => {
-      const tile=fx.node('tile-pair-pop',rectStyle(rect)); tile.append(createFace());
-      const dx=x-rect.left-rect.width/2, dy=y-rect.top-rect.height/2;
-      return fx.play(tile,[
+    if(!mateRect){
+      const flying=fx.node('tile-flight',rectStyle(source));
+      flying.append(createFace());
+      await fx.play(flying, [
         {transform:'translate(0,0) scale(1)',opacity:1},
-        {transform:'translate(0,-3px) scale(1.08)',opacity:1,offset:.28},
-        {transform:`translate(${dx*.45}px,${dy*.45-6}px) scale(.92)`,opacity:.95,offset:.58},
-        {transform:`translate(${dx}px,${dy-10}px) scale(.22)`,opacity:0},
-      ],{duration:300,easing:'cubic-bezier(.3,.1,.3,1)'});
+        {transform:`translate(${target.left-source.left}px,${target.top-source.top}px) scale(${target.width/source.width},${target.height/source.height})`,opacity:1},
+      ], {duration:180,easing:'cubic-bezier(.25,.65,.3,1)'});
+      return;
+    }
+    if(partnerImage)partnerImage.style.visibility='hidden';
+    const rect=r=>({x:r.left,y:r.top,w:r.width,h:r.height});
+    const duration=finish?LAST_MS:MATCH_MS;
+    const sample=elapsed=>pairFrame(rect(source),rect(mateRect),finish,elapsed);
+    // 按相同的时间线生成关键帧，浏览器只合成位移与透明度，不在每帧读取布局。
+    const work=[mateRect,source].map((r,i)=>{
+      const tile=fx.node('tile-pair-pop',rectStyle(r));tile.append(createFace());
+      const frames=Array.from({length:41},(_,k)=>{
+        const f=sample(duration*k/40).tiles[i];
+        const dx=f.x+f.w/2-r.left-r.width/2,dy=f.y+f.h/2-r.top-r.height/2;
+        return {transform:`translate(${dx}px,${dy}px) rotate(${f.angle}rad) scale(${f.scale*f.w/r.width},${f.scale*f.h/r.height})`,opacity:f.alpha};
+      });
+      return fx.play(tile,frames,{duration,easing:'linear'});
     });
-    const ring=fx.node('match-ring',{left:x-30+'px',top:y-30+'px',width:'60px',height:'60px'});
-    work.push(fx.play(ring,[{transform:'scale(.35)',opacity:0},{transform:'scale(.85)',opacity:.65,offset:.3},{transform:'scale(1.6)',opacity:0}],{duration:300}));
-    for(let i=0;i<6;i++) {
-      const angle=i*Math.PI/3, spark=fx.node('match-spark',{left:x-3+'px',top:y-3+'px',width:'7px',height:'11px'});
-      work.push(fx.play(spark,[{transform:'translate(0,0) scale(.2)',opacity:0},{transform:`translate(${Math.cos(angle)*18}px,${Math.sin(angle)*18}px) scale(1)`,opacity:1,offset:.35},{transform:`translate(${Math.cos(angle)*48}px,${Math.sin(angle)*34-8}px) scale(.2)`,opacity:0}],{duration:300}));
+    const {x,y}=sample(0),size=finish?224:152;
+    const petals=fx.node('match-petals',{left:x-size/2+'px',top:y-size/2+'px',width:size+'px',height:size+'px'},document.body,'canvas');
+    petals.width=petals.height=size*2;
+    const c=petals.getContext?.('2d');
+    if(c){
+      c.scale(2,2);
+      let raf;
+      const start=performance.now();
+      const draw=now=>{
+        if(fx.stopped)return;
+        const frame=sample(now-start);
+        c.clearRect(0,0,size,size);
+        drawMatch(c,{...frame,x:size/2,y:size/2},!!finish,!!accent);
+        if(frame.progress<1)raf=requestAnimationFrame(draw);
+      };
+      raf=requestAnimationFrame(draw);
+      fx.cleanup(()=>cancelAnimationFrame(raf));
+    }
+    if(accent&&!finish){
+      const seal=fx.node('combo-ink',{left:x+'px',top:y+'px'});
+      seal.textContent=accent;
+      work.push(fx.play(seal,[{opacity:0,transform:'translate(-50%,-40%) scale(.6)'},{opacity:1,offset:.35,transform:'translate(-50%,-65%)'},{opacity:0,transform:'translate(-50%,-100%)'}],{delay:196,duration:duration-196}));
     }
     await Promise.all(work);
   });

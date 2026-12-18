@@ -32,7 +32,7 @@ import {
   dayKey,
   weekKey,
 } from "./activities.mjs";
-import { buildLevels, fingerprint, OPENING_TUNING } from "../tools/levels/generator.mjs";
+import { buildLevels, fingerprint, OPENING_TUNING, needsCrossing } from "../tools/levels/generator.mjs";
 import { verifyRun } from "../server/verify-run.mjs";
 const read = (path) =>
   readFile(new URL(path, import.meta.url), "utf8").then(JSON.parse);
@@ -58,10 +58,13 @@ test("published 1000 levels: format, proof, unique pairing and deterministic reg
 });
 test("onboarding revision preserves every level outside the explicit 13-level tuning list", async () => {
   const old=await read('../design/levels/releases/main-4/manifest.json');
-  for(const pack of old.packs)for(const previous of (await read('../design/levels/releases/main-4/'+pack.file)).levels){
-    const current=levels[previous.number-1];
+  for(const pack of old.packs){
+   const pack5=(await read('../design/levels/releases/main-5/'+pack.file)).levels;
+   for(const previous of (await read('../design/levels/releases/main-4/'+pack.file)).levels){
+    const current=pack5.find(l=>l.number===previous.number);
     if(!OPENING_TUNING[previous.number])assert.deepEqual(current,previous);
     else assert.ok(current.revision>previous.revision);
+   }
   }
 });
 test("early difficulty introduces tile varieties and third layer gradually while old sessions retain their board", async () => {
@@ -308,4 +311,48 @@ test("server replay remains deterministic after hint, undo and shuffle", () => {
     events,
   });
   assert.equal(result.score, game.score);
+});
+
+test('main-6 keeps 704 original boards and requires crossing two stacks on the other 296',async()=>{
+  const dir='../design/levels/releases/main-5/';
+  const manifest5=await read(dir+'manifest.json');
+  let changed=0;
+  for(const pack of manifest5.packs)for(const old of (await read(dir+pack.file)).levels){
+    const now=levels[old.number-1];
+    if(!needsCrossing(old.number)){
+      assert.deepEqual(now,old);
+      continue;
+    }
+    changed++;
+    assert.ok(now.revision>old.revision);
+    assert.equal(now.pace,old.pace);
+    assert.notEqual(now.pace,'rest');
+    assert.deepEqual(now.reward,old.reward);
+    const coords=l=>l.tiles.map(t=>[t.id,t.x,t.y,t.z]);
+    assert.deepEqual(coords(now),coords(old));
+    const [a,b,c,d]=now.crossing.map(i=>now.tiles[i]);
+    const covers=(u,v)=>u.z===v.z+1&&Math.abs(u.x-v.x)<2&&Math.abs(u.y-v.y)<2;
+    assert.ok(covers(a,b)&&covers(c,d));
+    assert.equal(a.face,d.face);assert.equal(c.face,b.face);assert.notEqual(a.face,c.face);
+    for(const face of [a.face,c.face])assert.equal(now.tiles.filter(t=>t.face===face).length,2);
+    // 两张下层牌互为另一叠上牌的唯一同伴。第二叠揭开前，第一张不能离开托盘。
+    const g=gameFromLevel(now);
+    let peak=0;
+    for(const id of now.solution){assert.ok(pick(g,id).ok);peak=Math.max(peak,g.tray.length);}
+    assert.equal(g.status,'won');assert.ok(peak>=2&&peak<4);
+  }
+  assert.equal(changed,296);
+});
+
+test('main-5 active game stays on its own layout across the upgrade and replay',async()=>{
+  const previous=(await read('../design/levels/releases/main-5/pack-0001.json')).levels[14];
+  const g=gameFromLevel(previous),s=defaults();
+  for(let n=1;n<15;n++)s.completed[n]={score:100,elapsed:60};
+  s.game=g;s.unlocked=15;s.lessonDone=true;
+  for(const id of previous.solution.slice(0,5))pick(g,id);
+  const loaded=normalizeSave(copy(s));
+  assert.equal(loaded.discardedGame,false);
+  assert.deepEqual(loaded.data.game.tiles,g.tiles);
+  assert.deepEqual(replayLevel(loaded.data.game).initialTiles,previous.tiles);
+  assert.notDeepEqual(levels[14].tiles,previous.tiles);
 });

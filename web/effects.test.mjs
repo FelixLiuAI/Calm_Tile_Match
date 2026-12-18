@@ -44,7 +44,7 @@ test('completed match cleans every overlay and restores original visibility',asy
   e.animations[0].finish();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(e.partner.style.visibility,'hidden');
-  assert.equal(e.document.body.children.length,9); // 两张牌、一圈光和六颗粒子。
+  assert.deepEqual(e.document.body.children.map(n=>n.className),['tile-pair-pop','tile-pair-pop','match-petals']);
   e.animations.forEach(a=>a.finish()); await finished;
   assert.equal(e.document.body.children.length,0); assert.equal(e.args.button.style.visibility,''); assert.equal(e.partner.style.visibility,'');
 }));

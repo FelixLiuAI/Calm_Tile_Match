@@ -1,5 +1,5 @@
 /* 只缓存游戏资源；排行榜和访客接口始终走网络，避免把其他身份的数据放入离线缓存。 */
-const CACHE = "calm-tile-match-shell-v35";
+const CACHE = "calm-tile-match-shell-v39";
 const SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const SHELL = [
   "./lobby.mjs",
   "./travel.mjs",
   "./voyage.mjs",
+  "./prints.mjs",
   "./panorama.mjs",
   "./stages.mjs",
   "./lobby-art.mjs",
@@ -21,7 +22,9 @@ const SHELL = [
   "./opera-art.mjs",
   "./art/opera-atlas-v2.jpg",
   "./expedition.mjs",
+  "./trail-layouts.mjs",
   "./effects.mjs",
+  "./match-motion.mjs",
   "./debug.mjs",
   "./core.mjs",
   "./faces.mjs",

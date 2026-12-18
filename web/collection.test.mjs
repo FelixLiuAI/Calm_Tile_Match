@@ -44,7 +44,9 @@ test('a key must be matched, not held in the tray; undo restores both the key an
 });
 test('bud dew depends on nearby matched tiles; unrelated pairs do not open it',()=>{
  const g=questGame(9),bud=g.tiles.find(t=>t.gate),[a,b]=bud.gate.sources;
- pick(g,2);pick(g,3);assert.equal(gateProgress(g.tiles,bud).count,0);pick(g,a);pick(g,b);assert.equal(gateProgress(g.tiles,bud).open,true);g.tools.undo=5;assert.ok(undo(g));assert.equal(gateProgress(g.tiles,bud).count,0);
+ const other=g.tiles.filter(t=>isFree(g.tiles,t)&&![a,b].includes(t.id));
+ const x=other.find(t=>other.some(o=>o!==t&&o.face===t.face)),y=other.find(o=>o!==x&&o.face===x.face);
+ assert.ok(pick(g,x.id).ok&&pick(g,y.id).matched);assert.equal(gateProgress(g.tiles,bud).count,0);pick(g,a);pick(g,b);assert.equal(gateProgress(g.tiles,bud).open,true);g.tools.undo=5;assert.ok(undo(g));assert.equal(gateProgress(g.tiles,bud).count,0);
 });
 test('endgame solver uses gate-aware moves and its suggested path really wins',()=>{
  for(const n of [1,9,17]){const g=questGame(n);const result=analyzeEndgame(g,{maxTiles:40,maxNodes:10000});assert.equal(result.status,'solved');for(const id of result.plan)assert.ok(pick(g,id,10000).ok);assert.equal(g.status,'won');}
@@ -72,7 +74,7 @@ test('80 permanent treasures claim once, place freely and unlock all decks with 
 test('old saves migrate and malformed collection ownership/gates are rejected or isolated',()=>{
  const raw=defaults();delete raw.collection;delete raw.settings.deck;assert.deepEqual(normalizeSave(raw).data.collection,emptyCollection());assert.equal(normalizeSave(raw).data.settings.deck,'classic');
  const c=emptyCollection();c.placed=['treasure-1'];assert.throws(()=>normalizeCollection(c));c.placed=[];c.quests[25]={score:1,elapsed:1};assert.throws(()=>normalizeCollection(c));
- const s=defaults();s.questGame=questGame(1);s.questGame.tiles[6].gate.sources=[999,0];assert.equal(normalizeSave(s).discardedGame,true);s.questGame=questGame(1);s.questGame.rulesVersion='tray-four-v1';assert.equal(validGame(s.questGame),false);s.questGame=questGame(1);s.game=s.questGame;s.questGame=null;assert.equal(normalizeSave(s).data.game,null);
+ const s=defaults();s.questGame=questGame(1);s.questGame.tiles.find(t=>t.gate).gate.sources=[999,0];assert.equal(normalizeSave(s).discardedGame,true);s.questGame=questGame(1);s.questGame.rulesVersion='tray-four-v1';assert.equal(validGame(s.questGame),false);s.questGame=questGame(1);s.game=s.questGame;s.questGame=null;assert.equal(normalizeSave(s).data.game,null);
 });
 
 test('opera deck requires six claimed treasures and survives save restore without changing progress',()=>{
@@ -84,4 +86,16 @@ test('opera deck requires six claimed treasures and survives save restore withou
  const restored=normalizeSave(s).data;assert.equal(restored.settings.deck,'opera');assert.deepEqual(restored.inventory,inventory);assert.deepEqual(restored.completed,progress);
  s.settings.operaStage=false;assert.equal(normalizeSave(s).data.settings.operaStage,false);
  const locked=defaults();locked.settings.deck='opera';assert.equal(normalizeSave(locked).data.settings.deck,'classic');
+});
+
+test('legacy unfinished trail resumes unchanged and only explicit confirmation switches layout',()=>{
+ const {session:s}=setup();s.startQuest(1);s.select(0);
+ s.game.levelRevision=1;s.persist();
+ const before=copy(s.game),balance=copy(s.save.inventory);
+ assert.ok(s.startQuest(1).ok);assert.deepEqual(s.game,before);
+ assert.ok(s.startQuest(1,false,true).confirm);
+ assert.deepEqual(s.game,before);assert.ok(s.startQuest(1,true,true).ok);
+ assert.equal(s.game.levelRevision,2);assert.deepEqual(s.game.tray,[]);
+ assert.deepEqual(s.save.inventory,balance);assert.equal(s.save.collection.quests[1],undefined);
+ assert.ok(s.startQuest(1,true,true).invalid);
 });

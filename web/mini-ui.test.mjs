@@ -299,3 +299,64 @@ test('calendar aligns Mondays, handles leap years, disables future dates and sta
  let chosen;ui.start=(_,date)=>{chosen=date;};
  cells.filter(t=>!t.disabled).at(-1).action();assert.equal(chosen,'2026-12-18');
 });
+
+test('trail 13 at 360x640: tapping buds points to dew without spending, taking or losing the old route',async()=>{
+ const ui=setup(),s=ui.s.save;
+ for(let n=1;n<=3;n++)s.completed[n]={score:100,elapsed:10};
+ for(let n=1;n<13;n++)s.collection.quests[n]={score:100,elapsed:10};
+ s.settings.motion=false;await ui.startQuest(13);ui.draw(2000);
+ const g=ui.s.game,bud=g.tiles.find(t=>t.gate);
+ for(const r of ui.layout().values()){
+  assert.ok(r.w>=34&&r.x>=0&&r.x+r.w<=390);
+  assert.ok(r.y>ui.top+150&&r.y+r.h<ui.height-ui.bottom-70);
+ }
+ const hints=s.inventory.hint;
+ ui.take(bud.id);assert.deepEqual(ui.hints,bud.gate.sources);
+ assert.match(ui.clueText,/露珠/);assert.equal(ui.notice,'');
+ assert.equal(s.inventory.hint,hints);assert.equal(g.tray.length,0);ui.draw(2100);
+});
+
+test('matched tiles keep their own identities and settle once after the last blossom',async()=>{
+ const ui=setup(),level=JSON.parse(readFileSync(new URL('./levels/pack-0001.json',import.meta.url))).levels[0];
+ ui.s.catalog.get=()=>structuredClone(level);ui.s.save.settings.autoFinish=false;ui.s.save.lessonDone=true;
+ await ui.start(1);ui.finishFx();
+ let now=1100,normal=0;
+ for(const id of level.solution){
+   ui.lastFrame=now;
+   ui.take(id);
+   const fx=ui.fx;
+   assert.ok(fx);
+   if(fx.matched){
+     const last=ui.s.game.status==='won';
+     assert.notEqual(fx.tile.id,fx.partner.id);
+     assert.equal(fx.tile.face,fx.partner.face);
+     assert.equal(fx.duration,last?660:400);
+     if(!last)normal++;
+     for(const t of [0,106,193,255,320,390])ui.draw(now+t);
+     assert.equal(ui.busy,true);
+   }
+   now+=fx.duration;ui.draw(now);
+   assert.equal(ui.busy,false);
+ }
+ assert.ok(normal);assert.equal(ui.panel,'win');
+ const save=structuredClone(ui.s.save);
+ ui.finishFx();ui.draw(now+500);
+ assert.deepEqual(ui.s.save,save);
+});
+
+test('match travel starts at each tile and the final flower stays local with no expanding ring',async()=>{
+ const {pairFrame,drawMatch}=await import('./match-motion.mjs');
+ const source={x:10,y:380,w:60,h:78},mate={x:91,y:71,w:47,h:60};
+ for(const finish of [null,{x:195,y:320}]){
+  const first=pairFrame(source,mate,finish,0);
+  assert.deepEqual(first.tiles.map(({x,y,w,h})=>({x,y,w,h})),[mate,source]);
+  const ctx=new Proxy({},{get:(_,key)=>key==='arc'?()=>assert.fail('unexpected ring'):key==='createRadialGradient'?()=>({addColorStop(){}}):()=>{}});
+  for(let t=0;t<=first.duration;t+=10){
+    const frame=pairFrame(source,mate,finish,t);
+    assert.ok(frame.tiles.every(tile=>Object.values(tile).every(Number.isFinite)&&tile.alpha>=0&&tile.alpha<=1));
+    drawMatch(ctx,frame,!!finish,true);
+  }
+  const end=pairFrame(source,mate,finish,first.duration);
+  assert.equal(end.progress,1);assert.equal(end.slide,1);assert.ok(end.tiles.every(tile=>!tile.alpha));
+ }
+});

@@ -5,11 +5,12 @@ const cache = new Map();
 const green = "#167152",
   blue = "#254674",
   red = "#b53632";
-export function faceImage(face, style = "simple") {
-  const key = face + style + (style === "opera" ? operaArtRevision() : "");
+export function faceImage(face, style = "simple",edge=0) {
+  const key = face + style + edge + (style === "opera" ? operaArtRevision() : "");
   if (cache.has(key)) return cache.get(key);
-  const data = faceCanvas(face, style, () => document.createElement("canvas")).toDataURL();
+  const data = faceCanvas(face, style, () => document.createElement("canvas"),edge).toDataURL();
   cache.set(key, data);
+  if(cache.size>108)cache.delete(cache.keys().next().value);
   return data;
 }
 // 微信直接绘制离屏 Canvas，避免依赖 DOM 和 data URL 图片加载。

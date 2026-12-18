@@ -1,3 +1,4 @@
+import {printView} from './prints.mjs';
 import {voyageCards,sealName} from './voyage.mjs';
 import {activityView, taskCount, eventCount, SIGN_REWARDS} from './activities.mjs';
 import {ACHIEVEMENTS, OPERA_STAMPS, achievementValue} from './journey.mjs';
@@ -31,7 +32,7 @@ export function rewardCards(save,now,tab,tr,reward){
  const eligible={signin:'signin',task:'tasks',event:'event',achievement:'achievements',month:'months',season:'ranks'};
  for(const c of all)c.ready=q.some(i=>(eligible[i.type]||'festivals')===c.action);
  const recommended=all.filter(c=>c.ready);
- for(const c of [...events.filter(c=>c.action==='hunt'),panorama,garden,tasks,week,...events])
+ for(const c of [...events.filter(c=>c.action==='climb'&&c.value>0),...events.filter(c=>c.action==='hunt'),panorama,garden,tasks,week,...events])
    if(recommended.length<3&&(c.value<c.total||c.action==='hunt'&&!save.voyage.stamps.includes('secret-'+save.voyage.week))&&!recommended.includes(c)&&c.detail!==done&&!c.detail.endsWith(' · '+done))recommended.push(c);
  if(!recommended.length)recommended.push(album);
  return {count:q.length,cards:[recommended,[sign,tasks,garden],[...events,week,festival,...extras],[panorama,achievement,album]][tab]||recommended};
@@ -48,7 +49,7 @@ export function albumEntries(save,now,tab,tr){
  }else if(tab===1){
   for(const d of DECKS){
    const owned=save.collection.claimed.length>=d.need;
-   add(d.name,owned?tr(save.settings.deck===d.id?'使用中':'已解锁'):tr('风物')+' '+save.collection.claimed.length+'/'+d.need,'decks',owned,{deck:d.id});
+   add(d.name,(owned?tr(save.settings.deck===d.id?'使用中':'已解锁'):tr('风物')+' '+save.collection.claimed.length+'/'+d.need)+' · '+tr('牌谱')+' '+printView(save,d.id).count+'/18','deck-preview',owned,{deck:d.id,preview:true});
   }
   for(const [theme,name,color] of [['jade','青竹','#34594e'],['plum','紫藤','#655567'],['blue','湖蓝','#426272'],['night','星夜','#223856'],['maple','枫林','#904d40']]){
    const v=unlockView(save,'theme',theme);

@@ -946,3 +946,11 @@ html[data-motion="off"] * { animation: none !important; transition: none !import
 @media(max-height:720px){#modal.lantern-modal #modal-content{padding:12px 16px}#modal.lantern-modal .lantern-heading{margin-bottom:8px}#modal.lantern-modal .lantern-heading h3{font-size:19px}#modal.lantern-modal .lantern-status{min-height:2em;margin-top:8px}}
 
 #modal.lantern-modal .reward-panel{background:#f6e2bb;border:1px solid #c69b6455;border-radius:12px;color:#8a5034;padding:14px;margin-top:12px}#modal.lantern-modal .reward-panel p{color:#996a45;font-size:13px}#modal.lantern-modal .reward-panel b{color:#a23c2b}
+
+.tile .river-badge { position:absolute; top:0; right:0; width:19px; height:21px; border-radius:5px; background:#70372a; pointer-events:none }
+.tile.tray-mate { outline:3px solid #e59931; outline-offset:-3px }
+#board .blocking-tile { outline: 3px solid #bf4e27; outline-offset:-4px }
+@media (prefers-reduced-motion:no-preference) {
+  #board .newly-open { animation:open-tile 340ms ease-out }
+  @keyframes open-tile { 42% {filter:brightness(1.15);box-shadow:inset 0 0 0 3px #e1ac3c} }
+}

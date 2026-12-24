@@ -12,11 +12,11 @@ import {readFileSync} from 'node:fs';
 import {CanvasGame} from './mini/ui.mjs';
 import {translate} from './i18n.mjs';
 const manifest=JSON.parse(readFileSync(new URL('./levels/manifest.json',import.meta.url)));
-function setup({freshGuides=false}={}){const map=new Map(),ctx=new Proxy({},{get:(_,key)=>key==='measureText'?text=>({width:String(text).length*8}):key==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});const canvas={getContext:()=>ctx};const p={canvas,now:()=>Date.UTC(2026,11,18,4),storage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},info:()=>({width:360,height:640,dpr:1,top:88,bottom:30}),createCanvas:()=>canvas,requestFrame:()=>1,cancelFrame(){},onTouch(){},onHide(){},onShow(){},onResize(){},updateState:()=> 'current',version:'0.5.0'};const ui=new CanvasGame(p,{manifest});if(!freshGuides)ui.s.save.lifecycle.guides=Object.keys(GUIDE_CONFIG);return ui;}
+function setup({freshGuides=false}={}){const map=new Map(),ctx=new Proxy({},{get:(_,key)=>key==='measureText'?text=>({width:String(text).length*8}):['createLinearGradient','createRadialGradient'].includes(key)?()=>({addColorStop(){}}):()=>{},set:()=>true});const canvas={getContext:()=>ctx};const p={canvas,now:()=>Date.UTC(2026,11,18,4),storage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},info:()=>({width:360,height:640,dpr:1,top:88,bottom:30}),createCanvas:()=>canvas,requestFrame:()=>1,cancelFrame(){},onTouch(){},onHide(){},onShow(){},onResize(){},updateState:()=> 'current',version:'0.5.0'};const ui=new CanvasGame(p,{manifest});if(!freshGuides)ui.s.save.lifecycle.guides=Object.keys(GUIDE_CONFIG);return ui;}
 
 test('all Canvas menus render in both languages and keep hit regions within small-screen panel',()=>{
   const ui=setup();ui.guide={title:'每天一局新挑战',text:'每天一局新挑战'};
-  for(const lang of ['zh','en'])for(const panel of ['panorama','climb','hunt','show','fortune','album','more','rewards','play-garden','lantern','lantern-levels','deck-preview','collection','decks','quests','quest-intro','garden','play-notes','settings','levels','chapters','signin','tasks','event','festivals','supplies','achievements','themes','ranks','seasons','daily','months','profile','records','receipts','help','updates','about','campaign','guide']){
+  for(const lang of ['zh','en'])for(const panel of ['river','panorama','climb','hunt','show','fortune','album','more','rewards','play-garden','lantern','lantern-levels','deck-preview','collection','decks','quests','quest-intro','garden','play-notes','settings','levels','chapters','signin','tasks','event','festivals','supplies','achievements','themes','ranks','seasons','daily','months','profile','records','receipts','help','updates','about','campaign','guide']){
     ui.s.save.settings.language=lang;ui.s.save.settings.large=true;ui.panel=panel;ui.scroll=0;ui.draw(1000);
     assert.ok(ui.panelData().title,`${lang}/${panel}`);
     for(const r of ui.targets){assert.ok(r.x>=0&&r.x+r.w<=390);assert.ok(r.y>=ui.top&&r.y+r.h<=ui.height-ui.bottom,`${lang}/${panel}`);}
@@ -83,7 +83,7 @@ test('Canvas collection claim, placement and deck equip persist without spending
  const ui=setup();ui.s.save.completed[1]={score:100,elapsed:10};const before={...ui.s.save.inventory};
  ui.s.importSave(ui.s.save);ui.open('collection');
  assert.deepEqual(ui.s.save.collection.claimed,['treasure-1']);assert.deepEqual(ui.s.save.collection.placed,['treasure-1']);
- ui.open('decks');const rows=ui.panelData().rows,index=rows.findIndex(r=>r.text?.includes('四时花木'));assert.ok(index>=0);rows.slice(index).find(r=>r.label==='使用这套牌面').action();assert.equal(ui.s.save.settings.deck,'botanical');
+ ui.open('decks');const card=ui.panelData().rows.find(r=>r.deck==='botanical');assert.ok(card.owned);card.action();ui.panelData().rows.find(r=>r.label==='使用这套牌面').action();assert.equal(ui.s.save.settings.deck,'botanical');
  ui.previewDeck='botanical';ui.open('deck-preview');assert.equal(ui.panelData().rows.filter(r=>r.faces).flatMap(r=>r.faces).length,18);
  ui.open('collection');ui.panelData().rows.find(r=>r.label==='收起').action();assert.deepEqual(ui.s.save.collection.placed,[]);assert.deepEqual(ui.s.save.inventory,before);assert.equal(ui.s.failedSave,false);
 });
@@ -316,6 +316,29 @@ test('trail 13 at 360x640: tapping buds points to dew without spending, taking o
  assert.equal(s.inventory.hint,hints);assert.equal(g.tray.length,0);ui.draw(2100);
 });
 
+test('rapid board taps interrupt travel only, never the deal, controls, final match or a hidden session',async()=>{
+ const ui=setup(),level=JSON.parse(readFileSync(new URL('./levels/pack-0001.json',import.meta.url))).levels[1];
+ ui.s.catalog.get=()=>structuredClone(level);
+ Object.assign(ui.s.save,{lessonDone:true,unlocked:2});ui.s.save.settings.autoFinish=false;
+ const tap=r=>{const p={identifier:1,clientX:(r.x+r.w/2)*ui.scale,clientY:(r.y+r.h/2)*ui.scale};ui.touchStart(p);ui.touchEnd(p);};
+ await ui.start(2);
+ ui.draw(200);const slot=id=>ui.targets.find(r=>r.tileId===id);
+ tap(slot(level.solution[0]));assert.equal(ui.s.game.history.length,0);
+ ui.finishFx();ui.draw(1100);
+ for(const [i,id] of level.solution.entries()){
+   ui.lastFrame=1150+i*76;ui.draw(ui.lastFrame);
+   if(i===1){
+     tap(ui.targets[0]);assert.equal(ui.screen,'game');
+     ui.hidden=true;tap(slot(id));ui.hidden=false;assert.equal(ui.s.game.history.length,1);
+   }
+   tap(slot(id));assert.equal(ui.s.game.history.length,i+1);
+ }
+ assert.equal(ui.s.game.status,'won');assert.ok(ui.busy);assert.equal(ui.panel,null);
+ tap(ui.targets[0]);assert.equal(ui.screen,'game');ui.draw(ui.lastFrame+700);
+ assert.equal(ui.panel,'win');assert.deepEqual(ui.s.save.voyage.river,[2]);
+ ui.panelData().rows.find(r=>r.river).action();assert.equal(ui.panel,'river');
+ ui.close();assert.equal(ui.panel,'win');
+});
 test('matched tiles keep their own identities and settle once after the last blossom',async()=>{
  const ui=setup(),level=JSON.parse(readFileSync(new URL('./levels/pack-0001.json',import.meta.url))).levels[0];
  ui.s.catalog.get=()=>structuredClone(level);ui.s.save.settings.autoFinish=false;ui.s.save.lessonDone=true;
@@ -359,4 +382,156 @@ test('match travel starts at each tile and the final flower stays local with no 
   const end=pairFrame(source,mate,finish,first.duration);
   assert.equal(end.progress,1);assert.equal(end.slide,1);assert.ok(end.tiles.every(tile=>!tile.alpha));
  }
+});
+
+test('changing viewport during a press discards stale menu hit regions',()=>{
+ const ui=setup();ui.open('more');ui.draw(1500);
+ const album=ui.targets[2];
+ const t={identifier:1,clientX:90,clientY:(album.y+album.h/2)*ui.scale};
+ ui.touchStart(t);ui.p.info=()=>({width:390,height:844,dpr:1,top:36,bottom:10});ui.resize();
+ ui.touchEnd(t);assert.equal(ui.panel,'more');assert.equal(ui.targets.length,0);
+ ui.draw(1550);const current={...t,clientY:ui.targets[2].y+18};
+ ui.touchStart(current);ui.touchEnd(current);assert.equal(ui.panel,'album');
+});
+test('sign-in receipt names the tools, closing immediately never consumes the next home tab press',()=>{
+ const ui=setup();ui.lastFrame=1000;ui.open('signin');ui.draw(1000);
+ const before={...ui.s.save.inventory};
+ const claim=ui.panelData().rows.find(r=>r.label==='领取今日奖励');
+ claim.action();assert.match(ui.notice,/提示 \+2/);assert.match(ui.notice,/撤销 \+1/);
+ assert.equal(ui.s.save.inventory.hint,before.hint+2);
+ assert.ok(ui.panelData().rows.find(r=>r.label==='今日已签到').disabled);
+ ui.close();ui.draw(1010);assert.equal(ui.notice,'');
+ const tab=ui.targets.find(r=>r.id==='rewards');
+ const finger={identifier:1,clientX:(tab.x+tab.w/2)*ui.scale,clientY:(tab.y+tab.h/2)*ui.scale};
+ ui.touchStart(finger);ui.touchEnd(finger);assert.equal(ui.panel,'rewards');
+});
+test('a banked level no longer promises duplicate lights, even in reduced motion',async()=>{
+ const ui=setup(),level=JSON.parse(readFileSync(new URL('./levels/pack-0001.json',import.meta.url))).levels[1];
+ ui.s.catalog.get=()=>structuredClone(level);ui.s.save.lessonDone=true;ui.s.save.unlocked=2;
+ ui.s.save.voyage.river=[2];ui.s.save.settings.motion=false;ui.s.save.settings.autoFinish=false;
+ await ui.start(2);ui.draw(1100);
+ assert.equal(ui.river,null);
+ for(const id of level.solution)ui.take(id);
+ assert.equal(ui.panel,'win');assert.equal(ui.busy,false);
+ assert.deepEqual(ui.s.save.voyage.river,[2]);assert.equal(ui.s.game.playAudit.riverAt,undefined);
+ assert.ok(ui.panelData().rows.find(r=>r.climb).action);
+ ui.panelData().rows.find(r=>r.climb).action();assert.equal(ui.panel,'climb');
+ ui.close();assert.equal(ui.panel,'win');
+});
+
+test('level five teaches both orders, resolves the exposed pair, follows undo and never modifies old boards',async()=>{
+ const {gameFromLevel,tableCue,blockingTiles,pick,undo,isFree}=await import('./core.mjs');
+ const l=JSON.parse(readFileSync(new URL('./levels/pack-0001.json',import.meta.url))).levels[4];
+ for(const [a,b] of [[24,28],[28,24]]){
+  const g=gameFromLevel(l);g.tools.undo=1;
+  assert.equal(tableCue({...g,levelRevision:3}),null);
+  assert.deepEqual(tableCue(g).ids,[24,28]);assert.ok(blockingTiles(g.tiles,g.tiles[0]).includes(24));
+  assert.ok(pick(g,a).ok);assert.deepEqual(tableCue(structuredClone(g)).ids,[b]);
+  assert.ok(pick(g,b).ok);assert.deepEqual(tableCue(g).ids,[0,12]);
+  assert.ok(undo(g));assert.deepEqual(tableCue(g).ids,[b]);
+  assert.ok(pick(g,b).ok);
+  assert.ok(pick(g,12).matched);assert.deepEqual(tableCue(g).ids,[0]);
+  assert.ok(pick(g,0).matched);assert.equal(tableCue(g),null);
+  for(const id of l.solution.slice(4))assert.ok(pick(g,id).ok);
+  assert.equal(g.status,'won');
+ }
+ const g=gameFromLevel(l);
+ pick(g,g.tiles.find(t=>isFree(g.tiles,t)&&![24,28].includes(t.id)).id);
+ assert.equal(tableCue(g),null);
+});
+test('last tray slot marks free exposed mates only, never revealing the face under mist',async()=>{
+ const {tableCue}=await import('./core.mjs');
+ const tiles=[0,1,2,3,4].map(id=>({id,x:id*4,y:0,z:0,place:id<3?'tray':'board',face:['red','green','dot1','red','green'][id]}));
+ const g={level:16,status:'playing',tray:[0,1,2],tiles};
+ assert.deepEqual(tableCue(g).ids,[3]);
+ g.revealed=[4];assert.deepEqual(tableCue(g).ids,[3,4]);
+ g.revealed=[];tiles[3].face='dot2';assert.deepEqual(tableCue(g).ids,[]);
+});
+test('deck swatches, wish, Opera sample and return leave the active board intact',async()=>{
+ const ui=setup();ui.s.save.settings.motion=false;await ui.start();
+ const before=structuredClone(ui.s.game);ui.open('decks');ui.draw(1000);
+ const rows=()=>ui.panelData().rows;
+ assert.equal(rows().filter(r=>r.swatch).length,8);
+ assert.equal(rows().filter(r=>r.label==='免费试玩').length,1);
+ rows().find(r=>r.label?.startsWith('设为心愿')).action();
+ rows().find(r=>r.label==='免费试玩').action();assert.equal(ui.trial.kind,4);
+ ui.draw(1100);ui.open('decks');
+ rows().find(r=>r.deck==='tea').action();ui.draw(1200);
+ assert.equal(rows().find(r=>r.active).deck,'tea');
+ ui.close();ui.open('decks');assert.equal(rows().find(r=>r.active).deck,'opera');
+ ui.close();assert.deepEqual(ui.s.game,before);assert.equal(ui.s.save.settings.deck,'classic');
+});
+test('level nine advertises the chapter challenge and earned rank gains lead to the simulated weekly board',async()=>{
+ const ui=setup();const save=ui.s.save;
+ const levels=JSON.parse(readFileSync(new URL('./levels/pack-0001.json',import.meta.url))).levels;
+ ui.s.catalog.get=n=>structuredClone(levels[n-1]);save.settings.motion=false;save.settings.autoFinish=false;
+ for(let i=1;i<9;i++)save.completed[i]={score:120,elapsed:12};
+ save.unlocked=9;save.lessonDone=true;await ui.start(9);
+ for(const id of levels[8].solution)ui.take(id);
+ assert.equal(ui.panel,'win');ui.draw(1200);
+ const row=ui.panelData().rows.find(r=>r.chapter);
+ assert.equal(row.chapter.done,9);assert.equal(row.challenge,true);assert.equal(row.label,'挑战第 10 关');
+ ui.s.receipt.rank=8;ui.s.receipt.climbed=3;
+ ui.panelData().rows.find(r=>r.label?.includes('本地模拟周榜')).action();
+ assert.equal(ui.panel,'ranks');assert.equal(ui.rankMode,'week');
+ ui.close();assert.equal(ui.panel,'win');await row.action();assert.equal(ui.s.game.level,10);
+});
+test('the final board tap and follow-up taps never dispatch to a newly opened settlement',()=>{
+ const ui=setup();
+ const t={identifier:4,clientX:43,clientY:123};
+ let presses=0;
+ ui.targets=[{x:0,y:100,w:100,h:100,action:()=>presses++}];
+ ui.lastFrame=900;ui.touchStart(t);ui.open('win');ui.touchEnd(t);
+ ui.lastFrame=1040;ui.touchStart(t);ui.touchEnd(t);
+ assert.equal(presses,0);
+ ui.lastFrame=1230;ui.touchStart(t);ui.touchEnd(t);assert.equal(presses,1);
+});
+
+import {choices} from './butterfly.mjs';
+test('蝶舞小屏中英双语触控，跨帧和同帧消除、撤销、退出续局、十关结算不改主线',()=>{
+  for(const lang of ['zh','en']){
+    const ui=setup();ui.s.save.settings.language=lang;ui.s.save.settings.motion=false;
+    ui.open('more');ui.draw(500);
+    const before=JSON.stringify(ui.s.save);
+    ui.targets.at(-1).action();
+    assert.equal(ui.screen,'butterfly');
+    let t=1000;
+    const draw=()=>{
+      ui.draw(t+=40);
+      for(const r of ui.targets)assert.ok(r.x>=0&&r.x+r.w<=390&&r.y>=ui.top&&r.y+r.h<=ui.height-ui.bottom+.01,String(r.flight));
+    };
+    const tap=k=>{
+      const r=ui.targets.find(t=>t.flight===k);assert.ok(r,String(k));
+      const p={pointerId:1,clientX:(r.x+r.w/2)*ui.scale,clientY:(r.y+r.h/2)*ui.scale};
+      ui.touchStart(p);ui.touchEnd(p);
+    };
+    const pair=()=>{for(const i of choices(ui.butterfly.g.tiles).pairs[0])tap(i);};
+    draw();pair();pair();pair();draw();
+    assert.equal(ui.butterfly.g.points,560);tap('undo');draw();assert.equal(ui.butterfly.g.points,220);
+    tap('pause');draw();tap('home');assert.equal(ui.screen,'home');
+    ui.homeAction('butterfly');draw();assert.equal(ui.butterfly.g.points,220);
+    tap('album');draw();tap('back');draw();
+    for(let n=1;n<=10;n++){
+      assert.equal(ui.butterfly.g.level,n);
+      for(let j=0;j<45&&ui.butterfly.left;j++){pair();draw();}
+      assert.equal(ui.butterfly.overlay,'won');assert.equal(ui.butterfly.book.best.filter(Boolean).length,n);
+      if(n<10){tap('next');draw();}
+    }
+    tap('album');draw();tap('level1');draw();tap('confirm');draw();
+    assert.equal(ui.butterfly.g.level,1);assert.equal(JSON.stringify(ui.s.save),before);
+  }
+});
+test('蝶舞开局和结算防穿透，存储失败退出需确认，恢复写入后可正常退出',()=>{
+  const ui=setup();ui.s.save.settings.motion=true;ui.homeAction('butterfly');ui.draw(1);
+  assert.equal(ui.targets.length,0);ui.draw(800);
+  const f=ui.butterfly,set=ui.p.storage.setItem;
+  ui.p.storage.setItem=()=>{throw Error('quota');};
+  while(f.left){
+    for(const id of choices(f.g.tiles).pairs[0])f.pick(id);
+    if(f.left)ui.draw(f.now+1000);
+  }
+  ui.draw(f.now+20);assert.equal(ui.targets.length,0);
+  ui.draw(f.now+1000);assert.equal(f.overlay,'won');
+  f.leave();assert.equal(f.overlay,'leave');assert.equal(ui.screen,'butterfly');
+  f.modal('won');ui.p.storage.setItem=set;f.leave();assert.equal(ui.screen,'home');
 });

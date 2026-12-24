@@ -11,7 +11,7 @@ export function normalizeRetention(raw){
   if(raw.usage!==undefined&&(!raw.usage||!['hint','undo','shuffle'].every(k=>bounded(raw.usage[k])&&Number.isInteger(raw.usage[k]))))throw Error('Invalid tool counts');
   return structuredClone(raw);
 }
-export function validPlayAudit(a){return a===undefined||(a&&typeof a.done==='boolean'&&bounded(a.startElapsed)&&Number.isInteger(a.failures)&&a.failures>=0&&a.failures<=1e8);}
+export {validPlayAudit} from './level-format.mjs';
 const keyOf=g=>g.mode==='daily'?'daily':g.mode==='quest'?'quest-'+g.questId:'main-'+g.level;
 function stats(save,g){return save.retention.stats[keyOf(g)] ||= {starts:0,losses:0,wins:0,seconds:0,tools:0};}
 export function trackStart(save,g){

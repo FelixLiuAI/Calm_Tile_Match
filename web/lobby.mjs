@@ -1,6 +1,6 @@
 import { campaignView } from './lifecycle.mjs';
 import { rewardQueue } from './engagement.mjs';
-import { DECKS, nextCollectible, nextDeck } from './collection.mjs';
+import { wishLabel, DECKS, nextCollectible, nextDeck } from './collection.mjs';
 import { dayKey } from './activities.mjs';
 
 // 入口从首日就能访问。引导只占一行，不额外强制弹窗，也不更改解锁条件。
@@ -11,7 +11,8 @@ export const MORE_LINKS = [
   ['album','收藏图鉴','风物 · 牌面 · 印章'],
   ['lantern','灯阵寻路','旋转道路'],
   ['quests','机关游历','金钥开锁 · 花露催花'],
-  ['ranks','排行榜','本地模拟']
+  ['ranks','排行榜','本地模拟'],
+  ['butterfly','蝶舞连消','两张直消 · 集彩蝶']
 ];
 export function moreLinks(save) {
   return MORE_LINKS.map(([action,name,detail])=>({
@@ -34,10 +35,14 @@ export function homeGoal(save,progress,now,tr) {
     return prompt('lantern','换个心情，试试灯阵寻路');
   if(!count&&!n)return prompt('play','首关得青竹，解锁四时花木牌面');
   if(!count&&n)return prompt('play','主线首胜，收集青竹');
+  const wish=wishLabel(save,tr);
+  if(wish)return {action:'decks',text:wish};
   const tip=milestone(save,count);
   if(tip)return prompt(tip.action,tip.key);
   if(n===6&&save.settings.deck!=='opera')return prompt('decks','京剧牌面已解锁，去换上');
   if(n===5)return prompt('opera','再收集 1 件风物，解锁京剧牌面');
+  if(count===1&&!save.voyage.river?.length)return prompt('river','第 2 关配灯牌，解锁夜景首页');
+  if(save.voyage.night&&save.voyage.river.length<10&&count%2===0)return prompt('river','收集河灯，点亮整幅夜景');
   if(count>5&&!save.journey.daily[dayKey(now)]&&(count%4===3||save.adventure.dailyPrompt===count))
     return prompt('daily','今日挑战未完成，赢取一枚花笺');
   if([20,40,60,100,160,240,360,500].includes(count))return prompt('panorama','画卷已集齐，去换首页');

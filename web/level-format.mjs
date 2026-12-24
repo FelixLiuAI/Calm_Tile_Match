@@ -154,3 +154,6 @@ export function validManifest(manifest) {
   }
   return next === manifest.total + 1;
 }
+
+// 仅校验历史对局统计字段，避免规则模块依赖旧活动系统。
+export function validPlayAudit(a){return a===undefined||(a&&typeof a.done==='boolean'&&Number.isFinite(a.startElapsed)&&a.startElapsed>=0&&a.startElapsed<=1e8&&Number.isInteger(a.failures)&&a.failures>=0&&a.failures<=1e8);}

@@ -1,5 +1,6 @@
 // 永久收藏采用确定性条件；没有随机重复卡、倒计时清零或联网身份。
-export const DECKS=[{id:'classic',name:'经典麻将',need:0},{id:'botanical',name:'四时花木',need:1},{id:'tea',name:'茶点雅集',need:4},{id:'opera',name:'梨园雅集',need:6},{id:'animals',name:'山林萌物',need:8},{id:'porcelain',name:'青花瓷韵',need:16},{id:'lanterns',name:'彩灯夜市',need:32},{id:'seal',name:'朱印吉语',need:56}];
+import {DECKS} from './decks.mjs';
+export {DECKS};
 export const COURTS=['竹海听风','荷塘小筑','梅岭茶叙','溪山春晓','金桂秋山','雪岭寻香','星河夜市','月下花溪'];
 const names=['青竹','石灯','石径','木椅','池塘','石桥','锦鲤','竹亭','荷叶','荷花','白鹭','莲灯','曲廊','游鱼','小舟','荷亭','红梅','茶桌','茶壶','风铃','松树','山石','灯笼','月门'];
 export const COLLECTIBLES=names.map((name,i)=>({id:'treasure-'+(i+1),name,court:Math.floor(i/8),slot:i%8,metric:i<4?'main':i<8?'quest':i<12?'main':i<16?'quest':i<20?'daily':'quest',target:[1,3,6,10,1,3,5,8,15,20,25,30,9,11,13,16,1,2,3,5,17,19,21,24][i]}));
@@ -43,6 +44,8 @@ export function normalizeCollection(raw){
  if(!Array.isArray(raw.seen)||new Set(raw.seen).size!==raw.seen.length||raw.seen.some(x=>!['lock','bloom','mixed'].includes(x)))throw Error('Invalid quest guide');
  // 旧存档不为已拥有的整套牌反复亮新标。新解锁只在打开换牌面后消除提示。
  const result=structuredClone(raw);
+ // 心愿只是导航偏好，旧档没有也有效。无效偏好不应让整个收藏丢失。
+ if(!DECKS.some(d=>d.need&&d.id===result.wish))delete result.wish;
  result.deckSeen=Number.isInteger(raw.deckSeen)&&raw.deckSeen>=0&&raw.deckSeen<=raw.claimed.length?raw.deckSeen:raw.claimed.length;
  return result;
 }
@@ -73,7 +76,23 @@ export const collectionMetricName=metric=>({main:'完成关卡',daily:'挑战天
 export function claimCollectible(save,id){const item=COLLECTIBLES.find(c=>c.id===id);if(!item||save.collection.claimed.includes(id)||!collectibleProgress(save,item).ready)return false;save.collection.claimed.push(id);return true;}
 export function placeCollectible(save,id){if(!save.collection.claimed.includes(id))return false;const list=save.collection.placed,index=list.indexOf(id);if(index<0)list.push(id);else list.splice(index,1);return true;}
 export function deckOwned(save,id){const d=DECKS.find(d=>d.id===id);return !!d&&save.collection.claimed.length>=d.need;}
-export function equipDeck(save,id){if(!deckOwned(save,id))return false;save.settings.deck=id;save.collection.deckSeen=save.collection.claimed.length;if(id==='opera')save.settings.operaStage=true;return true;}
+export function wishDeck(save){
+ return DECKS.find(d=>d.id===save.collection.wish&&d.need>0);
+}
+export function toggleWish(save,id){
+ if(save.collection.wish===id){delete save.collection.wish;return true;}
+ if(!DECKS.some(d=>d.id===id&&d.need>save.collection.claimed.length))return false;
+ save.collection.wish=id;return true;
+}
+export function wishLabel(save,tr){
+ const d=wishDeck(save);
+ if(!d)return '';
+ const left=d.need-save.collection.claimed.length;
+ return tr(left>0?'心愿 · {name}还差 {count} 件':'心愿达成 · 换上{name}',{count:left,name:tr(d.name)});
+}
+export function equipDeck(save,id){if(!deckOwned(save,id))return false;
+ if(save.collection.wish===id)delete save.collection.wish;
+ save.settings.deck=id;save.collection.deckSeen=save.collection.claimed.length;if(id==='opera')save.settings.operaStage=true;return true;}
 // 按玩法一次统计，避免每次落盘或刷新都为每件藏品遍历全部千关。
 export function collectionReady(save){
  const count={main:Object.keys(save.completed).length,quest:Object.keys(save.collection.quests).length,

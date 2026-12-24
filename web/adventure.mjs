@@ -3,15 +3,18 @@ import { FACES } from './level-format.mjs';
 import { DECKS, COLLECTIBLES } from './collection.mjs';
 
 // 试玩不接入 GameSession。只在当前面板里配对，退出后不写入关卡、牌面、奖励或道具。
+// 梨园试玩中，四种不同的行头可以按印记互配。主线和牌谱仍按原图案结算。
+const COSTUMES=[10,11,13,17].map(i=>FACES[i]);
 export const TRIALS=[
  {name:'自由配对',tip:'点两张相同的牌。试玩不影响进度和道具。'},
  {name:'雾中寻对',tip:'点开雾牌看图案。记住位置，找出四对。'},
  {name:'春风破冰',tip:'先消掉两对，冰就会融化。'},
- {name:'金钥开锁',tip:'先配对标有「钥」的牌，打开两张锁牌。'}
+ {name:'金钥开锁',tip:'先配对标有「钥」的牌，打开两张锁牌。'},
+ {name:'梨园合彩',deck:'opera',tip:'带「戏」印的行头任意两张可配，其余找相同牌。'}
 ];
 export function trialBoard(id,kind=0){
- if(!DECKS.some(d=>d.id===id)||!Number.isInteger(kind)||!TRIALS[kind])return null;
- const faces=[0,3,7,10,3,0,10,7].map(n=>FACES[n]);
+ if(!DECKS.some(d=>d.id===id)||!Number.isInteger(kind)||!TRIALS[kind]||(TRIALS[kind].deck&&TRIALS[kind].deck!==id))return null;
+ const faces=kind===4?[...COSTUMES,FACES[0],FACES[0],FACES[3],FACES[3]]:[0,3,7,10,3,0,10,7].map(n=>FACES[n]);
  // 变化局使用四对完整的牌，机关绑定一整对，避免另一半被锁造成死局。
  if(kind)for(let i=faces.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
@@ -24,14 +27,15 @@ export function trialTile(t,i){
  const ice=t.kind===2&&t.matched.length<4&&(face===key||face===closed);
  const lock=t.kind===3&&face===closed&&!t.matched.includes(0);
  const hidden=t.kind===1&&t.selected!==i&&!t.miss.includes(i);
- return {hidden,blocked:ice||lock,mark:ice?'冰':lock?'锁':t.kind===3&&face===key?'钥':''};
+ return {hidden,blocked:ice||lock,mark:t.kind===4&&COSTUMES.includes(face)?'戏':ice?'冰':lock?'锁':t.kind===3&&face===key?'钥':''};
 }
 export function trialPick(trial,i){
  if(!trial||!Number.isInteger(i)||!trial.faces[i]||trial.matched.includes(i)||trialTile(trial,i).blocked)return false;
  const a=trial.selected;
  trial.miss=[];
  if(a===i){trial.selected=null;return false;}
- if(a!==null&&trial.faces[a]===trial.faces[i]){trial.matched.push(a,i);trial.selected=null;return true;}
+ const costumes=trial.kind===4&&a!==null&&COSTUMES.includes(trial.faces[a])&&COSTUMES.includes(trial.faces[i]);
+ if(a!==null&&(costumes||trial.faces[a]===trial.faces[i])){trial.matched.push(a,i);trial.selected=null;return true;}
  // 翻错的牌保留到下一次点击，减少动画模式也可以慢慢看。
  if(a!==null&&trial.kind===1){trial.miss=[a,i];trial.selected=null;return false;}
  trial.selected=i;return false;

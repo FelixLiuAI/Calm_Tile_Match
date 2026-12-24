@@ -1,3 +1,4 @@
+import {riverGoal,riverBanked} from './river.mjs';
 import { DECKS, deckOwned } from './collection.mjs';
 import { FACES } from './level-format.mjs';
 import { stageDeck } from './stages.mjs';
@@ -12,8 +13,8 @@ export function weeklyDeck(now){
  const index=(Date.parse(weekKey(dayKey(now)))-Date.parse('2026-12-14'))/604800000;
  return deckFor(ROTATION[(index%7+7)%7]);
 }
-// 对应 main-6 首章，测试逐项对照实际牌局。梨园体验关不作为补图指引。
-const FIRST=[2,1,4,1,1,9,3,2,3,6,5,7,10,3,5,2,1,4];
+// 对应 main-7 首章，测试逐项对照实际牌局。梨园体验关不作为补图指引。
+const FIRST=[2,1,3,1,1,3,6,2,5,9,4,3,7,4,3,2,1,3];
 export function printView(save,id){
  const found=save.voyage.prints?.[id]||[],count=found.length;
  const missing=FACES.filter(f=>!found.includes(f));
@@ -54,7 +55,10 @@ export function recordPrints(save,g,now,weekly){
   prints[id]=[...known,face];
   gains.push({id,face,source,count:known.length+1});
  }
- add(deckId(stageDeck(g,save.settings)),g.tiles.filter(t=>t.place==='matched').map(t=>t.face),'game');
+ // 双灯达成时优先把本局灯牌收入牌谱，已有图案向后顺延，保持一局一张。
+ const choices=g.tiles.filter(t=>t.place==='matched').map(t=>t.face);
+ if(riverGoal(g)?.won&&(!riverBanked(save,g)||g.playAudit.riverAt))choices.unshift(...g.riverFaces);
+ add(deckId(stageDeck(g,save.settings)),choices,'game');
  if(weekly)add(weeklyDeck(now).id,FACES,'week');
  if(gains.length)g.playAudit.printGains=gains;
 }

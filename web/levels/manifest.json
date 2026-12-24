@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "rulesVersion": "tray-four-v1",
-  "catalogVersion": "main-6",
-  "generatorVersion": "1.5.0",
+  "catalogVersion": "main-7",
+  "generatorVersion": "1.6.0",
   "total": 1000,
   "chapterSize": 10,
   "chapterReward": {

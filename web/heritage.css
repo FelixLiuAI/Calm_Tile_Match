@@ -237,3 +237,13 @@ html[lang="en"] #app[data-theme="opera"] #home .home-title{font-size:28px;letter
 .mechanic-badge[data-drops] { padding-bottom:4px; }
 .mechanic-badge[data-drops]::after { content:""; position:absolute; left:12%; right:12%; bottom:2px; height:2px; background:linear-gradient(to right,#83acb7 45%,transparent 45% 55%,#83acb7 55%); }
 .mechanic-badge[data-drops="1"]::after { background:linear-gradient(to right,#fcda77 45%,transparent 45% 55%,#83acb7 55%); }
+#modal-content .deck-card { padding:4px 0; border:0; min-width:0 }
+#modal-content .swatch { display:grid; grid-template-columns: 46% 54%; align-items:center; background:#e9dfc8; color:#244a43; text-align:left; padding:10px; border:0; margin:0; width:100%; border-radius:10px }
+#modal-content .swatch.current { background:#224f46; color:#fff0cd; box-shadow: inset 0 0 0 2px #dbba76 }
+#modal-content .swatch.current[data-value="opera"] { background:#773f3b }
+.swatch b,.swatch small { display:block; font-size:14px; color:inherit }
+.swatch small {font-size:12px; margin-top:4px}
+.swatch progress { width:84%; height:6px; accent-color:#639969 }
+.swatch.current progress {accent-color:#f4d28a}
+.swatch .deck-samples { padding:2px 0 5px; gap:4px }
+.swatch .deck-samples img {width:22%; height:auto}

@@ -141,3 +141,53 @@ test('an old settlement cannot imply no undos, and a real undo precludes a chall
  g.playAudit.starEligible=true;g.usedUndo=true;assert.equal(checkStar(s,g),false);
  g.usedUndo=false;assert.ok(checkStar(s,g));assert.equal(checkStar(s,g),false);
 });
+
+test('an optional wish survives restart and never unlocks a deck, spends items or forces equip',async()=>{
+ const {wishDeck,wishLabel,toggleWish}=await import('./collection.mjs');
+ const {homeGoal}=await import('./lobby.mjs');
+ const {translate}=await import('./i18n.mjs');
+ const tr=(k,args)=>translate('zh',k,args);
+ const {s,reload}=setup();
+ win(s,1);
+ const before=structuredClone(s.save.collection.claimed);
+ assert.equal(toggleWish(s.save,'classic'),false);
+ assert.equal(toggleWish(s.save,'missing'),false);
+ assert.ok(toggleWish(s.save,'animals'));
+ assert.ok(toggleWish(s.save,'opera'));
+ assert.equal(equipDeck(s.save,'opera'),false);
+ assert.deepEqual(s.save.collection.claimed,before);
+ s.persist();const saved=reload().save;
+ assert.equal(wishDeck(saved).id,'opera');
+ assert.equal(homeGoal(saved,{count:1},s.time(),tr).text,'心愿 · 梨园雅集还差 5 件');
+ for(let i=2;i<=20;i++)saved.completed[i]={score:10,elapsed:12};
+ collectEarned(saved);
+ assert.equal(wishLabel(saved,tr),'心愿达成 · 换上梨园雅集');
+ assert.equal(saved.settings.deck,'classic');
+ assert.ok(equipDeck(saved,'opera'));assert.equal(wishDeck(saved),undefined);
+ assert.ok(toggleWish(saved,'animals'));assert.ok(toggleWish(saved,'animals'));
+ assert.equal(wishLabel(saved,tr),'');
+});
+test('Opera ensemble pairs all four different marked costumes in any order, not regular tiles',()=>{
+ assert.equal(trialBoard('tea',4),null);
+ const trial=trialBoard('opera',4);
+ const ids=trial.faces.map((_,i)=>i);
+ const marked=ids.filter(i=>trialTile(trial,i).mark==='戏');
+ const other=ids.filter(i=>!marked.includes(i));
+ assert.equal(new Set(marked.map(i=>trial.faces[i])).size,4);
+ const walk=(t,left)=>{
+  if(!left.length){
+   const [i,j,k,l]=other.sort((a,b)=>t.faces[a].localeCompare(t.faces[b]));
+   assert.equal(trialPick(t,i),false);assert.equal(trialPick(t,j),true);
+   assert.equal(trialPick(t,k),false);assert.equal(trialPick(t,l),true);
+   assert.equal(t.matched.length,8);return;
+  }
+  for(const i of left){
+   const next=structuredClone(t);
+   assert.equal(trialPick(next,i),left.length%2===1);
+   walk(next,left.filter(n=>n!==i));
+  }
+ };
+ walk(trial,marked);
+ trialPick(trial,marked[0]);assert.equal(trialPick(trial,other[0]),false);
+ assert.equal(trial.matched.length,0);
+});

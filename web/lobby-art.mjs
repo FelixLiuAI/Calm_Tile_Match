@@ -1,3 +1,4 @@
+import {drawRiver} from './river-art.mjs';
 import {drawPanorama} from './panorama.mjs';
 import {SCENES} from './voyage.mjs';
 import { COLLECTIBLES } from './collection.mjs';
@@ -217,7 +218,7 @@ export function createLobbyPainter(create){
  return function paint(c,layout,view,save,now,time,tr,dpr=1){
   const {top,nav,bar,playY,playH,tip,sceneY,sceneH}=layout;
   const s=save.settings,profile=save.localProfile;
-  const base=colors[s.deck==='opera'&&s.operaStage?'opera':s.theme]||colors.jade;
+  const base=save.voyage?.night?colors.night:colors[s.deck==='opera'&&s.operaStage?'opera':s.theme]||colors.jade;
   const regions=lobbyTargets(layout,view,tr),period=base===colors.night?'night':base===colors.maple?'dusk':skyPeriod(now),court=save.collection.court;
   const ratio=sceneH/350;
   const selection=court+':'+save.collection.placed.join(',');
@@ -248,12 +249,16 @@ export function createLobbyPainter(create){
   }
   gear(c,352,mid);text(c,tr('悠悠闯关乐'),195,mid,25,'#ffedc7',246,'serif');
   const painted=save.voyage?.scene??-1;
-  if(painted>=0){
-   drawPanorama(c,0,sceneY,390,sceneH*.79,painted,6,time);
+  if(painted>=0||save.voyage?.night){
+   if(save.voyage.night){
+    const height=sceneH*.79;
+    drawRiver(c,0,sceneY,390,height,save.voyage.river.length,time);
+   }
+   else drawPanorama(c,0,sceneY,390,sceneH*.79,painted,6,time);
    c.fillStyle=gradient(c,sceneY+sceneH*.53,sceneH*.26,'#00000000',base[0]);
    c.fillRect(0,sceneY+sceneH*.53,390,sceneH*.47);
    box(c,13,sceneY+14,116,36,18,'#19332fc9');
-   text(c,tr(SCENES[painted][0]),71,sceneY+32,14,'#ffdf92',105);
+   text(c,tr(save.voyage.night?'灯河夜游':SCENES[painted][0]),71,sceneY+32,14,'#ffdf92',105);
   }else{
   c.drawImage(bg,0,sceneY,390,sceneH);
   c.save();c.translate(0,sceneY);c.scale(1,ratio);c.beginPath();c.rect(0,0,390,350);c.clip();

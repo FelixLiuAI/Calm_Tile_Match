@@ -25,6 +25,24 @@ export function pairFrame(source,mate,finish,elapsed){
   });
   return {x,y,tiles,duration,progress:clamp((elapsed-impact)/(duration-impact)),slide:smooth((elapsed-impact)/135)};
 }
+// 一道渐细的金线留在牌后方，取样范围只覆盖最近 54 毫秒，避免遮挡整条牌路。
+export function drawFlight(c,sample,elapsed,duration,accent){
+  if(elapsed<=0||elapsed>=duration+54)return;
+  c.save();
+  let prev;
+  for(let i=0;i<=9;i++){
+    const t=elapsed-(9-i)*6;
+    if(t<0||t>duration)continue;
+    const r=sample(t),x=r.x+r.w/2,y=r.y+r.h/2;
+    if(prev){
+      c.globalAlpha=.065*i;c.strokeStyle=accent?'#ffcb71':'#aee8d2';
+      c.lineWidth=i*.63;c.beginPath();c.moveTo(prev.x,prev.y);c.lineTo(x,y);c.stroke();
+      if(i%3===0){c.fillStyle='#fff0b6';gleam(c,x+5*Math.sin(i),y,4);}
+    }
+    prev={x,y};
+  }
+  c.restore();
+}
 function gleam(c,x,y,r){
   c.beginPath();c.moveTo(x,y-r);
   for(const [dx,dy] of [[.67,0],[0,1],[-.67,0],[0,-1]])c.quadraticCurveTo(x,y,x+r*dx,y+r*dy);
@@ -50,6 +68,17 @@ export function drawMatch(c,frame,last,accent=false){
     c.globalAlpha=.75*flash;c.fillStyle=glow;c.fillRect(-radius,-radius,radius*2,radius*2);
   }
   c.globalAlpha=fade*rise;
+  if(!last){
+    // 碰牌迸出的玉片先快后慢，落下时翻面；高连击增加细金边碎片。
+    for(let i=0;i<(accent?10:7);i++){
+      const a=i*2.4+1.4,d=(22+i%4*10)*ease(p);
+      c.save();c.translate(Math.cos(a)*d,Math.sin(a)*d*.78+26*p*p-9*rise);
+      c.rotate(a+p*(i%2?5:-6));c.scale(.4+.6*Math.abs(Math.cos(a+p*5)),1);
+      c.fillStyle=i%3?'#fff8dc':'#98e3ca';
+      c.beginPath();c.moveTo(-3,-5);c.lineTo(4,-2);c.lineTo(1,5);c.lineTo(-3,3);c.fill();
+      c.fillStyle='#edba6b';c.fillRect(-3,-2,1,5);c.restore();
+    }
+  }
   if(last){
     // 收尾用一朵五瓣梅，开花后花瓣分离，亮点围绕花蕊散开。
     const drift=smooth((p-.51)/.49);

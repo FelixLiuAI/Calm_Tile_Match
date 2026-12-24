@@ -1,3 +1,4 @@
+import {lightRiver,validRiver,riverView,RIVER_STEPS,RIVER_NAMES} from './river.mjs';
 import {validatePrints,recordPrints,weeklyDeck,printView} from './prints.mjs';
 import {trialBoard} from './adventure.mjs';
 import {dayKey,weekKey} from './activities.mjs';
@@ -21,12 +22,13 @@ export function sceneView(save,i=-1){
 }
 export function selectScene(save,i){
  if(!Number.isInteger(i)||i< -1||i>=SCENES.length||i>=0&&!sceneView(save,i).done)return false;
+ if(save.voyage.night)save.voyage.night=false;
  save.voyage.scene=i;return true;
 }
 export function normalizeVoyage(v,save){
  if(v===undefined)return emptyVoyage();
  const list=(a,max,re)=>Array.isArray(a)&&a.length<=max&&new Set(a).size===a.length&&a.every(x=>typeof x==='string'&&re.test(x));
- if(!v||!validatePrints(v,save)||!Number.isInteger(v.scene)||v.scene< -1||v.scene>=SCENES.length||
+ if(!v||!validRiver(v)||!validatePrints(v,save)||!Number.isInteger(v.scene)||v.scene< -1||v.scene>=SCENES.length||
     typeof v.week!=='string'||(v.week&&(!/^\d{4}-\d\d-\d\d$/.test(v.week)||!Number.isFinite(Date.parse(v.week))||weekKey(v.week)!==v.week))||
     !list(v.wins,10,/^(m|q)\d{1,5}$|^d\d{4}-\d\d-\d\d$/)||!list(v.weekend,3,/^(m|q)\d{1,5}$|^d\d{4}-\d\d-\d\d$/)||
     !list(v.stamps,4096,/^(peak|box|month|secret|hill|ridge)-\d{4}-\d\d(-\d\d)?$/)||
@@ -50,6 +52,7 @@ export function recordVoyage(save,g,now){
 
  const id=g.mode==='daily'?'d'+g.dailyDate:g.mode==='quest'?'q'+g.questId:'m'+g.level;
  // 回拨日期不能刷新登高奖励，正常消除仍可补齐永久牌谱。
+ lightRiver(v,g);
  recordPrints(save,g,now,week>v.week||week===v.week&&v.wins.length<10&&!v.wins.includes(id));
  if(week<v.week)return;
  if(v.week!==week){v.week=week;v.wins=[];v.weekend=[];}
@@ -93,6 +96,15 @@ export function earnedSeals(save,g,tr){
  const seals=save.voyage.stamps.slice(start,g.playAudit.sealEnd);
  return seals.length?'✦ '+seals.map(id=>tr(sealName(id))).join(' · ')+'  +'+seals.length*10+' XP':'';
 }
+// 周进度用实际关卡标识，不以战绩条数代替不同胜局。
+export function climbView(save,now,tr){
+ const v=save.voyage,active=v.week===weekKey(dayKey(now));
+ const value=active?v.wins.length:0;
+ const stops=[3,6,10].map((n,i)=>({n,name:tr(['初登印','远眺印','凌云印'][i]),done:value>=n}));
+ const next=stops.find(s=>!s.done);
+ const detail=next?tr('再赢 {n} 局得{name}',{n:next.n-value,name:next.name}):tr('已收入印章册');
+ return {value,stops,detail};
+}
 export function voyageCards(save,now,tr){
  const today=dayKey(now),week=weekKey(today),month=today.slice(0,7),v=save.voyage;
  const active=v.week===week,days=save.retention.gardenDays.length;
@@ -127,6 +139,19 @@ export function journeySteps(save,tr){
 export function voyagePanel(save,now,id,tr,index){
  const rows=[],text=t=>rows.push({text:t}),button=(label,go,value,disabled=false,primary=false)=>rows.push({label:tr(label),go,value,disabled,primary});
  const v=save.voyage,p=traveler(save),card=voyageCards(save,now,tr).find(c=>c.action===id);
+ if(id==='river'){
+   const view=riverView(save,tr);
+   rows.push({river:view});
+   text(tr('前 5 对配齐两种灯牌，第 9 关起限前 4 对。'));
+   text(tr('通关放灯，灯牌优先入谱。每关一次，错过可重玩。'));
+   if(view.count)button(v.night?'恢复默认首页':'设为首页','wear-river',v.night?0:1,false,true);
+   if(view.count<10&&view.level<=save.unlocked)button(tr('去第 {n} 关放灯',{n:view.level}),'river-level',view.level,false,!view.count);
+   else button('继续闯关','play',null,false,!view.count);
+   RIVER_STEPS.forEach((n,i)=>text((view.count>=n?'✓ ':'◇ ')+n+'  ·  '+tr(RIVER_NAMES[i])));
+   text(tr('河灯永久保留，每周登高另计。'));
+   button('登高挑战','climb');
+   return {title:tr('灯河夜游'),rows};
+ }
  const title=card?.title||tr('周末寻宝');
  if(id==='panorama'){
    const scene=sceneView(save,index);
@@ -164,19 +189,23 @@ export function voyagePanel(save,now,id,tr,index){
  }else if(card){
    text(card.detail+(id==='climb'?'   '+card.value+'/10':''));
    if(id==='climb'){
+     rows.push({climb:climbView(save,now,tr)});
      const deck=weeklyDeck(now),v=printView(save,deck.id);
-     const next=[3,6,10].find(n=>n>card.value);
+     const preview=card.value<10&&v.missing.length;
+     text(tr(preview?'下次赢新关，优先赠左起第一张缺图':v.missing.length?'本周赠图已领完':'全套集齐'));
      rows.push({samples:deck.id,faces:[...v.missing,...v.found].slice(0,4)});
+     button('去主线闯关','play',null,false,true);
      text(tr('本周前十个不同胜局，各送一张当期缺图。集齐后仍可得印章。'));
      button(tr('查看牌谱')+' · '+tr(deck.name)+' '+v.count+'/18','deck-preview',deck.id);
-     if(next)text(tr('再赢 {n} 局得{name}',{n:next-card.value,name:tr(({3:'初登印',6:'远眺印',10:'凌云印'})[next])}));
+     button(tr('灯河夜游')+'  '+riverView(save,tr).count+'/10  ›','river');
      text(tr('三层初登，六层远眺，十层凌云。每枚印章 +10 XP。'));
    }
    if(id==='hunt'&&card.value===3)button(v.stamps.includes('secret-'+v.week)?'重玩隐藏关':'开启隐藏关','secret',null,false,true);
    text(tr('周一重置。主线、机关或每日挑战均可，重复同一局只计一次。'));
    if(id!=='climb')rows.push({card:{...card,action:'levels'}});
    if(card.value===card.total)text('✓ '+tr('已收入印章册'));
-   button('去主线闯关','play',null,false,true);button('去每日挑战','daily');button('查看印章','role-stamps');
+   if(id!=='climb')button('去主线闯关','play',null,false,true);
+   button('去每日挑战','daily');button('查看印章','role-stamps');
  }else text(tr('每周六、周日开放'));
  return {title,rows};
 }

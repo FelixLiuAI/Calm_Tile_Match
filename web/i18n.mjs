@@ -1,5 +1,20 @@
 // 中文作为默认文案键，旧存档缺少语言设置时继续使用中文。
 export const english = {
+  '梨园合彩':'Opera ensemble','带「戏」印的行头任意两张可配，其余找相同牌。':'Match any two props marked OP. Match other tiles by picture.','戏':'OP',
+  '仅剩一格，先配金边牌':'One slot left • match gold','仅剩一格，留意托盘':'One slot left • check tray',
+  '先暂存一张金边上层牌':'Hold a gold tile first','再取另一张，露出同伴':'Take the other gold tile','配掉下层同伴，腾出空格':'Match below to free slots',
+  '心愿 · {name}还差 {count} 件':'{name} · {count} items left','心愿达成 · 换上{name}':'Ready · Wear {name}',
+  '设为心愿':'Set as goal','取消心愿':'Remove goal','点选样张，可换牌或试玩':'Tap a set to wear or try it',
+  '本地模拟周榜 · 第 {rank} 名':'Simulated weekly · #{rank}','挑战第 {level} 关':'Challenge · Level {level}',
+  '灯河夜游':'Lantern River','荷灯初放':'Lotus lights','虹桥流光':'Lit bridge','画舫归来':'Painted boat','满城花火':'Fireworks',
+  '双灯已亮，通关放灯':'Both lit • clear to float','下次再试，继续清牌':'Missed • keep playing',
+  '剩 {n} 对，配齐两种灯牌':'Both lights in {n} pairs','夜景已集齐':'Scene complete','再放 {n} 盏 · {name}':'{n} more · {name}',
+  '前 5 对配齐两种灯牌，第 9 关起限前 4 对。':'Match both lantern designs in the first 5 pairs. From level 9, you have 4 pairs.',
+  '通关放灯，灯牌优先入谱。每关一次，错过可重玩。':'Clear to float one lantern per level. Lantern prints come first. Replay to catch up.',
+  '去第 {n} 关放灯':'Light up level {n}','河灯永久保留，每周登高另计。':'Lanterns stay forever. The weekly climb is separate.',
+  '错过灯牌，可重玩':'Missed • try again','双灯已亮':'Both lit','下一关 · 灯河夜游':'Next · Lantern River','河灯':'Lantern',
+  '下次赢新关，优先赠左起第一张缺图':'Next new win: first missing print from the left','本周赠图已领完':'All weekly gifts received',
+  '灯牌':'Lantern tile','第 2 关配灯牌，解锁夜景首页':'Level 2 lanterns unlock a night scene','收集河灯，点亮整幅夜景':'Float more lights to complete the scene',
   '使用':'Use','解锁':'Unlocked','素边':'Plain','青玉边':'Jade','鎏金边':'Gold','朱漆边':'Lacquer','点牌边切换':'Tap a trim to apply',
   '牌谱':'Album','新入牌谱':'New print','登高赠图':'Climb gift','查看牌谱':'Tile album','待解锁':'Locked',
   '去第 {n} 关补图':'Find a print on level {n}','再集 {n} 图解锁{name}':'{n} more for {name}','全套集齐':'Set complete','本套三款牌边均可使用':'All three trims are available.',
@@ -436,6 +451,7 @@ Object.assign(english, {
   每日任务: "Daily tasks",
   竹园漫步: "Bamboo walk",
   排行榜: "Rankings",
+  蝶舞连消: "Butterfly Pairs", "两张直消 · 集彩蝶": "Match pairs · Collect butterflies",
   "连续签到 7 天领取一轮奖励，中断后从第 1 天重新开始。":
     "Check in for 7 consecutive days to complete a reward cycle. Missing a day restarts the cycle.",
   "第 {day} 天": "Day {day}",

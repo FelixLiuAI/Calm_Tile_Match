@@ -13,7 +13,7 @@ for(const pack of manifest.packs){
   levels.push(...data.levels);
 }
 // 新增关卡采用未参与生成筛选的随机种子，避免把筛选样本当独立验收。
-const metrics=levels.map(level=>({level:level.number,pace:level.pace,template:level.template,...measure(level,24,(level.number>100||OPENING_TUNING[level.number])?0x91e10da5:0)}));
+const metrics=levels.map(level=>({level:level.number,pace:level.pace,template:level.template,...measure(level,24,(level.number>100||level.generatorVersion==="1.6.0"||OPENING_TUNING[level.number])?0x91e10da5:0)}));
 const earlyDifficultyWarnings=metrics.filter(m=>m.level<=10&&m.greedyWinRate<.7);
 const laterDifficultyWarnings=metrics.filter(m=>m.level>100&&m.greedyWinRate<({rest:.75,normal:.3,challenge:.1}[m.pace]));
 const bands=[];

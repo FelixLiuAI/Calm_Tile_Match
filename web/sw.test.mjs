@@ -98,10 +98,10 @@ test('install prepares all fifty first-release packs without preloading an unlim
   });
   let work; handlers.install({waitUntil: promise => work = promise}); await work;
   assert.equal(activated, true);
-  assert.ok(batches[0].includes('./journey.mjs'));
-  assert.ok(batches[0].includes('./rankings.mjs'));
-  assert.ok(batches[0].includes('./lifecycle.mjs'));
-  assert.ok(batches[0].includes('./liveops-config.mjs'));
+  for(const name of ['jade','mini/jade-ui','mini/tile-table','mini/jade-browser','lantern-board','deck-art'])
+    assert.ok(batches[0].includes('./'+name+'.mjs'));
+  for(const old of ['journey','rankings','lifecycle','liveops-config','activities','profile','app'])
+    assert.ok(!batches[0].includes('./'+old+'.mjs'));
   assert.equal(batches[1].length, 50);
   assert.equal(batches[1][49], './levels/pack-0050.json');
 });

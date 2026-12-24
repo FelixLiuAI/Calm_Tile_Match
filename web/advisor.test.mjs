@@ -38,5 +38,5 @@ test('crossings offer a playable single-tile hint even when no visible pair rema
     for(const id of result.plan)assert.ok(pick(g,id).ok);
     assert.equal(g.status,'won');checked++;
   }
-  assert.equal(checked,296);
+  assert.equal(checked,353);
 });

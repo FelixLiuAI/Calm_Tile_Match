@@ -32,7 +32,7 @@ import {
   dayKey,
   weekKey,
 } from "./activities.mjs";
-import { buildLevels, fingerprint, OPENING_TUNING, needsCrossing } from "../tools/levels/generator.mjs";
+import { buildLevels, fingerprint, OPENING_TUNING, needsCrossing, SCORE } from "../tools/levels/generator.mjs";
 import { verifyRun } from "../server/verify-run.mjs";
 const read = (path) =>
   readFile(new URL(path, import.meta.url), "utf8").then(JSON.parse);
@@ -70,7 +70,7 @@ test("onboarding revision preserves every level outside the explicit 13-level tu
 test("early difficulty introduces tile varieties and third layer gradually while old sessions retain their board", async () => {
   for(const level of levels.slice(0,30)){
     const faces=new Set(level.tiles.map(t=>t.face)).size,layers=Math.max(...level.tiles.map(t=>t.z))+1;
-    assert.ok(faces<=(level.number<=3?4:level.number<=6?6:level.number<=14?8:level.number<=24?10:12));
+    assert.ok(faces<=(level.number<=2?4:level.number<=6?6:level.number<=14?8:level.number<=24?10:12));
     assert.ok(layers<=(level.number<30?2:3));
   }
   const old=(await read('../design/levels/releases/main-4/pack-0001.json')).levels[4];
@@ -306,30 +306,33 @@ test("server replay remains deterministic after hint, undo and shuffle", () => {
   const result = verifyRun(level, {
     runId: "00000000-0000-0000-0000-000000000009",
     level: 6,
-    revision: 1,
+    revision: level.revision,
     elapsed: at,
     events,
   });
   assert.equal(result.score, game.score);
 });
 
-test('main-6 keeps 704 original boards and requires crossing two stacks on the other 296',async()=>{
+test('main-7 preserves untuned boards and requires two slots on 353 crossings',async()=>{
   const dir='../design/levels/releases/main-5/';
   const manifest5=await read(dir+'manifest.json');
-  let changed=0;
+  let changed=0,crossings=0;
   for(const pack of manifest5.packs)for(const old of (await read(dir+pack.file)).levels){
     const now=levels[old.number-1];
-    if(!needsCrossing(old.number)){
+    const n=old.number;
+    if(!needsCrossing(n)&&!SCORE[n]&&!(n>30&&n%20===17)){
       assert.deepEqual(now,old);
       continue;
     }
     changed++;
     assert.ok(now.revision>old.revision);
     assert.equal(now.pace,old.pace);
-    assert.notEqual(now.pace,'rest');
     assert.deepEqual(now.reward,old.reward);
+    if(SCORE[n]&&!SCORE[n][5])continue;
+    crossings++;
+    assert.notEqual(now.pace,'rest');
     const coords=l=>l.tiles.map(t=>[t.id,t.x,t.y,t.z]);
-    assert.deepEqual(coords(now),coords(old));
+    if(!SCORE[n])assert.deepEqual(coords(now),coords(old));
     const [a,b,c,d]=now.crossing.map(i=>now.tiles[i]);
     const covers=(u,v)=>u.z===v.z+1&&Math.abs(u.x-v.x)<2&&Math.abs(u.y-v.y)<2;
     assert.ok(covers(a,b)&&covers(c,d));
@@ -341,7 +344,7 @@ test('main-6 keeps 704 original boards and requires crossing two stacks on the o
     for(const id of now.solution){assert.ok(pick(g,id).ok);peak=Math.max(peak,g.tray.length);}
     assert.equal(g.status,'won');assert.ok(peak>=2&&peak<4);
   }
-  assert.equal(changed,296);
+  assert.equal(changed,364);assert.equal(crossings,353);
 });
 
 test('main-5 active game stays on its own layout across the upgrade and replay',async()=>{

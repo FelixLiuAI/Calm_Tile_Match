@@ -1,5 +1,6 @@
+import {BUTTERFLY_KEY} from '../butterfly.mjs';
 import { FACES } from '../level-format.mjs';
-import { DECKS } from '../collection.mjs';
+import { DECKS,collectEarned } from '../collection.mjs';
 import { FESTIVALS } from '../festival-config.mjs';
 import { defaults } from '../progress.mjs';
 import { CanvasGame } from './ui.mjs';
@@ -20,12 +21,22 @@ const trailParam=Number(new URLSearchParams(location.search).get('trail-preview'
 const trailPreview=debugAvailable(location.hostname)&&!festivalPreview&&Number.isInteger(trailParam)&&trailParam>=1&&trailParam<=24;
 const albumParam=new URLSearchParams(location.search).get('album-preview');
 const albumPreview=debugAvailable(location.hostname)&&!festivalPreview&&!trailPreview&&(albumParam==='climb'||DECKS.some(d=>d.id===albumParam));
+const riverParam=new URLSearchParams(location.search).get('river-preview');
+const riverPreview=debugAvailable(location.hostname)&&!festivalPreview&&!trailPreview&&!albumPreview&&['2','5','9','10','night','fresh'].includes(riverParam);
+const params=new URLSearchParams(location.search);
+const flightPreview=!festivalPreview&&params.get('play')==='butterfly';
+const sample=flightPreview&&debugAvailable(location.hostname)&&params.get('sample')==='1';
+// 独立入口只存蝶册和蝶舞残局，不读写主线。自动化样本连蝶册也仅放内存。
 const isolated=new Map();
+const keep=k=>flightPreview&&!sample&&k===BUTTERFLY_KEY;
 const platform={
   canvas,version:'0.5.0-canvas-preview',debug:true,
   now:festivalPreview?()=>previewStart+Math.max(0,Date.now()-previewOpened):Date.now,
   reducedMotion:()=>matchMedia('(prefers-reduced-motion: reduce)').matches,
-  storage:trailPreview||albumPreview?{getItem:key=>isolated.get(key)??null,setItem:(key,v)=>isolated.set(key,v)}:{getItem:key=>localStorage.getItem(storageKey(key)),setItem:(key,v)=>localStorage.setItem(storageKey(key),v)},
+  storage:trailPreview||albumPreview||riverPreview||flightPreview?{
+    getItem:key=>keep(key)?localStorage.getItem(key):isolated.get(key)??null,
+    setItem:(key,v)=>keep(key)?localStorage.setItem(key,v):isolated.set(key,v)
+  }:{getItem:key=>localStorage.getItem(storageKey(key)),setItem:(key,v)=>localStorage.setItem(storageKey(key),v)},
   info:()=>({width:canvas.clientWidth,height:canvas.clientHeight,dpr:Math.min(devicePixelRatio,2),top:24,bottom:10}),
   createCanvas:()=>document.createElement('canvas'),loadImage:path=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=new URL('../'+path,import.meta.url).href;}), requestFrame:fn=>requestAnimationFrame(fn),cancelFrame:id=>cancelAnimationFrame(id),
   completeDebug(session){if(debugComplete(session.game)){session.game.finishedAt=session.time();session.receipt=session.game.lesson?null:session.settle();if(session.game.lesson&&(session.game.lessonStage||0)===2)session.save.lessonDone=true;session.persist();return true;}return false;},
@@ -40,9 +51,37 @@ const platform={
 };
 try {
   const manifest=await (await fetch('../levels/manifest.json')).json(),levels=new Map();
-  for(const entry of manifest.packs){const pack=await (await fetch('../levels/'+entry.file)).json();for(const level of pack.levels)levels.set(level.number,level);}
+  for(const entry of flightPreview?[]:manifest.packs){const pack=await (await fetch('../levels/'+entry.file)).json();for(const level of pack.levels)levels.set(level.number,level);}
   const game=new CanvasGame(platform,{manifest,get:n=>copy(levels.get(n))});
-  if(albumPreview){
+  if(flightPreview){
+    document.title='蝶舞连消 · 悠悠闯关乐';
+    if(params.get('lang')==='en')game.s.save.settings.language='en';
+    if(params.get('motion')==='0')game.s.save.settings.motion=false;
+    if(params.get('large')==='1')game.s.save.settings.large=true;
+    platform.leaveFlight=()=>{location.href=params.get('from')==='h5'?'./index.html':'./mini-preview.html';};
+    game.homeAction('butterfly');
+  }else if(riverPreview){
+    // 独立样本只存在内存。第 2 关体验首灯，第 9 关体验点桥，夜景可看集齐效果。
+    platform.exportFile=async()=>{throw Error('Isolated trial');};
+    platform.importFile=async()=>null;
+    if(riverParam!=='fresh'){
+      const s=game.s.save,n=riverParam==='night'?24:Number(riverParam);
+      s.lessonDone=true;
+      for(let i=1;i<n;i++)s.completed[i]={score:100,elapsed:10};
+      s.unlocked=n;collectEarned(s);
+      if(n>=9){
+        debugUnlockDeck(s,'opera',location.hostname);s.voyage.river=[2,3];
+        s.lifecycle.guides.push('shuffle');
+      }
+      if(riverParam==='night'){
+        s.voyage.river=[2,3,6,9,11,13,14,17,21,22];s.voyage.night=true;
+        game.open('river');
+      }else await game.start(n);
+    }
+    const label=document.querySelector('#error');
+    label.textContent='闯关试玩 · 独立样本 · 刷新重置';
+    label.style.cssText='position:fixed;top:1px;left:0;right:0;text-align:center;font-size:11px;color:#fff3d0;pointer-events:none';
+  }else if(albumPreview){
     // 隔离试玩样本用于查看第 12 张的牌边和周活动，不允许将样本导出为普通存档。
     platform.exportFile=async()=>{throw Error('Isolated trial');};
     platform.importFile=async()=>null;

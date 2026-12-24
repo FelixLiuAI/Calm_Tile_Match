@@ -1,8 +1,8 @@
-import {stageKind,stageMatch} from './stages.mjs';
+import {riverGoal,riverTargets,validRiverGame,pairLimit} from './river.mjs';
+import {stageKind,stageMatch,tileVeil} from './stages.mjs';
 import { GARDEN_RULES, gateBlocked, mechanicLabel, validMechanics } from './mechanics.mjs';
-import { validPlayAudit } from './retention.mjs';
 import { validGoal } from './challenge.mjs';
-import { MAX_LEVELS, RULES_VERSION, validateLevel } from "./level-format.mjs";
+import { MAX_LEVELS, RULES_VERSION, validateLevel, validPlayAudit } from "./level-format.mjs";
 // 规则层只处理 JSON 数据，不访问 DOM，便于迁移到 Unity 并复用测试场景。
 export const VERSION = 1;
 export const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -47,6 +47,31 @@ export function isFree(tiles, tile) {
     }
   }
   return !(left && right);
+}
+// 点到被压牌时只标出真正挡路的牌。机关锁沿用各自的解锁线索。
+export function blockingTiles(tiles,tile){
+  if(!tile||tile.place!=='board'||gateBlocked(tiles,tile)||isFree(tiles,tile))return [];
+  const row=tiles.filter(t=>t.place==='board'&&Math.abs(t.y-tile.y)<2);
+  const above=row.filter(t=>t.z>tile.z&&Math.abs(t.x-tile.x)<2);
+  return (above.length?above:row.filter(t=>t.z===tile.z&&Math.abs(t.x-tile.x)===2)).map(t=>t.id);
+}
+// 线索完全由当前牌面推导。无需写入存档，撤销和续局也不会留下过期指引。
+export function tableCue(g){
+  if(!g||g.status!=='playing'||g.lesson)return null;
+  if(g.tray.length===3){
+    const visible=new Set(g.revealed||[]);
+    const ids=g.tiles.filter(t=>isFree(g.tiles,t)&&!tileVeil(g,t,visible)&&
+      g.tray.some(i=>g.tiles[i].face===t.face)).map(t=>t.id);
+    return {ids,key:ids.length?'仅剩一格，先配金边牌':'仅剩一格，留意托盘'};
+  }
+  if(g.level!==5||g.levelRevision!==4||(g.mode&&g.mode!=='main')||g.shuffleCount)return null;
+  const ids=[24,28,0,12], [a,b,c,d]=ids.map(i=>g.tiles[i]);
+  if(!a||!b||!c||!d||a.face!==d.face||b.face!==c.face||a.face===b.face||
+    g.tiles.some(t=>!ids.includes(t.id)&&t.place!=='board'))return null;
+  const top=[a,b].filter(t=>isFree(g.tiles,t)).map(t=>t.id);
+  if(top.length)return {ids:top,key:top.length===2?'先暂存一张金边上层牌':'再取另一张，露出同伴'};
+  const mates=[c,d].filter(t=>isFree(g.tiles,t)&&g.tray.some(i=>g.tiles[i].face===t.face));
+  return mates.length?{ids:mates.map(t=>t.id),key:'配掉下层同伴，腾出空格'}:null;
 }
 export function hint(state) {
   if (state.status !== "playing") return [];
@@ -190,6 +215,7 @@ export function pick(state, id, now = Date.now()) {
     lastMatch: state.lastMatch,
   };
   if(state.stageFaces)Object.assign(before,{stageWon:!!state.stageWon,stageMiss:!!state.stageMiss,keyFound:!!state.keyFound});
+  if(state.riverFaces)before.riverLit=state.riverLit;
   state.history.push(before);
   const tile = state.tiles[id];
   tile.place = "tray";
@@ -204,6 +230,10 @@ export function pick(state, id, now = Date.now()) {
     state.lastMatch = now;
     state.bestCombo = Math.max(state.bestCombo, state.combo);
     if(state.stageFaces)stageMatch(state,tile);
+    if(state.riverFaces&&!state.riverLit){
+      const goal=riverGoal(state);
+      if(goal&&!goal.pending.length&&state.tiles.filter(t=>t.place==='matched').length<=2*pairLimit(state.level))state.riverLit=true;
+    }
     state.score += 100 + Math.min(10, state.combo - 1) * 20;
   } else state.tray.push(id);
   if (state.tray.length === 4) {state.status = "lost";state.failedAttempts=(state.failedAttempts||0)+1;}
@@ -276,6 +306,7 @@ export function reshuffle(state) {
   return true;
 }
 export function validGame(s) {
+  if(!s||!validRiverGame(s))return false;
   if(['stageWon','stageMiss','keyFound'].some(k=>s?.[k]!==undefined&&typeof s[k]!=='boolean'))return false;
   if(s?.stageFaces!==undefined&&(!Array.isArray(s.stageFaces)||s.stageFaces.length!==2||s.stageFaces.some(f=>!faces.includes(f))))return false;
   if(s?.tier!==undefined&&(s.mode!=='daily'||![0,2,4,6].includes(s.tier)||(s.tier&&s.tier!==s.level)))return false;
@@ -372,7 +403,7 @@ export function validGame(s) {
             "score",
             "combo",
             "bestCombo",
-            "lastMatch", "stageWon", "stageMiss", "keyFound",
+            "lastMatch", "riverLit", "stageWon", "stageMiss", "keyFound",
           ].includes(k),
         ) &&
         validGame({ ...s, ...h, status: "playing", history: [] }),
@@ -438,6 +469,10 @@ export function gameFromLevel(level) {
     pace: level.pace,
     tools: { hint: 0, undo: 0, shuffle: 0 },
   });
+  if(level.rulesVersion===RULES_VERSION&&level.template!=='saved'){
+    const targets=riverTargets(level);
+    if(targets)Object.assign(state,{riverFaces:targets,riverLit:false});
+  }
   // 从证书解的前几对选目标，保证每关有至少一条兼得路线，不把整份解写进存档。
   if(['treasure','luck','bloom'].includes(stageKind(level.number))){
     const first=[...new Set(level.solution.slice(0,12).map(i=>level.tiles[i].face))];
@@ -468,6 +503,7 @@ export function replayLevel(state) {
     tiles: state.initialTiles,
     solution: state.initialTiles.map((tile) => tile.id),
   });
+  if(state.riverFaces)Object.assign(replay,{riverFaces:[...state.riverFaces],riverLit:false});
   if(state.stageFaces)replay.stageFaces=[...state.stageFaces];else delete replay.stageFaces;
   if(state.mode==='quest'){replay.mode='quest';replay.questId=state.questId;}
   return replay;

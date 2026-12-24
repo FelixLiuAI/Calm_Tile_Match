@@ -10,6 +10,11 @@ import {AVATARS, FRAMES} from './profile.mjs';
 export const REWARD_TABS=['推荐','每日','活动','成就'];
 export const ALBUM_TABS=['风物','装扮','印章','称号'];
 import {ROLES} from './stages.mjs';
+// 先看可以立即领取的，再看最接近达成的。领奖后重新推导，不在存档缓存顺序。
+export function orderedAchievements(save){
+ const rank=item=>save.journey.claimed.includes(item.id)?2:1-Math.min(1,achievementValue(save,item)/item.target);
+ return [...ACHIEVEMENTS].sort((a,b)=>rank(a)-rank(b));
+}
 export function rewardCards(save,now,tab,tr,reward){
  const v=activityView(save,now),q=rewardQueue(save,now);
  const done=tr('已领取'),ready=tr('可领取');
@@ -22,7 +27,9 @@ export function rewardCards(save,now,tab,tr,reward){
  const fest=festivalViews(save,now).find(f=>['active','claim'].includes(f.status));
  const festival=card('festivals','节日活动',fest?tr(fest.config.name)+' · '+tr(fest.config.badge):tr('查看节日安排'),fest?.amount||0,fest?.stages.at(-1).target||0,3);
  const [panorama,garden,...events]=voyageCards(save,now,tr);
- const achievement=card('achievements','成就与收藏',tr('收集戏印，赢梨园流光头像框'),save.journey.claimed.length,ACHIEVEMENTS.length,3);
+ const next=orderedAchievements(save).find(a=>!save.journey.claimed.includes(a.id));
+ const achievement=next?card('achievements','成就与收藏',tr(next.name)+' · '+(next.reward?reward(next.reward):tr(prizeName(next))),Math.min(next.target,achievementValue(save,next)),next.target,3)
+   :card('achievements','成就与收藏',done,ACHIEVEMENTS.length,ACHIEVEMENTS.length,3);
  const album=card('album','收藏图鉴',tr('查看藏品和获取路线'),save.collection.claimed.length,80,1);
  const extras=[];
  const monthly=q.find(i=>i.type==='month');

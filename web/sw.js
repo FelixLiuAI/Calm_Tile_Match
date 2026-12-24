@@ -1,62 +1,36 @@
 /* 只缓存游戏资源；排行榜和访客接口始终走网络，避免把其他身份的数据放入离线缓存。 */
-const CACHE = "calm-tile-match-shell-v39";
+const CACHE = "calm-tile-match-shell-v46";
 const SHELL = [
   "./",
   "./index.html",
-  "./style.css",
-  "./heritage.css",
-  "./heritage-art.mjs",
-  "./heritage-browser.mjs",
-  "./app.mjs",
-  "./lobby.mjs",
-  "./travel.mjs",
-  "./voyage.mjs",
-  "./prints.mjs",
-  "./panorama.mjs",
-  "./stages.mjs",
-  "./lobby-art.mjs",
-  "./adventure.mjs",
-  "./mechanics.mjs",
-  "./collection.mjs",
-  "./collection-art.mjs",
-  "./opera-art.mjs",
-  "./art/opera-atlas-v2.jpg",
-  "./expedition.mjs",
-  "./trail-layouts.mjs",
-  "./effects.mjs",
-  "./match-motion.mjs",
-  "./debug.mjs",
-  "./core.mjs",
-  "./faces.mjs",
-  "./face-canvas.mjs",
-  "./i18n.mjs",
-  "./catalog.mjs",
-  "./level-format.mjs",
-  "./progress.mjs",
-  "./activities.mjs",
-  "./lantern.mjs",
-  "./lantern-levels.mjs",
-  "./lantern-art.mjs",
-  "./lantern-motion.mjs",
-  "./festivals.mjs",
-  "./festival-config.mjs",
-  "./festival-art.mjs",
-  "./journey.mjs",
+  "./mini-preview.html",
+  "./butterfly-art.mjs",
+  "./butterfly.mjs",
   "./challenge.mjs",
-  "./engagement.mjs",
-  "./retention.mjs",
-  "./advisor.mjs",
-  "./storage.mjs",
-  "./profile.mjs",
-  "./profile-art.mjs",
-  "./profile-browser.mjs",
-  "./rankings.mjs",
-  "./lifecycle.mjs",
-  "./liveops-config.mjs",
+  "./core.mjs",
+  "./deck-art.mjs",
+  "./decks.mjs",
+  "./face-canvas.mjs",
+  "./jade.mjs",
+  "./lantern-art.mjs",
+  "./lantern-board.mjs",
+  "./lantern-levels.mjs",
+  "./lantern-motion.mjs",
+  "./level-format.mjs",
+  "./mechanics.mjs",
+  "./mini/catalog.mjs",
+  "./mini/jade-browser.mjs",
+  "./mini/jade-ui.mjs",
+  "./mini/journey-map.mjs",
+  "./mini/tile-table.mjs",
+  "./opera-art.mjs",
+  "./river.mjs",
+  "./stages.mjs",
+  "./art/opera-atlas-v2.jpg",
   "./levels/manifest.json",
   "./levels/pack-0001.json",
   "./manifest.webmanifest",
-  "./icons/app-512.png",
+  "./icons/app-512.png"
 ];
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -122,6 +96,10 @@ self.addEventListener("fetch", (event) => {
         const cached = await cache.match(event.request).catch(() => null);
         if (cached) return cached;
         if (event.request.mode === "navigate") {
+          if(url.pathname.endsWith('/mini-preview.html')){
+            const preview=await cache.match('./mini-preview.html').catch(()=>null);
+            if(preview)return preview;
+          }
           const page = await cache.match("./index.html").catch(() => null);
           if (page) return page;
         }

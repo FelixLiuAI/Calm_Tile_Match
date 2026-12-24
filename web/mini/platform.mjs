@@ -11,7 +11,7 @@ export function createWechatPlatform(wx, {version='0.5.0'}={}) {
   try { update=wx.getUpdateManager?.(); update?.onUpdateReady(()=>{ready=true;}); update?.onUpdateFailed(()=>{updateError=true;}); } catch {}
   const sounds={};
   return {
-    canvas,storage,info,version,
+    canvas,storage,info,version,now:Date.now,
     createCanvas:()=>wx.createCanvas(),
     loadImage:path=>new Promise((resolve,reject)=>{const image=wx.createImage();image.onload=()=>resolve(image);image.onerror=reject;image.src=path;}),
     requestFrame:fn=>requestAnimationFrame(fn), cancelFrame:id=>cancelAnimationFrame(id),

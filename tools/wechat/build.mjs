@@ -1,8 +1,8 @@
 import {readFile,writeFile,mkdir,readdir,stat,rm,rename,mkdtemp} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {verifySolution} from '../../web/core.mjs';
-import {QUEST_LEVELS} from '../../web/expedition.mjs';
+import {verifySolution,isFree} from '../../web/core.mjs';
+import {campaignDeal,DAILY_COUNT,TOTAL} from '../../web/jade.mjs';
 import {LANTERN_LEVELS, lanternReach, rotateMask} from '../../web/lantern-levels.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url)),dist=path.join(root,'wechat','dist');
 const release=process.argv.includes('--release');
@@ -42,22 +42,39 @@ async function compile(relative){
   const destination=path.join(out,'src',relative.replace(/\.mjs$/,'.js'));await mkdir(path.dirname(destination),{recursive:true});await writeFile(destination,source);
   for(const dep of deps)await compile(dep);
 }
-await compile('mini/ui.mjs');await compile('mini/platform.mjs');await compile('mini/catalog.mjs');
+await compile('mini/jade-ui.mjs');await compile('mini/platform.mjs');await compile('mini/catalog.mjs');
 const manifest=JSON.parse(await readFile(path.join(root,'web/levels/manifest.json'),'utf8'));let levelCount=0;
 await mkdir(path.join(out,'levels'),{recursive:true});await writeFile(path.join(out,'levels/manifest.json'),JSON.stringify(manifest));
-for(const pack of manifest.packs){const data=JSON.parse(await readFile(path.join(root,'web/levels',pack.file),'utf8'));for(const level of data.levels){if(!verifySolution(level))throw Error('Invalid solution '+level.number);levelCount++;}await writeFile(path.join(out,'levels',pack.file),JSON.stringify(data));}
-// 主线与机关关都必须具备可执行的解，避免打出不可通关的内容包。
-for(const level of QUEST_LEVELS)if(!verifySolution(level))throw Error('Invalid garden solution '+level.number);
+// 四格和直消的可解条件不同。逐盘按真实牌序检查，避免沿用旧证书放过只靠暂存才能解的主线。
+const unique=new Set();
+for(const pack of manifest.packs){
+  const data=JSON.parse(await readFile(path.join(root,'web/levels',pack.file),'utf8'));
+  for(const level of data.levels){
+    if(!verifySolution(level))throw Error('Invalid tray solution '+level.number);
+    const {tiles,path:steps}=campaignDeal({get:()=>level},level.number);
+    unique.add(JSON.stringify(tiles));
+    for(const [i,j] of steps){
+      const a=tiles[i],b=tiles[j];
+      if(i===j||!isFree(tiles,a)||!isFree(tiles,b)||
+         a.face!==b.face&&![a,b].every(t=>t.face.startsWith('flower')))throw Error('Invalid direct pair '+level.number);
+      a.place=b.place='matched';
+    }
+    if(tiles.some(t=>t.place!=='matched'))throw Error('Incomplete board '+level.number);
+    levelCount++;
+  }
+  await writeFile(path.join(out,'levels',pack.file),JSON.stringify(data));
+}
+if(levelCount!==TOTAL||unique.size!==TOTAL)throw Error('Duplicate or missing campaign boards');
 for(const l of LANTERN_LEVELS){const solved=lanternReach(l,l.solution),initial=lanternReach(l,l.solution.map((m,i)=>rotateMask(m,l.turns[i])));if(!l.goals.every(i=>solved.has(i))||l.goals.every(i=>initial.has(i)))throw Error('Invalid lantern puzzle '+l.id);}
 await mkdir(path.join(out,'art'),{recursive:true});await writeFile(path.join(out,'art/opera-atlas-v2.jpg'),await readFile(path.join(root,'web/art/opera-atlas-v2.jpg')));
-const entry=`const { CanvasGame } = require('./src/mini/ui.js');
+const entry=`const { JadeGame } = require('./src/mini/jade-ui.js');
 const { createWechatPlatform } = require('./src/mini/platform.js');
 const { createLocalCatalog } = require('./src/mini/catalog.js');
 const fs = wx.getFileSystemManager();
 const read = name => JSON.parse(fs.readFileSync(name, 'utf8'));
 const manifest = read('levels/manifest.json');
 const catalog = createLocalCatalog(manifest, file => read('levels/' + file));
-new CanvasGame(createWechatPlatform(wx, {version:'0.5.0'}), catalog);
+new JadeGame(createWechatPlatform(wx, {version:'0.5.0'}), catalog);
 `;
 await writeFile(path.join(out,'game.js'),entry);
 await writeFile(path.join(out,'game.json'),JSON.stringify({deviceOrientation:'portrait',showStatusBar:false},null,2));
@@ -80,8 +97,8 @@ try{await rename(out,dist);}catch(e){
   throw e;
 }
 if(moved)await rm(previous,{recursive:true,force:true});
-await writeFile(path.join(root,'wechat/build-report.json'),JSON.stringify({version:'0.5.0',release,hasAppId:!!appid,levels:levelCount,gardenQuests:QUEST_LEVELS.length,lanternPuzzles:LANTERN_LEVELS.length,modules:modules.size,bytes,files:entries.length,verified:'static build and level certificates; not WeChat runtime approval'},null,2));
-console.log(JSON.stringify({output:dist,release,hasAppId:!!appid,levels:levelCount,gardenQuests:QUEST_LEVELS.length,lanternPuzzles:LANTERN_LEVELS.length,modules:modules.size,bytes}));
+await writeFile(path.join(root,'wechat/build-report.json'),JSON.stringify({version:'0.5.0',release,hasAppId:!!appid,levels:levelCount,dailyBoards:DAILY_COUNT,lanternPuzzles:LANTERN_LEVELS.length,modules:modules.size,bytes,files:entries.length,verified:'static build and level certificates; not WeChat runtime approval'},null,2));
+console.log(JSON.stringify({output:dist,release,hasAppId:!!appid,levels:levelCount,dailyBoards:DAILY_COUNT,lanternPuzzles:LANTERN_LEVELS.length,modules:modules.size,bytes}));
  }finally{
   // 恢复失败时保留 previous，避免删除尚未恢复的私有配置。
   if(!(await readdir(staging)).includes('previous'))await rm(staging,{recursive:true,force:true});
